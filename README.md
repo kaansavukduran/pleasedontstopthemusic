@@ -1,10 +1,37 @@
 # Please Don’t Stop the Music
 
-[Beste atölyesi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye) · [Kolay beste](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1) · [Stüdyo](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=ayrintili) · [Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
+[Kulak eğitimi](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak) · [Beste atölyesi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye) · [Kolay beste](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1) · [Stüdyo](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=ayrintili) · [Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
 
 Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluşturduğu müzik cümlesine **ezgi** denir.
 
 [7,5 saniyelik piyano örneğini dinle](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/tek-ses-ezgi-akor.mp3). Önce tek bir ses duyacaksın. Ardından Do, Mi ve Sol sırayla çalacak. Bu kısa bir ezgi. Sonunda aynı üç sesi birlikte duyacaksın. Buna **akor** denir.
+
+## Duyduğunu dört vuruşta yaz
+
+**Müzik eğitimi → Kulak** yolunu izle. İlk çalışmada iki beyaz tuş kullanacaksın. Do daha kalın, Re daha ince duyulur.
+
+1. [İki tuşu ayırt et](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-iki) çalışmasında **Örnek** düğmesine bas. Ekranda sırayla aydınlanan dört yeri takip et. Her biri bir vuruş sürer. Piyanoya bakmadan sesleri mırıldan.
+2. Do ve Re tuşlarına duyduğun sırayla dokun. Bilgisayarda **A** ve **S** tuşlarını da kullanabilirsin. Yazdığın notaları beş çizginin üzerinde göreceksin. Bir sesi değiştirmek için önce ilgili vuruşa, sonra istediğin tuşa dokun.
+3. **Yazdığım** ile kendi sıranı dinle. **Kontrol et** örneğin tamamını dinleyip dört yeri doldurduğunda açılır. Bir fark varsa ilk farklı vuruş seçilir. **Örnek** ve **Yazdığım** artık sadece o vuruşu çalar. **Yavaş** ile seslerin yüksekliğini değiştirmeden süreleri uzatabilirsin.
+4. İpucunu oku, tuşu değiştir ve **Tümüne dön** ile bütünü karşılaştır. Dört vuruşu da bulunca yeni bir beste görevi görünür. **Stüdyo’da aç** ile notalarını düzenlemeye başla. **Görevi aç ve karşılaştır** ile örneği ve kendi yorumunu sırayla dinleyebilirsin.
+5. Sağ üstteki **Kulak eğitimi** menüsünden başka bir çalışma seç. Yarım kalan cevaplar ve tamamladığın çalışmalar bu cihazda saklanır. Tekrar denemek aynı çalışmayı iki kez saydırmaz.
+
+| Bölüm | İlk deneme | Ne öğrenirsin? |
+| --- | --- | --- |
+| Ezgi | [İki tuşu ayırt et](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-iki) | Altı çalışmada önce iki komşu tuşu, sonra uzaktaki sesleri, tekrarı ve iki farklı Do’yu dinle. |
+| Ritim | [Alkışa ara ver](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-alkis) | Her vuruşta tek davul sesi, iki kısa ses ya da sessizlik duyabilirsin. Sessizlik için **Sus** seç. Boş yer henüz cevaplanmamıştır. |
+| Ezgi ve sus | [Ezgiye nefes ver](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-nefes) | Ezgideki boşlukları bul. [Son çalışmada](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-isaret) bir oyun kapısının açıldığını anlatan kısa bir müzik yaz. |
+
+[Telefonda geri bildirim](docs/ornekler/kulak-telefon.png) · [Bilgisayarda ritim](docs/ornekler/kulak-ritim.png)
+
+## Çalgıları ayrı ses dosyalarına kaydet
+
+[Kıyı feneri](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=game-finale) çalışmasında **B · Dinle → Sıra sende → Stüdyo’da aç** yolunu izle. **İndir → Tüm çalgılar · ZIP** ile dosya sayısını ve toplam boyutu kontrol et. **Hazırla** düğmesine dokun. İşlem sırasında **İptal et** ile düzenlemeye geri dönebilirsin.
+
+ZIP’i aç. Beş WAV dosyasını kurgu programında ayrı kanallara koy. Hepsini sıfırdan başlat. Korno ve davulun ilk sekiz saniyesi sessiz kalır. Dosyaların sonu 16. saniyede buluşur. **Bilgi.txt** tempo, ölçü, dosya süresi ve her çalgının ilk giriş zamanını gösterir.
+
+- Ses düzeyi ve sağ-sol dengesi kayda yansır. Solo ve susturma düğmeleri toplu indirmede dikkate alınmaz. Boş, ses düzeyi sıfır veya yalnızca sıfır şiddetli notalar içeren kanallar atlanır.
+- Arşiv boyutunu 256 MiB ile sınırladık. Daha büyük bestelerde **Tek çalgı · WAV** seçeneğini kullanabilirsin. Projeyi sonra düzenlemek için ayrıca **Proje dosyası** olarak kaydet.
 
 ## Sandbox’ta ilk besteni yap
 
@@ -80,7 +107,7 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 4. **Davul seti → Adımlar** görünümünde her satır ayrı bir vuruş sesi verir. Soldaki adlara dokunup dinle. Karelere dokunarak ses ekle veya kaldır. Başlangıçta her dört kare bir vuruştur. Dört vuruşluk bir ölçüde bas davulunu her vuruşa, trampeti iki ve dörde yaz. **¼** düğmesiyle adım büyüklüğünü ve yeni seslerin şiddetini değiştir.
 5. **Kırmızı kayıt düğmesi → Başlat** ile metronom eşliğinde soldaki adlara dokun. Bilgisayarda A, S, D, F, G, H, J, K ve L ilk dokuz satırı çalar. Dokunuşlar bir ölçü boyunca en yakın adıma yazılır. Mikrofon kaydı yapılmaz. **Geri al** tek seferde bu kaydı kaldırır.
 6. **Ölçü araçları** ile seçili çalgının ölçüsünü tekrarla, kopyala, hizala veya notalarını yarım ses kaydır. **Döngü** düğmesindeki iki okla bir bölümü tekrar tekrar dinle. **Mikser** ile çalgıların ses düzeyini ve sağa sola dağılımını değiştir. **Solo** yalnız seçtiğin kanalları çalar.
-7. **İndir** ile parçanın tamamını al. Döngü seçimi ve metronom çıktıya girmez. Proje dosyası tüm notaları ve mikser ayarlarını saklar. Ses dosyasına yalnızca duyulan kanallar girer.
+7. **İndir** ile parçanın tamamını al. Döngü seçimi ve metronom çıktıya girmez. Proje dosyası tüm notaları ve mikser ayarlarını saklar. Tek bir karışım olarak indirilen MP3 veya WAV dosyasına yalnızca duyulan kanallar girer.
 
 İkili kalıplar [akustik davul](web/studio/SAMPLES.md) ve [parmakla çalınmış kontrbas](web/studio/BASS.md) kayıtlarını kullanır. Diğer çalgılar ve kayıt bankasında olmayan vurmalılar cihazda sentezlenir. Kontrbas kanalının sağ üst menüsünde **Yayla çal** ile tekniği değiştirebilirsin. Nota düzenleyicisi çalgının ses sınırlarını kontrol eder, nefesli çalgılarda üst üste gelen notalar ve zor davul vuruşları için uyarır. Serbest düzenlemelerde icra edilebilirliği müzisyenle de kontrol et.
 
@@ -123,6 +150,7 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.6.1** ile Sandbox doğrudan dört sesle başlıyor. Ritimleri dinleyerek seçebilir, ileri düzey araçları Gelişmiş menüsünden açabilirsin.
 - **v0.7.0** ile Beste atölyesi, sahnede çalgıcıya nota ve akor verme, Ses uyumu, altı yeni çalgı ve her çalgıyı ayrı WAV dosyası olarak kaydetme eklendi.
 - **v0.7.1** ile telefonda sahneye bir kez dokunulduğunda yalnızca çalgı ekranı açılır. Dinle ve İleri için ayrı bir dokunuş gerekir.
+- **v0.8.0** ile 18 kulak çalışması, vuruş başına geri bildirim ve tüm çalgıları ayrı WAV dosyaları olarak tek ZIP içinde indirme eklendi.
 
 ## Kapsam
 
@@ -134,7 +162,7 @@ Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada e�
 
 **Tek dosyalı sürüm** için Python 3 ile `python3 scripts/standalone.py` çalıştır. Uygulama, çevrimdışı sesler, yazı tipleri, atölye, lisanslar ve MP3 kodlayıcısı `dist/index.html` içinde bir araya gelir.
 
-**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/lab-browser.cjs`, `node tests/player-browser.cjs`, `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
+**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/ear-browser.cjs`, `node tests/stems-browser.cjs`, `node tests/lab-browser.cjs`, `node tests/player-browser.cjs`, `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
 
 **GitHub Pages** için Settings → Pages → Source altında GitHub Actions seçilir. main dalına gelen değişikliklerde testlerden sonra web dizini yayımlanır. Tüm bağlantılar göreli olduğu için proje alt dizininden çalışır.
 

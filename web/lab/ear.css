@@ -1,0 +1,160 @@
+/* Keep the score and keys still as the explanation and feedback change. */
+#learn .topline {gap:5px;container-type:inline-size}
+#learn .topline button {padding-inline:0;gap:5px;white-space:nowrap;font-size:clamp(12px,4.35cqw,16px)}
+#learn .topline [data-action=ear] {color:var(--orange)}
+@container (max-width:318px) {
+ #learn .topline :is([data-action=lab],[data-action=catalog]) svg {display:none}
+}
+@container (max-width:223px) {
+ #learn .topline button {font-size:11px}
+ #learn .topline button svg {display:none}
+}
+
+#app main#ear {
+ --ez-page:var(--page);--ez-ink:var(--paper-ink);--ez-accent:#91330c;
+ --g:clamp(14px,2.35vh,24px);--gutter:clamp(18px,2.5vw,40px);
+ display:grid;grid-template:"info work" minmax(0,1fr) "end work" auto / clamp(362px,32vw,506px) minmax(0,1fr);
+ --etype:clamp(14px,1rem,18px);font-size:var(--etype)
+}
+.earInfo,.earFooter {min-width:0;background:var(--panel);padding-inline:var(--gutter);border-right:1px solid var(--line)}
+.earInfo {grid-area:info;padding-top:var(--g);display:flex;flex-direction:column;gap:var(--g)}
+.earNav,.earTop,.earTrail,.earTry,.earDone,.earTransport {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.earNav .plain,.earFooter .plain,.earTransport .plain {padding:0}
+#ear button:not(.ezSlot,.key) {font-size:clamp(13px,.92em,16px)}
+.earTrail {font-size:.86em;color:var(--muted)}
+.earTrail b {color:var(--orange)}
+.earInfo .rail {margin-top:9px}
+.earInfo .rail i.on {background:#8dd9c0}
+.earInfo .rail .here:not(.on) {background:var(--orange)}
+.earInfo h1 {margin:var(--g) 0 .38em;font-size:clamp(24px,2.1vw,36px);outline:none}
+.earIntro p,.earGuide p {color:#ebebee;font-size:1.05em;line-height:1.5;text-wrap:pretty}
+.earGuide {border-top:1px solid var(--line);padding-top:var(--g)}
+.earGuide p {color:var(--muted);margin-top:6px;font-size:.98em}
+.earFooter {grid-area:end;padding-block:var(--g);border-top:1px solid var(--line)}
+.earFooter .primary {padding-inline:clamp(10px,1.1vw,22px)}
+.earDone button {padding-inline:9px}
+.earDone [data-ear=next] {flex-direction:row-reverse}
+.earWork {grid-area:work;display:grid;grid-template:minmax(0,1.35fr) auto minmax(0,1fr) / minmax(0,1fr);width:min(100%,1100px);height:min(100%,908px);
+ place-self:center;padding:clamp(18px,4vh,58px) clamp(22px,3.6vw,72px);min-height:0;min-width:0}
+.earPaper {
+ min-height:0;background:var(--page);color:var(--paper-ink);border-radius:12px;padding:6px clamp(11px,2vw,30px) 9px;
+ display:grid;grid-template:auto minmax(0,1fr) 3.55em / minmax(0,1fr)
+}
+.earTop b {font-size:.95em}
+.earTop .plain {color:#88320e;padding-inline:10px}
+.earTop .plain:hover:not(:disabled),.earTop .plain[aria-pressed=true]:not(.key){color:#772500;background:#ffdec4}
+.earPaper :focus-visible {outline-color:#8f3b0e;outline-offset:-2px}
+.earScore {--count:4}
+.earScore :is(.ezSlot,.ezClef) {font-size:1em;grid-template-rows:1.75em minmax(0,1fr) auto}
+.earNumber {display:block;font-size:clamp(13px,.92em,18px);font-variant-numeric:tabular-nums}
+.earScore .earWrong .earNumber {color:#a7290b}
+.earScore .earRight .earNumber {color:#146651}
+.earScore .ezSlot.isPlaying {background:#ffcb9f;box-shadow:inset 0 0 0 2px #c75a21;color:#702800}
+.earScore .ezSlot.isPlaying .earNumber {color:inherit}
+.earScore .ezSlot>span {white-space:nowrap}
+#earHint {align-self:center;text-align:center;line-height:1.27;color:var(--ez-accent);font-weight:bold;font-size:clamp(14px,1em,19px);text-wrap:pretty}
+.earTransport {padding-block:var(--g);gap:clamp(8px,1.2vw,22px)}
+.earTransport button {min-height:48px}
+.earTransport [data-ear=slow] {padding-inline:10px;margin-left:auto}
+.earTransport :is([data-ear=example],[data-ear=mine]) {min-width:clamp(104px,12vw,162px)}
+.earInstrument,.earDrums {display:flex;gap:10px;min-height:0;min-width:0}
+.earInstrument .keys,.earDrums {width:100%}
+.earInstrument .key.unavailable {background:#b9b8b4;opacity:1;box-shadow:inset 0 -6px #85837e;color:#5a5955}
+.earInstrument .key.black {cursor:default}
+.earInstrument .key:not(.unavailable,.black) {color:#652400}
+.earPad {display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;padding:4px 6px 12px;border-radius:10px;
+ background:#343841;border:1px solid #555b65;box-shadow:inset 0 -7px #15161a;min-height:0}
+.earInstrument>.earPad {flex:0 0 14%}
+.earInstrument .earPad.lit {background:var(--orange);color:#2d150b}
+.earPad svg {width:100%;height:min(48%,110px);fill:currentColor;overflow:hidden}
+.earPad svg path[stroke="#958b79"] {display:none}
+.earList {display:grid;gap:6px}
+.earList button[aria-current] {border-color:var(--orange)}
+
+@media (orientation:portrait) and (max-width:920px) {
+ #app main#ear {
+  --gutter:clamp(13px,4vw,32px);--g:clamp(11px,2vh,20px);
+  --etype:clamp(14px,4.16vw,18px);
+  grid-template:"info" clamp(206px,calc(102px + 15vh),314px) "work" minmax(0,1fr) "end" auto / minmax(0,1fr)
+ }
+ .earInfo,.earFooter {background:none;border-right:none}
+ .earInfo {padding-top:5px;gap:6px}
+ .earInfo h1 {font-size:clamp(22px,5.7vw,31px);margin:12px 0 5px}
+ .earIntro p {line-height:1.4;font-size:1em}
+ .earWork {padding:0 var(--gutter) var(--g);grid-template-rows:minmax(0,1.43fr) auto minmax(0,1fr)}
+ .earGuide {display:none}
+ .earTransport button {min-height:44px;padding-inline:10px}
+ .earTransport [data-ear=slow] {padding-inline:8px}
+ .earPaper {padding-block:1px 6px;grid-template-rows:auto minmax(0,1fr) 4.15em}
+ #earHint {font-size:.94em}
+ .earFooter {padding-block:clamp(9px,1.7vh,20px)}
+ .earFooter .primary {min-width:105px}
+ .earScore .ezSlot>span {font-size:clamp(12px,3.6vw,18px)}
+}
+@media (orientation:portrait) and (max-height:735px) {
+ #app main#ear {--g:9px;grid-template-rows:187px minmax(0,1fr) auto;--etype:clamp(14px,4vw,16px)}
+ .earInfo {padding-top:0;gap:1px}
+ .earInfo .rail {margin-top:5px;height:4px}
+ .earInfo h1 {margin-top:7px}
+ .earIntro p {line-height:1.32}
+ .earFooter {padding-block:5px}
+ .earTop .plain,.earNav button {min-height:36px}
+ .earPaper {grid-template-rows:auto minmax(0,1fr) 3.8em}
+ .earScore :is(.ezSlot,.ezClef) {grid-template-rows:1.3em minmax(0,1fr) auto}
+ .earTransport button {min-height:40px}
+}
+@media (orientation:portrait) and (max-height:615px) {
+ #app main#ear {grid-template-rows:172px minmax(0,1fr) auto;--g:6px;--etype:14px}
+ .earPaper {padding-bottom:1px;grid-template-rows:30px minmax(0,1fr) 3.65em}
+ .earTop .plain {min-height:30px}
+ .earWork {grid-template-rows:minmax(0,1.72fr) auto minmax(0,1fr)}
+ .earInfo h1 {font-size:20px}
+ #earHint {font-size:12.5px}
+}
+@media (max-width:370px) {
+ .earTransport :is([data-ear=example],[data-ear=mine]) {min-width:0;flex:1;padding-inline:3px}
+ .earTransport [data-ear=slow] {padding-inline:4px}
+ .earFooter .primary {min-width:0}
+ .earDone button {padding-inline:6px}
+ .earDone svg {display:none}
+ .earInstrument {gap:5px}
+}
+@media (orientation:landscape) and (max-width:975px),(orientation:landscape) and (max-height:600px) {
+ #app main#ear {--g:8px;--gutter:14px;--etype:clamp(13px,1.92vw,16px);grid-template-columns:max(225px,38%) minmax(0,1fr)}
+ .earNav button,.earFooter button {gap:4px;min-height:38px}
+ .earFooter .primary,.earDone button {padding-inline:6px}
+ .earInfo h1 {font-size:clamp(18px,2.55vw,24px);margin:9px 0 5px}
+ .earGuide {display:none}
+ .earWork {padding:10px 14px}
+ .earTransport button {min-height:38px;padding:4px 8px}
+ .earTransport :is([data-ear=example],[data-ear=mine]) {min-width:0;flex:1}
+ .earTop .plain {min-height:32px}
+ .earPaper {padding-block:0 4px}
+ .earIntro p {font-size:1em;line-height:1.36}
+ .earDone svg {display:none}
+ #earHint {font-size:13px}
+}
+@media (orientation:landscape) and (max-height:420px) {
+ #app main#ear {--g:5px;--gutter:10px;--etype:13px}
+ .earInfo {padding-top:0}
+ .earInfo .rail {height:3px;margin-top:4px}
+ .earWork {padding:5px 10px 8px;grid-template-rows:minmax(0,1.72fr) auto minmax(0,1fr)}
+ .earTop .plain {padding-inline:4px;min-height:28px}
+ .earPaper {padding-block:0 2px;grid-template-rows:28px minmax(0,1fr) 3.55em}
+ .earScore :is(.ezSlot,.ezClef) {grid-template-rows:16px minmax(0,1fr) 17px}
+ .earScore :is(.ezSlot,.ezClef)>span {height:17px;font-size:12px}
+ #earHint {font-size:12px}
+ .earTransport button {min-height:33px}
+ .earInstrument .key {padding-bottom:8px;font-size:12px}
+ .earPad {padding:0 3px 7px;gap:0}
+}
+@media (orientation:landscape) and (max-width:711px) {
+ #ear .earFooter :is(.earTry,.earDone) {gap:3px}
+ #ear .earFooter button:not(.ezSlot,.key) {font-size:12px}
+ .earFooter button svg,.earNav button svg {display:none}
+ .earDone [data-ear=studio] {padding-inline:4px}
+}
+@media(max-height:460px) {
+ .earList {grid-template-columns:1fr 1fr;gap:4px}
+ .earList button {font-size:13px;min-height:35px;padding:4px 6px}
+}

@@ -223,18 +223,19 @@
    key(e){if(lesson&&e.code==='Space'&&!e.target.closest('button')){e.preventDefault();compare(version)}}}
  }
  function origin(p){
-  return p.study&&all().find(l=>l.id===p.study.id)
+  return p.study&&(all().find(l=>l.id===p.study.id)||EarScore.lessons.find(l=>l.id===p.study.id))
  }
  function review(p){
   const lesson=origin(p)
   if(!lesson)return
-  const source=make(lesson,p.study.version)
+  const ear=EarScore.lessons.includes(lesson)
+  const source=ear?EarScore.make(lesson):make(lesson,p.study.version)
   const length=score=>(score.bars*score.meter*60/score.bpm).toLocaleString('tr',{maximumFractionDigits:2})+' sn'
   const notes=score=>score.tracks.reduce((sum,part)=>sum+part.notes.length,0)
   const summary=score=>score.tracks.length+' çalgı · '+notes(score)+' nota · '+length(score)
   pop('Görevin','<p>'+esc(lesson.task)+'</p>'+
     '<div class="lbCompare">'+[source,p].map((score,i)=>
-     '<button id="lbDemo'+i+'">'+ico('play')+'<span><b>'+(i?'Benim düzenlemem':p.study.version.toUpperCase()+' örneği')+
+     '<button id="lbDemo'+i+'">'+ico('play')+'<span><b>'+(i?'Benim düzenlemem':ear?'Kulak çalışması':p.study.version.toUpperCase()+' örneği')+
      '</b><small>'+summary(score)+'</small></span></button>').join('')+'</div>',
     '<div class="spread">'+btn('harmony','Ses uyumu','plain','note')+btn('close','Düzenle','primary','right')+'</div>')
   const buttons=[$('#lbDemo0'),$('#lbDemo1')]

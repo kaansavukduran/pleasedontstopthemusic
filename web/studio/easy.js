@@ -20,7 +20,7 @@
 
  // Keep the five lines level across the clef and every clickable beat.
  function stave(slots,octave){
-  const pitches=slots.filter(p=>p!==null)
+  const pitches=slots.filter(p=>p!==null&&p!==0)
   const bass=(pitches.length?pitches.reduce((a,b)=>a+b,0)/pitches.length:12*(octave+1))<59
   const y=p=>132-(Notation.line(p)-(bass?25:37))*10
   const top=Math.min(0,...pitches.map(p=>y(p)-36))
@@ -31,6 +31,7 @@
   const clef=draw(lines+glyph(bass?'𝄢':'𝄞',-28,132,.08))
   const accidentals=new Map()
   const notes=slots.map(p=>{
+   if(p===0)return draw(lines+glyph('𝄽',-13,134,.08))
    if(p===null)return draw(lines+'<ellipse class="ezGhost" cx="0" cy="102" rx="15" ry="11" transform="rotate(-20 0 102)"/>')
    const v=y(p),down=v<92,stem=down?-12:12
    let path=lines
@@ -342,5 +343,5 @@
    }
   }
  }
- globalThis.EasyStudio={create}
+ globalThis.EasyStudio={create,stave}
 })()

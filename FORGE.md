@@ -1,6 +1,13 @@
-# Please Don’t Stop the Music · v0.7.1
+# Please Don’t Stop the Music · v0.8.0
 
-[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.7.1` · Önceki sürüm [v0.7.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.7.0) · `546815e`
+[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.8.0` · Önceki sürüm [v0.7.1](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.7.1) · `c1eb651`
+
+## Kulak eğitimi ve toplu kayıt
+
+- [Müzik eğitimi → Kulak](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak) üç grupta 18 dört vuruşluk alıştırma açar. Doğrudan girişler `?kulak=ear-iki`, `?kulak=ear-alkis`, `?kulak=ear-nefes`. İlk çalışmanın notaları ve derslerdeki örneklerden bağımsızdır.
+- `web/lab/ear-score.js` tek sesli piyano ve trampet alıştırmalarını, boş cevap ile sus arasındaki farkı ve vuruşa özel ipucunu yönetir. `web/lab/ear.js` referansın ses saatini izler. Dinlerken yalnızca zaman işaretlenir. Notalar kullanıcının girişinden çizilir. Yavaş dinleme besteye yazılan tempoyu değiştirmez.
+- `pdm.earTraining` son çalışmayı, her alıştırmanın yarım kalan cevabını ve tekil başarıları saklar. Tekrar aynı başarıyı çoğaltmaz. Stüdyo’ya aktarımda mevcut `study` alanı alıştırma kimliğini ve `a` değerini taşır. Önceki çalışmanın üzerine yazmadan önce onay ve geri alma akışı korunur.
+- `web/exports/stems.js` dış bağımlılık kullanmadan eş süreli stereo WAV kayıtlarını ve Bilgi.txt dosyasını bir ZIP içinde toplar. CRC32 parça parça hesaplanır. Süre ve başlangıçlar ortak saatle korunur. Toplu aktarım sessize alınan kanalları içerir, sıfır düzeydekileri ve boşları atlar. Bellek kullanımını sınırlamak için arşiv sınırı 256 MiB. Daha büyük besteler için tek çalgı çıkışı açık kalır. İptal işlemi sürmekte olan WAV üretimini de durdurur.
 
 ## Sahneye dokunma
 
@@ -43,8 +50,10 @@
 
 ## Sınamalar
 
+- `node tests/ear-browser.cjs` ve `node tests/stems-browser.cjs` normal giriş ve `PDM_OFFLINE_HTML=dist/index.html` ile çevrimdışı dosya üzerinde çalışır. Kulak testinde dinleme, yarım kalan cevabın geri gelmesi, yanlış vuruş, yavaşlatma, boş ve sus ayrımı, aktarım ve iptal denetlenir. ZIP testinde beş kayıt, ilk ses konumları, tek çalgı ile birebir eşleşme, iptal ve yeniden deneme sınanır.
+- 18 alıştırmanın başlangıç, hata ve başarı durumları 320×568 ile 1440×900 arasında 12 farklı tarayıcı boyutunda kontrol edildi.
 - `node tests/lab-browser.cjs` ile A ve B örnekleri, dinleme, ilerleme, görevi aktarma, karşılaştırma, ses uyumu, iptal ve WAV indirme denenir. `node tests/player-browser.cjs` viyolayı seçme, ezgi, pizzicato, akor paylaşımı, kayıt, onay, geri alma ve çift sesi sınar. Her iki testin de başına `PDM_OFFLINE_HTML=dist/index.html` eklenerek tek dosya sınanır. Tarayıcı ölçüleri fiziksel cihaz testini temsil etmez.
-- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Kolay düzenleyici dahil 158 test geçti.
+- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Kolay düzenleyici dahil 169 test geçti.
 - `node tests/easy-browser.cjs` ve `PDM_OFFLINE_HTML=dist/index.html node tests/easy-browser.cjs` ilk dört ses, düzeltme, geri alma, ritim seçme, tekrar açma, Stüdyo’ya geçiş ve akor korumasını denetler. Ekran boyutları 320×568, 390×844, 568×320 ve 1366×768.
 - `node web/model/check.cjs` var olan metalofonu denetler. `tests/stage.test.cjs` yeni modellerde geometri, zemin, ayırma, 172 parça grubunun açıklamaları, 1.137 çalgı ve nota eşleşmesinde hareket ve başlangıç konumuna dönüşü sınar.
 - `node tests/browser.cjs` ile dersler, akor düzenleme, programlama ve dışa aktarmalar, `node tests/room-browser.cjs` ile açılış, sürükleme, montaj, kayıt, bölüştürme ve geri alma denetlendi. Chromium’daki ekran boyutları fiziksel cihaz denemesi değildir.
@@ -53,9 +62,9 @@
 
 ## Sonraki eğitim hedefleri
 
-1. Duyduğu kısa ritmi ve ezgiyi örnek görünmeden yazma. Hangi vuruşta neyin değiştiğini tek tek dinleterek geri bildirim verme.
-2. Sekiz ölçülük projelerin devamında kullanıcının ses dosyasını veya görüntüsünü zaman çizelgesine alması. Oyun katmanlarını aynı anda başlayacak şekilde toplu dışa aktarma.
+1. Sekiz ölçülük projelerde kendi görüntü veya ses dosyanı zaman çizelgesiyle birlikte izleme, sahne anlarına işaret koyma ve o anda çalan sesi değiştirme.
+2. Kulak eğitiminde daha önce duyulmamış sorularla tekrar ve iki ölçüye yayılan ezgiler. Duyduğunu çözme ile serbest besteyi birbirinden ayrı değerlendirme.
 3. Gerçek çalgıda duruş, nefes, parmak ve yay kullanımına yönelik kademeli çalışmalar. Çalgı uzmanıyla doğrulanmış parmak konumları, aktarımlı çalgı yazımı ve nefes araları.
 4. Kontrpuan, seslerin akorlar arasındaki hareketi, yaylı dörtlüsü ve orkestraya uyarlama projeleri. Başarıyı özgün bir beste ve dinleme sınamasıyla değerlendirme.
 
-Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.7.1) karşılaştır.
+Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.8.0) karşılaştır.

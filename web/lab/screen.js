@@ -147,7 +147,7 @@
       id:'game-stems',group:game,unit:'Proje · Kıyı feneri',title:'Katmanları ayrı teslim et',
       why:'Bir çalgının ya da çalgı grubunun ayrı kaydedilen ses dosyasına stem denir. Birlikte çalacak dosyaları aynı andan başlat. Başında bekleyen davulun sessizliğini de sakla.',
       listen:'A’da tek başına ikinci ölçüyü bekleyen davul var. B’de aynı girişi arpla birlikte say. Davul kaç saniye bekliyor?',
-      task:'B’de İndir → Tek çalgı · WAV ile davulu seç ve Hazırla’ya dokun. Arp için tekrarla. İki dosyanın süresini karşılaştır.',
+      task:'B’de İndir → Tüm çalgılar · ZIP → Hazırla yolunu izle. Arşivi açıp davul ve arp kayıtlarının süresini karşılaştır.',
       question:'Davul dosyasını nereden başlatmalısın?',choices:['İlk davul sesinden','Arpla aynı sıfır anından'],answer:1,
       explain:'İlk dört vuruş iki saniye sürer. O sessizliği silersen iki dosya aynı anda başlatıldığında davul iki saniye erken girer.',ref:'Godot · Katmanlar',
       a:score(120,{drums:[rest(4),...light]}),b:score(120,{harp:dock.harp,drums:[rest(4),...light]})

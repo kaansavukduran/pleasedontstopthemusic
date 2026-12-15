@@ -394,3 +394,5 @@ dialog{padding:11px 15px;width:min(530px,96vw)}.dialogBody{gap:6px;margin:6px 0}
 @media (max-width:340px) {
   .large-type dialog .guideNav .small { font-size: 16px }
 }
+
+#stemProgress progress{width:100%;accent-color:var(--orange);margin-top:10px}

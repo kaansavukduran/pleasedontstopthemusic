@@ -1,9 +1,10 @@
 'use strict';
-const VERSION='0.7.1'
+const VERSION='0.8.0'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icons={
+ phones:'M3 15v-3a9 9 0 0 1 18 0v3M7 13H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2ZM17 13h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2Z',
  play:'M6 4l13 8-13 8Z',stop:'M5 5h14v14H5Z',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',
  prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',add:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19 19 5',
  volume:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',note:'M8 17V6l12-3v12M8 10l12-3M8 17a3 2.5 0 1 0-6 0 3 2.5 0 0 0 6 0M20 15a3 2.5 0 1 0-6 0 3 2.5 0 0 0 6 0',
@@ -55,7 +56,12 @@ function pop(title,body,footer=''){
 let stageView=null,deskView=null,easyView=null
 let simple=true
 let labView=null,labRoute=''
+function enterEar(route=''){
+ labRoute=route
+ changeMode('ear')
+}
 function enterLab(route=''){
+ if(EarScore.lessons.some(l=>l.id===route))return enterEar(route)
  labRoute=route
  changeMode('lab')
 }
@@ -268,11 +274,12 @@ function render(){
  const main=$('main')
  main.id=state.mode
  document.querySelectorAll('nav button').forEach(n=>{
-  if(n.dataset.mode===(state.mode==='lab'?'learn':state.mode))n.setAttribute('aria-current','page')
+  if(n.dataset.mode===(['ear','lab'].includes(state.mode)?'learn':state.mode))n.setAttribute('aria-current','page')
   else n.removeAttribute('aria-current')
  })
- if(state.mode==='lab'){
-  if(!labView)labView=Workshop.create(main,labRoute,next=>replace(next,null,openDesk))
+ if(state.mode==='lab'||state.mode==='ear'){
+  const view=state.mode==='ear'?EarTraining:Workshop
+  if(!labView)labView=view.create(main,labRoute,next=>replace(next,null,openDesk))
   return
  }
  if(state.mode==='studio'){
@@ -284,7 +291,7 @@ function render(){
  }
  const learn=state.mode==='learn',l=current(),i=inst()
  const first=learn&&!state.lesson?Teaching.first(phrase):null
- const header=learn?btn('catalog','Dersler'+(state.lesson?' · '+state.lesson+'/'+lessons.length:''),'plain','menu')+btn('lab','Beste atölyesi','plain accent','note'):
+ const header=learn?btn('catalog','Dersler','plain','menu')+btn('ear','Kulak','plain','phones','aria-label="Kulak eğitimi"')+btn('lab','Beste atölyesi','plain accent','note'):
  btn('instruments','Çalgı seç','plain','menu')+btn('guide','Nasıl çalarım?','plain accent')
  const units=state.lesson?list.filter(a=>a.unit===l.unit):Array(4).fill(null)
  const rail=learn?'<div class="rail">'+units.map((a,j)=>'<i class="'+((state.lesson?j<=units.indexOf(l):j<phrase.length)?'on':'')+'"></i>').join('')+'</div>':''
@@ -336,7 +343,7 @@ function lessonCatalog(){
      const html=select('unit','Ünite',groups.map(g=>[g,g]),u)+entries.slice(j,j+size).map(([n,l])=>
        btn('lesson:'+n,'<span>'+(state.complete.has(n)?'✓':n||'•')+'</span>'+esc(l.title),'item')).join('')+
        (u===intro.unit?'<a class="button" href="giris/index.html">Sesli atölye · 6 adım</a>':'')
-     pop('Dersler',html,'<div class="spread">'+square('prevList','Önceki sayfa','prev')+'<span class="small">'+state.complete.size+' soru doğru</span>'+square('nextList','Sonraki sayfa','next')+'</div>')
+     pop('Dersler'+(state.lesson?' · '+state.lesson+' / '+lessons.length:''),html,'<div class="spread">'+square('prevList','Önceki sayfa','prev')+'<span class="small">'+state.complete.size+' soru doğru</span>'+square('nextList','Sonraki sayfa','next')+'</div>')
      $('#unit').onchange=e=>load(e.target.value)
      const prev=$('[data-action=prevList]'),next=$('[data-action=nextList]'),index=groups.indexOf(u)
      prev.disabled=j===0&&index===0
@@ -637,16 +644,51 @@ function analysis(i=0){
  $('[data-action=anNext]').onclick=()=>analysis(i+1)
 }
 function exportMenu(){
- const kinds=[['wav','WAV'],['stem','Tek çalgı · WAV'],['midi','MIDI'],['musicxml','MusicXML'],['json','Proje dosyası']]
+ const kinds=[['wav','WAV'],['stem','Tek çalgı · WAV'],['stems','Tüm çalgılar · ZIP'],['midi','MIDI'],['musicxml','MusicXML'],['json','Proje dosyası']]
  kinds.unshift(['mp3','MP3'],['print','Yazdır / PDF'])
  pop('İndir',select('fileKind','Dosya türü',kinds,kinds[0][0])+'<label id="stemChoice" hidden>Hangi çalgı?'+
  select('stemTrack','Çalgı',project.tracks.map((t,i)=>[i,labelTrack(t,i)]),state.track)+
  '<span class="small">Seçilen çalgıyı tek başına, tüm ölçüleri ve baştaki sessizliği koruyarak kaydet.</span></label><p class="small" id="exportNote">Proje dosyası tüm partileri ve ayarları korur. Sesi, MIDI’yi ve MusicXML’i dinlediğin partilerden oluştururuz.</p>'+
  btn('saveFile','Hazırla','primary','download')+'<div class="micro">MP3 · LAME / lamejs · LGPL 3.0</div>')
+ const note=$('#exportNote'),defaultNote=note.textContent,saveButton=$('[data-action=saveFile]')
  $('#fileKind').onchange=()=>{
-  const stem=$('#fileKind').value==='stem'
-  $('#stemChoice').hidden=!stem
-  $('#exportNote').hidden=stem
+  const kind=$('#fileKind').value
+  $('#stemChoice').hidden=kind!=='stem'
+  note.hidden=kind==='stem'
+  note.textContent=defaultNote
+  saveButton.disabled=false
+  if(kind==='stems'){
+   try{
+    const {tracks,bytes}=Stems.plan(project)
+    const size=(bytes/1e6).toLocaleString('tr',{maximumFractionDigits:1})
+    note.textContent=tracks.length+' ayrı WAV · '+size+' MB. Sessize aldığın çalgılar da eklenir. Dosyalar aynı anda başlar, baştaki sessizlik korunur.'
+   }catch(e){
+    note.textContent=e.message
+    saveButton.disabled=true
+   }
+  }
+ }
+}
+async function stemArchive(p){
+ pop('Çalgılar hazırlanıyor','<div id="stemProgress" role="status"><p></p><progress aria-label="Tamamlanan çalgılar"></progress></div>',
+  btn('cancelStems','İptal et'))
+ const panel=$('#stemProgress'),controller=new AbortController()
+ const cancel=()=>controller.abort()
+ const close=()=>{cancel();dialog.close()}
+ $('[data-action=cancelStems]').onclick=close
+ $('[data-action=close]').onclick=cancel
+ dialog.addEventListener('cancel',cancel)
+ dialog.addEventListener('close',cancel)
+ try{
+  const zip=await Stems.render(p,{signal:controller.signal,onProgress(done,total,file){
+   const meter=panel.querySelector('progress')
+   meter.max=total;meter.value=done
+   panel.querySelector('p').textContent=done+' / '+total+' hazır · '+file
+  }})
+  return dialog.open&&panel.isConnected&&!controller.signal.aborted?zip:null
+ }finally{
+  dialog.removeEventListener('cancel',cancel)
+  dialog.removeEventListener('close',cancel)
  }
 }
 async function download(kind){
@@ -656,18 +698,25 @@ async function download(kind){
     p=LabScore.isolate(p,+$('#stemTrack').value)
     kind='wav'
    }
-   if(kind!=='json'&&!audible(p))throw Error('Çıktı almak için sesi açık bir partiye nota ekle.')
+   if(kind!=='json'&&kind!=='stems'&&!audible(p))throw Error('Çıktı almak için sesi açık bir partiye nota ekle.')
    if(kind==='print'){dialog.close();Exports.print(p);return}
-   pop('Hazırlanıyor','<p>'+esc(p.title)+'</p>')
-   const file=kind==='json'?new Blob([JSON.stringify(p)],{type:'application/json'}):
-    kind==='mp3'?await Exports.mp3(p):await Sound[kind](p)
+   let file
+   if(kind==='stems'){
+    file=await stemArchive(p)
+    if(!file)return
+    kind='zip'
+   }else{
+    pop('Hazırlanıyor','<p>'+esc(p.title)+'</p>')
+    file=kind==='json'?new Blob([JSON.stringify(p)],{type:'application/json'}):
+     kind==='mp3'?await Exports.mp3(p):await Sound[kind](p)
+   }
    const a=document.createElement('a')
    a.href=URL.createObjectURL(file)
    a.download=(p.title.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ -]/g,'').slice(0,45)||'Bestem')+'.'+(kind==='midi'?'mid':kind)
    document.body.append(a);a.click();a.remove()
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
    dialog.close();toast('Dosya hazır · '+a.download)
- }catch(e){pop('Dosya oluşturulamadı','<p>'+esc(e.message)+'</p>')}
+ }catch(e){if(e.name!=='AbortError')pop('Dosya oluşturulamadı','<p>'+esc(e.message)+'</p>')}
 }
 $('#upload').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
@@ -978,7 +1027,7 @@ function openStage(){
 }
 
 const actions={
- lab:enterLab,review:()=>Workshop.review(project),backLearn:()=>changeMode('learn'),
+ lab:enterLab,ear:enterEar,review:()=>Workshop.review(project),backLearn:()=>changeMode('learn'),
  easy:()=>showEditor(true),advancedNotes:()=>showEditor(false),toolbox:()=>easyView?.tools(),
  desk:openDesk,stage:openStage,leaveStage:()=>{halt();closeStage();render()},
  player:editPlayer,program:openProgram,practice:()=>openPractice(inst()),stagePractice:()=>openPractice(getInstrument(track().instrument)),
@@ -1078,7 +1127,8 @@ document.body.append(typeSize)
 new ResizeObserver(fitType).observe(typeSize)
 $('.help').innerHTML=ico('help')
 render()
-if(params.has('atolye'))enterLab(params.get('atolye'))
+if(params.has('kulak'))enterEar(params.get('kulak'))
+else if(params.has('atolye'))enterLab(params.get('atolye'))
 else if(params.get('studyo')==='1')changeMode('studio')
 else if(params.get('studyo')==='ayrintili'){changeMode('studio');openDesk()}
 else if(params.get('sahne')==='1'){changeMode('studio');openStage()}

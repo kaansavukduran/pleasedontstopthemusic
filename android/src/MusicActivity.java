@@ -138,6 +138,7 @@ public final class MusicActivity extends Activity {
             case "woff": return "font/woff";
             case "woff2": return "font/woff2";
             case "wav": return "audio/wav";
+            case "zip": return "application/zip";
             case "webmanifest": return "application/manifest+json";
             case "mid": case "midi": return "audio/midi";
             case "musicxml": return "application/vnd.recordare.musicxml+xml";

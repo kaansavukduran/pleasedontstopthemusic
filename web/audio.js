@@ -746,7 +746,7 @@
     previewChord(instrumentId,values.map(pitch=>({pitch,duration:durationSec,velocity:.84})),60,pizzicato);
   }
 
-  async function wav(project) {
+  async function wav(project,{signal}={}) {
     const renderer = createRenderer(readProject(project));
     const length = renderer.frames*4;
     if (length > 0xffffffff-36) throw new Error('Kayıt tek bir WAV dosyasına sığmıyor.');
@@ -763,6 +763,7 @@
     let batch = [];
     let lastYield = Date.now();
     for (let p=0; p<renderer.frames; p+=BLOCK) {
+      if (signal?.aborted) throw new DOMException('İndirme iptal edildi.','AbortError');
       const {left,right,count} = renderer.read();
       const pcm = new DataView(new ArrayBuffer(count*4));
       for (let i=0; i<count; i++) {

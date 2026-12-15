@@ -13,7 +13,7 @@
 | Oyuncu sahile varıyor | “Fırtınayı yönet” dersinde B’yi aç. İlk dört ölçüyü iki tur dinle. | Flütün ilk üç sesini mırıldanabiliyorsun. |
 | Oyuncu fenerin ışığına yaklaşıyor | 5–8. ölçüleri döngüye al. Korno ve davulu sırayla susturup aç. | İki katman ayrı ayrı ve birlikte çalınca ortak vuruş korunuyor. |
 | Fırtına dinince yol ayrılıyor | Son ölçüde flüte iki farklı bitiş yaz. Birini başlangıca bağla, öbüründe dur. | İki olasılığın ilk yedi ölçüsü aynı. Dinleyici tekrar eden yolu ayırt edebiliyor. |
-| Çalgılar ayrı kullanılacak | İndir → Tek çalgı · WAV ile aynı besteden beş ayrı dosya al. Her dosyayı başından, aynı anda başlat. | Her dosya 16 saniye sürüyor. Korno ve davul 8 saniye bekledikten sonra giriyor. |
+| Çalgılar ayrı kullanılacak | İndir → Tüm çalgılar · ZIP ile beş ayrı WAV dosyası al. Arşivi aç. Her dosyayı başından, aynı anda başlat. | Her dosya 16 saniye sürüyor. Korno ve davul 8 saniye bekledikten sonra giriyor. |
 
 **Süreyi kendin denetle.** Dakikada 120 vuruşta her vuruş yarım saniye sürer. Dört vuruşluk sekiz ölçüde 32 vuruş vardır. Bu yüzden tüm parça 16 saniye sürer. Sadece 5–8. ölçüleri dinlemek için açtığın döngü, indirilen kaydı kırpmaz.
 
