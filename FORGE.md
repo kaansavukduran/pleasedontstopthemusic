@@ -1,6 +1,11 @@
-# Please Don’t Stop the Music · v0.7.0
+# Please Don’t Stop the Music · v0.7.1
 
-[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.7.0` · Önceki sürüm [v0.6.1](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.6.1) · `1a41a67`
+[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.7.1` · Önceki sürüm [v0.7.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.7.0) · `546815e`
+
+## Sahneye dokunma
+
+- v0.7.0 sürümünde telefonun alt tarafında sahnedeki bir çalgıya dokunmak açılan pencerede aynı yere gelen Dinle veya İleri düğmesini tetikleyebiliyordu. Dokunma sona erince hareketi sınıflandırıyoruz. Pencere o dokunuşa ait tıklama geldiğinde açılıyor. Klavye, sürükleme ve iki parmakla yakınlaştırma ayrı kalıyor.
+- `tests/player-browser.cjs` 390×844 boyutunda alt sıradaki ukulele ve akordeonu seçer. Pencerenin ilk adımda olduğunu ve hiçbir nota düğmesinin kendiliğinden çalışmadığını denetler.
 
 ## Beste atölyesi ve çalgı düzenleyicisi
 
@@ -53,4 +58,4 @@
 3. Gerçek çalgıda duruş, nefes, parmak ve yay kullanımına yönelik kademeli çalışmalar. Çalgı uzmanıyla doğrulanmış parmak konumları, aktarımlı çalgı yazımı ve nefes araları.
 4. Kontrpuan, seslerin akorlar arasındaki hareketi, yaylı dörtlüsü ve orkestraya uyarlama projeleri. Başarıyı özgün bir beste ve dinleme sınamasıyla değerlendirme.
 
-Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.7.0) karşılaştır.
+Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.7.1) karşılaştır.

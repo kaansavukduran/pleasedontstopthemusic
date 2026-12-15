@@ -122,6 +122,7 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.6.0** ile saniye ve vuruş üzerinden düzenleme, altı dans kalıbı, davul ve kontrbas kayıtları, mikser, döngü, metronom ve bir ölçülük dokunuş kaydı eklendi.
 - **v0.6.1** ile Sandbox doğrudan dört sesle başlıyor. Ritimleri dinleyerek seçebilir, ileri düzey araçları Gelişmiş menüsünden açabilirsin.
 - **v0.7.0** ile Beste atölyesi, sahnede çalgıcıya nota ve akor verme, Ses uyumu, altı yeni çalgı ve her çalgıyı ayrı WAV dosyası olarak kaydetme eklendi.
+- **v0.7.1** ile telefonda sahneye bir kez dokunulduğunda yalnızca çalgı ekranı açılır. Dinle ve İleri için ayrı bir dokunuş gerekir.
 
 ## Kapsam
 

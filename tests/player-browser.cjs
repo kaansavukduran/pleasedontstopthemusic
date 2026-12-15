@@ -144,6 +144,28 @@ async function run(browser,width,height,mobile) {
   await preview(melody,'ensemble');
   await player('apply');
   assert.deepEqual((await song()).tracks[1].notes,[...melody.tracks[1].notes,note(60,4,1),note(67,4,1)]);
+  // In portrait the two lower seats line up with Listen and Next.
+  // A click synthesized after touchend must not reach either control.
+  if(mobile) {
+    await page.evaluate(()=>{
+      window.edits=[];
+      document.addEventListener('click',e=>{
+        const control=e.target.closest('[data-player]');
+        if(control)window.edits.push(control.dataset.player);
+      },true);
+    });
+    for(const [family,id,title] of [['Telli çalgılar','ukulele','Ukulele'],['Tuşlular','accordion','Akordeon']]) {
+      await act('add');
+      await press('[data-family="'+family+'"]');
+      await press('[data-instrument="'+id+'"]');
+      await act('append');
+      await el('.seat').last().tap();
+      assert.equal(await el('dialog[open] #popTitle').innerText(),title+' · Ne çalsın?');
+      assert.equal(await el('#pe-page').getAttribute('data-step'),'0');
+      await act('close');
+    }
+    assert.deepEqual(await page.evaluate(()=>window.edits),[]);
+  }
   assert.deepEqual(failures,[]);
   await page.context().close();
   console.log(width+'×'+height+' · Sahne, viyola, ezgi, pizzicato, akor dağıtımı, iptal, onay, geri alma, yenileme ve çift ses geçti.');

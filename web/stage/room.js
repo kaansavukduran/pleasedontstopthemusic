@@ -102,7 +102,7 @@
   let width=0,height=0,frame=0,redraw=true,disposed=false
   let seats=[],layoutData,players=[],selected=-1,signature='',inspector=null,zoom=1
   let yaw=0,tilt=.54,spanX,spanZ,lens=1,focusY=.65
-  let finger=null,pinch=0,lastTime=0,wasPlaying=false
+  let finger=null,editOnClick=false,pinch=0,lastTime=0,wasPlaying=false
   const pointers=new Map()
   const find=id=>api.instruments.find(i=>i.id===id)
   const label=i=>(i+1)+'. '+find(api.project.tracks[i].instrument).name
@@ -296,7 +296,16 @@
    return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))
   }
   function magnify(f){zoom=clamp(zoom*f,.55,3);aim()}
+  // A touch can produce a click after pointerup, targeting whatever is
+  // now under the finger. Open the editor on that click, so the same tap
+  // cannot also activate an editor control underneath the old seat.
+  view.onclick=e=>{
+   if(!editOnClick)return
+   editOnClick=false
+   if(!dialog.open&&!inspector&&!e.target.closest('.roomToolbar'))api.edit()
+  }
   view.onpointerdown=e=>{
+   editOnClick=false
    if(e.target.closest('.roomToolbar')||e.button!==0)return
    view.setPointerCapture(e.pointerId)
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -341,7 +350,7 @@
    const f=finger;finger=null
    if(cancel){if(!inspector)position();return}
    if(inspector&&!f.moved){const i=pick(e);if(i>=0)selectPart(i)}
-   if(!inspector&&!f.moved){api.edit();return}
+   if(!inspector&&!f.moved){editOnClick=true;return}
    if(!inspector&&f.moved&&f.seat){
     move(f.index,f.seat)
     if(api.playing)api.toast('Sol ve sağ dengesi bir sonraki çalışta değişir.')

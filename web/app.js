@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.7.0'
+const VERSION='0.7.1'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
