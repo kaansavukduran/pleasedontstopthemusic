@@ -3,6 +3,7 @@
 (() => {
   'use strict';
 
+  const MAX_TRACKS = 128;
   function track(instrument = 'piano') {
     return {instrument, volume:0.8, pan:0, mute:false, solo:false, notes:[]};
   }
@@ -40,7 +41,7 @@
     check(inRange(bpm, 40, 240), 'Tempo 40 ile 240 arasında olmalı.');
     check(Number.isInteger(meter) && inRange(meter, 2, 7), 'Bir ölçüde 2 ile 7 arasında vuruş olmalı.');
     check(Number.isInteger(bars) && inRange(bars, 1, 128), 'Ölçü sayısı 1 ile 128 arasında olmalı.');
-    check(Array.isArray(tracks) && inRange(tracks.length, 1, 48), '1 ile 48 arasında çalgı gerekli.');
+    check(Array.isArray(tracks) && inRange(tracks.length, 1, MAX_TRACKS), '1 ile '+MAX_TRACKS+' arasında çalgı gerekli.');
     const ids = new Set(instruments.map(i => i.id));
     const end = meter * bars;
     // Select only supported properties. An out-of-range concert pitch can
@@ -62,7 +63,13 @@
           msg + ' için zamanlama geçersiz. Çeyrek vuruşları ve ölçü sınırlarını kontrol et.');
         return {at, duration, pitch, velocity};
       });
-      return {instrument, volume, pan, mute, solo, notes:events};
+      const clean = {instrument, volume, pan, mute, solo, notes:events};
+      if (part.seat !== undefined) {
+        const seat = part.seat;
+        check(record(seat) && inRange(seat.x,0,1) && inRange(seat.z,0,1), label + ' sahne konumu geçersiz.');
+        clean.seat = {x:seat.x, z:seat.z};
+      }
+      return clean;
     });
     return {title, bpm, meter, bars, tracks:parts};
   }
@@ -140,6 +147,27 @@
       pitchName(low) + '–' + pitchName(high) + '). ' + tip;
   }
 
+  // Interval partitioning. Give each note to an available voice and
+  // prefer a short melodic step. Releases exactly on the attack are free.
+  function divide(part) {
+    const lines = [];
+    const events = [...part.notes].sort((a,b) => a.at-b.at || a.pitch-b.pitch);
+    for (const note of events) {
+      let closest, distance=Infinity;
+      for (const line of lines) {
+        const prev = line.at(-1);
+        const step = Math.abs(prev.pitch-note.pitch);
+        if (prev.at+prev.duration<=note.at && step<distance) {
+          closest=line;
+          distance=step;
+        }
+      }
+      if (!closest) { closest=[]; lines.push(closest); }
+      closest.push({...note});
+    }
+    return lines;
+  }
+
   function analyze(project, instruments) {
     const hints = [];
     const events = new Map();
@@ -168,6 +196,9 @@
         tones.push(note);
         change(at, pitch, 1);
         change(at + duration, pitch, -1);
+      }
+      if (info?.family?.includes('üflemeli') && divide({notes:tones}).length>1) {
+        hints.push((i+1)+'. parti · '+info.name+' genellikle bir anda tek ses çalar. Çakışan notaları ayrı kişilere vermek için 3B Sahne → Diğer → Akoru dağıt seç.');
       }
       if (!melodic && tones.length > 1) {
         tones.sort((a,b) => a.at - b.at || a.pitch - b.pitch);
@@ -275,5 +306,5 @@
     return [waltz(), chamber(), groove()];
   }
 
-  globalThis.Score = {create, fromLesson, track, examples, validate, analyze};
+  globalThis.Score = {MAX_TRACKS,create, fromLesson, track, examples, validate, divide, analyze};
 })();

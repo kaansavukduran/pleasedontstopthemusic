@@ -1,0 +1,127 @@
+main#studio.inRoom {
+  width:100%; max-width:none; min-width:0;
+  grid-template: "head" auto "room" minmax(0,1fr) "controls" auto / minmax(0,1fr);
+  --inset:clamp(10px,2vw,32px);
+}
+.roomTop,.partTools,.roomTransport,.roomTools,.roomControls,.roomToolbar,.roomToolbar div {
+  display:flex; align-items:center; gap:8px; justify-content:space-between;
+}
+.roomTop,.partTools { grid-area:head; padding:10px var(--inset); background:var(--panel) }
+#studio.inRoom h1 {display:block; font-size:clamp(15px,1.2rem,22px); white-space:nowrap}
+#headcount {color:var(--orange); font-variant-numeric:tabular-nums}
+.roomTop button,.roomTransport button {min-width:110px}
+.roomScene {
+  grid-area:room; position:relative; overflow:hidden; touch-action:none;
+  background:
+   radial-gradient(ellipse at 50% 60%,#8052386b,transparent 72%),
+   repeating-linear-gradient(0deg,#100a080e 0px,#ffcb9810 1px,transparent 2px,transparent 24px),
+   radial-gradient(ellipse at 50% 10%,#3f3836,#201e21 84%);
+  box-shadow:inset 0 1px #ffffff13,inset 0 -1px #ffffff13;
+}
+.roomScene canvas,.stands {position:absolute; width:100%; height:100%; inset:0; user-select:none}
+.roomScene canvas {cursor:grab; display:block; touch-action:none}
+.roomScene canvas:active {cursor:grabbing}
+.roomScene canvas:focus-visible {outline-offset:-3px}
+.stands,.partTag,.roomHint {pointer-events:none}
+.roomScene button.seat,.roomScene button.seat:active:not(:disabled),.roomScene button.seat[aria-pressed],.roomScene button.seat:hover:not(:disabled) {
+  position:absolute; transform:translate(-50%,-50%); touch-action:none;pointer-events:auto;
+  padding:0; min-height:0; min-width:0; border:none; background:transparent; cursor:grab; border-radius:50%;
+}
+.roomScene button.seat span,.partTag {
+  position:absolute; left:50%; top:100%; transform:translate(-50%,-10%);
+  font-size:clamp(12px,.87rem,15px); line-height:1.2; font-weight:bold;
+  border-radius:5px; padding:4px 8px; white-space:nowrap;
+  color:#f9eedf; background:#251f1bfa; border:1px solid #866f5b;
+}
+.roomScene button.seat[aria-pressed=true] {z-index:1}
+.roomScene button.seat[aria-pressed=true] span {color:#fff5eb;border-color:var(--orange);background:#6d341f}
+.roomScene button.seat.sounding span {color:#0e322c;background:#8bead7;border-color:#bafff3}
+.roomScene button.seat.sounding {box-shadow:0 0 0 2px #78f2d6,0 0 14px #78f2d64a}
+.roomScene .partTag {transform:translate(-50%,-50%);border-color:var(--orange)}
+.noWebGL .roomScene button.seat {background:#ffad8321;box-shadow:0 0 0 1px #88684f}
+.noWebGL .roomScene button.seat span {top:50%;transform:translate(-50%,-50%);padding:1px;font-size:10px}
+.noWebGL.inspecting .roomScene::after {content:"3B görüntü için WebGL 2 gerekli. Açıklamaları alttan seçebilirsin.";color:#fff;position:absolute;bottom:10px;left:5%;width:90%;text-align:center;font-size:13px}
+.roomToolbar {z-index:2;position:absolute; top:10px; left:var(--inset);right:var(--inset); pointer-events:none}
+.roomToolbar button {pointer-events:auto; min-height:36px; padding:4px 11px; background:#1c1b1bea; border-color:#74645b}
+.roomToolbar div button {width:36px;padding:0;font-size:21px}
+.roomHint {
+  position:absolute; bottom:10px; left:4px;right:4px;
+  text-align:center; font-size:clamp(13px,.95rem,16px); color:#f5e8d9; text-shadow:0 2px 4px black;
+}
+.roomControls {grid-area:controls; padding:12px var(--inset); background:var(--panel)}
+.roomTransport {flex:1; max-width:640px}
+#studio.inRoom #part {flex:1; font-size:clamp(13px,.95rem,16px)}
+.roomTools button {padding:5px 11px;min-width:0}
+.roomTools button[data-room] {background:transparent;border-color:transparent;color:var(--muted)}
+.roomTools button:hover:not(:disabled) {background:#383c44;color:white}
+.roomMenu {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+main#studio.inRoom.inspecting {grid-template:"head info" auto "room info" minmax(0,1fr) / minmax(0,1fr) clamp(316px,30vw,500px)}
+.inspecting :is(.roomTop,.roomControls,.roomToolbar,.roomHint,.stands) {display:none}
+.partInfo {grid-area:info; min-height:0;min-width:0}
+.partTools button {flex:1;padding:5px;min-width:0}
+.partTools button:last-child {flex:none;width:var(--tap)}
+@media(max-width:1120px){
+  .roomTools button {padding-inline:5px}
+  .roomTools svg {display:none}
+}
+@media(max-width:900px){
+  .roomControls {flex-direction:column;gap:4px;padding-block:8px}
+  .roomTransport,.roomTools {width:100%;max-width:660px}
+  .roomTools,.roomTools button {gap:4px}
+  .roomTools button {padding:3px}
+  .roomTop button,.roomTransport button {min-width:0}
+}
+@media(max-width:790px) and (min-height:500px) {
+  main#studio.inRoom.inspecting {grid-template:"head" auto "room" minmax(0,1fr) "info" clamp(219px,31dvh,290px) / minmax(0,1fr)}
+}
+@media(max-width:540px),(max-height:500px){
+  .inRoom button {font-size:clamp(12px,3.5vw,14px);gap:3px;padding-inline:6px}
+  .roomTop,.roomTransport,.roomTools,.partTools {gap:3px}
+  .roomTools button {padding-inline:2px}
+  .roomTools svg,.roomTop svg {display:none}
+  .roomToolbar {top:6px}
+  .roomHint {font-size:clamp(11px,3.3vw,14px);bottom:6px}
+  .partTools,.roomTop,.roomControls {padding:6px 8px}
+  .partTools button {padding-inline:1px}
+  .roomToolbar div {gap:4px}
+  .roomScene button.seat span {font-size:11px;padding:3px 4px}
+  .roomMenu button {padding:4px}
+}
+@media(max-width:390px) {
+  .inRoom .roomTools button,.inRoom .partTools button {font-size:12px}
+  .inRoom .partTools svg:not([data-room=reset] svg) {display:none}
+  .inRoom .partTools button[data-room=explode] {flex:1.3}
+  #studio.inRoom h1 {font-size:14px}
+}
+@media(max-height:500px) and (min-width:515px){
+  main#studio.inRoom {grid-template:"head controls" auto "room controls" minmax(0,1fr) / minmax(0,1fr) 194px}
+  .roomControls {justify-content:center;gap:6px}
+  .roomTransport,.roomTools {display:grid;grid-template-columns:1fr 1fr;flex:none;gap:4px}
+  #part,.roomTools button:last-child {grid-column:span 2}
+  .roomTransport #part {grid-row:1}
+  .roomTransport button,.roomTools button {padding:3px 0;font-size:12px;min-height:clamp(29px,10dvh,42px)}
+  .roomTop button,.roomToolbar button,.partTools button,.inRoom #part {min-height:29px}
+  .roomToolbar div button {width:30px;min-height:29px}
+  .roomToolbar {top:3px}
+  .roomHint {font-size:10px;bottom:3px}
+  main#studio.inRoom.inspecting {grid-template-columns:minmax(0,1fr) 244px}
+  .partTools button {font-size:11px;padding-inline:1px}
+  .partTools button[data-room=explode] {flex:1.35}
+  .partTools button:first-child svg {display:none}
+}
+@media(max-height:380px) {
+ .roomToolbar button {padding:2px 4px;font-size:11px}
+ .roomToolbar button svg {width:14px}
+ .roomScene button.seat span {font-size:10px;padding-block:1px}
+}
+
+
+dialog:has(#stepsBetween) .row select{flex:1;min-width:0;font-size:clamp(12px,3.5vw,16px);padding-inline:3px}
+@media(max-height:420px){
+  dialog .roomMenu{gap:4px;margin:0}
+  dialog .roomMenu button{padding:2px;font-size:13px;min-height:32px}
+  dialog:has(.roomMenu) p.small,dialog:has(#stepsBetween) p{font-size:13px;line-height:1.35}
+}
+@media(max-width:500px){
+  dialog .roomMenu button{font-size:clamp(12px,3.65vw,16px);padding-inline:4px}
+}

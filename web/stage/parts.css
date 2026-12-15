@@ -1,0 +1,38 @@
+.partsRead {
+  width:100%; height:100%; min-height:0; min-width:0;
+  container-type:inline-size; position:relative;
+  background:var(--bg,#191b20); color:#fcfaf6;
+  display:grid; grid-template-rows:34px 36px minmax(0,1fr) 32px;
+  gap:5px; padding:6px 8px;
+}
+.partsRead:has(.prSelect[hidden]) { grid-template-rows:34px minmax(0,1fr) 32px }
+.partsRead button,.partsRead select {
+  min-width:0; min-height:0; height:100%; padding:0 4px;
+  line-height:1.15; font-size:clamp(13px,.88rem,15px);
+}
+.partsRead .prTabs,.partsRead .prSelect,.partsRead .prPages {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:center;
+}
+.partsRead .prTabs button { background:transparent; border-color:transparent; color:var(--muted) }
+.partsRead .prTabs button[aria-pressed=true] { color:var(--orange); border-color:transparent; box-shadow:inset 0 -2px var(--orange); border-radius:0 }
+.partsRead .prSelect { grid-template-columns:36px minmax(0,1fr) 36px }
+.partsRead .prSelect button { font:24px/1 system-ui }
+.partsRead .prBody {
+  min-width:0; min-height:0; font-size:clamp(14px,.97rem,17px); line-height:1.3;
+  overflow-wrap:anywhere; text-align:left;
+}
+.partsRead .prMeasure { position:absolute; top:0; left:0; height:auto; visibility:hidden; pointer-events:none }
+.partsRead .prWarning { color:#ffb3ab; box-shadow:inset 0 -2px #e7766f }
+.partsRead .prBody .prItem {
+  display:flex; width:100%; height:35px; margin-bottom:2px; gap:4px;
+  justify-content:space-between; padding:0 6px; text-align:left;
+}
+.partsRead .prItem span { font-size:12px; flex:none; color:var(--muted) }
+.partsRead .prBody .prLink { display:block; width:100%; height:auto; padding:8px; color:var(--orange) }
+.partsRead .prPages { grid-template-columns:46px minmax(0,1fr) 46px }
+.partsRead .prPages span { text-align:center; font-size:clamp(12px,.8rem,14px); color:var(--muted); font-variant-numeric:tabular-nums }
+@container (max-width:260px) {
+  .partsRead .prTabs button,.partsRead .prPages span,.partsRead .prBody .prItem { font-size:12px }
+  .partsRead .prSelect { grid-template-columns:31px minmax(0,1fr) 31px }
+  .partsRead .prSelect select { font-size:13px }
+}

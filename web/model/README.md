@@ -32,7 +32,7 @@ Depo kökünde `node web/model/check.cjs` çalıştır. Betik 11 parça grubunda
 Paketi yeniden oluşturmak için boş bir dizinde aşağıdaki içeriği `bundle.js` olarak kaydet.
 
 ```js
-export { Scene, HemisphereLight, DirectionalLight, Color, ShadowMaterial, PlaneGeometry, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, OrthographicCamera, Vector3, Raycaster, Vector2, WebGLRenderer, PCFSoftShadowMap, PMREMGenerator } from 'three'
+export * from "three"
 export { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 export { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 ```

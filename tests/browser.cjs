@@ -55,12 +55,64 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
   const key = pitch => press(locator('[data-note="'+pitch+'"]'));
   const close = () => act('close','dialog');
   const staff = () => locator('#score text').allTextContents();
+  const trackLabels = () => locator('#part option:not([value="change"])').allTextContents();
 
   async function fits(label) {
-    const overflow = await page.evaluate(() => [document.body,document.documentElement]
-      .filter(el => el.scrollWidth>innerWidth+1 || el.scrollHeight>innerHeight+1)
-      .map(el => el.tagName+' '+el.scrollWidth+'×'+el.scrollHeight));
+    const overflow = await page.evaluate(() => {
+      const elements = [document.body,document.documentElement,...document.querySelectorAll('dialog[open]')];
+      return elements.filter(el => el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1)
+        .map(el => el.tagName+' '+el.scrollWidth+'×'+el.scrollHeight);
+    });
     assert.deepEqual(overflow, [], label+' ekrana sığmıyor '+overflow.join(', '));
+  }
+
+  async function chooseInstrument(family,id,action) {
+    await fits('Çalgı aileleri');
+    await press(locator('dialog [data-family="'+family+'"]'));
+    assert.equal(await locator('#popTitle').innerText(),family);
+    const instrument = locator('dialog [data-instrument="'+id+'"]');
+    await press(instrument);
+    assert.equal(await instrument.getAttribute('aria-pressed'),'true');
+    assert.match(await locator('dialog #preview').innerText(),/\S/);
+    await fits(family);
+    await act('hear','dialog');
+    await act(action,'dialog');
+  }
+
+  async function programArpeggio() {
+    await act('program');
+    await locator('#pg-style').selectOption('arp');
+    await fits('Programla · sesler');
+    await act('pg-go','dialog');
+    await act('pg-empty','dialog');
+    assert.ok(await locator('[data-action="pg-go"]').isDisabled());
+    for (const degree of [1,4,5,1]) await act('pg-key'+degree,'dialog');
+    assert.equal(await locator('#pg-order').innerText(),'1 4 5 1');
+    await fits('Programla · sıra');
+    await act('pg-go','dialog');
+    await locator('#pg-gap').selectOption('0.5');
+    await locator('#pg-duration').selectOption('0.25');
+    assert.match(await locator('#pg-math').innerText(),/= 8 vuruş/);
+    await fits('Programla · ritim');
+    await act('pg-go','dialog');
+    assert.match(await locator('.pg-proof').innerText(),/Do4 → Mi4 → Sol4 → Mi4/);
+    await act('pg-next','dialog');
+    assert.match(await locator('.pg-proof').innerText(),/Fa4 → La4 → Do5 → La4/);
+    await act('pg-play','dialog');
+    await act('pg-stop','dialog');
+    await fits('Programla · kontrol');
+    // The existing chord needs explicit confirmation before replacement.
+    assert.ok(await locator('[data-action="pg-go"]').isDisabled());
+    assert.deepEqual(await staff(),['Do·Mi·Sol']);
+    await press(locator('#pg-replace'));
+    await act('pg-go','dialog');
+    assert.equal(await locator('[data-action="jump"]').innerText(),'1 / 2');
+    assert.deepEqual(await staff(),['Do','Mi','Sol','Mi','Fa','La','Do','La']);
+    await act('barNext');
+    assert.deepEqual(await staff(),['Sol','Si','Re','Si','Do','Mi','Sol','Mi']);
+    await act('undo');
+    assert.equal(await locator('[data-action="jump"]').innerText(),'1 / 1');
+    assert.deepEqual(await staff(),['Do·Mi·Sol']);
   }
 
   async function download(kind) {
@@ -178,20 +230,37 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
     assert.equal(await locator('#popTitle').innerText(),'Sandbox nedir?');
     await close();
 
+    await act('changeSound');
+    await chooseInstrument('Yaylılar','violin','swap');
+    assert.equal(await locator('[data-action="changeSound"]').innerText(),'Keman');
+    assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
+    await act('undo');
+    assert.equal(await locator('[data-action="changeSound"]').innerText(),'Piyano');
+
     await act('add');
-    await locator('#family').selectOption('Telli çalgılar');
-    await locator('#instrument').selectOption('harp');
-    await act('append','dialog');
+    await chooseInstrument('Telli çalgılar','guitar','append');
     assert.equal(await locator('#part').inputValue(),'1');
-    assert.equal(await locator('#part option').count(),2);
+    assert.deepEqual(await trackLabels(),['1. Piyano','2. Klasik gitar']);
     await act('chord');
+    assert.ok(await locator('[data-action="hearChord"]').isDisabled());
     for (const pitch of [60,64,67]) await key(pitch);
     assert.deepEqual(await staff(),['Do·Mi·Sol']);
+    await act('hearChord');
+    await key(67);
+    assert.deepEqual(await staff(),['Do·Mi']);
+    await key(67);
+    await fits('Akor');
     await act('undo');
     assert.deepEqual(await staff(),['Do·Mi']);
     await act('history');
     await act('redo','dialog');
     assert.deepEqual(await staff(),['Do·Mi·Sol']);
+    await locator('#part').selectOption('change');
+    await chooseInstrument('Telli çalgılar','harp','swap');
+    assert.equal(await locator('#part').inputValue(),'1');
+    assert.deepEqual(await trackLabels(),['1. Piyano','2. Arp']);
+    assert.deepEqual(await staff(),['Do·Mi·Sol']);
+    await programArpeggio();
 
     const title = 'Sahil provası';
     await settings(title,120);
@@ -258,7 +327,7 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
       await act('after');
       await act('send');
       await act('confirm','dialog');
-      assert.equal(await locator('#part option').count(),3);
+      assert.deepEqual(await trackLabels(),['1. Keman','2. Viyola','3. Çello']);
       await fits('Yaylı üçlüsü');
       optional.push('sözlük, pratik, yaylı üçlüsü');
     }
@@ -279,7 +348,7 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
       optional.push('3B');
     }
     assert.deepEqual(errors,[]);
-    console.log(width+'×'+height+' ✓ ders, sınama, Sandbox, akor, geri/ileri, tempo, çalma, JSON, MIDI, WAV, MusicXML'+
+    console.log(width+'×'+height+' ✓ ders, sınama, Sandbox, çalgı değişimi, akor, Programla, geri/ileri, tempo, çalma, JSON, MIDI, WAV, MusicXML'+
       (optional.length ? ', '+optional.join(', ') : ''));
   } catch (error) {
     const status = await locator('dialog[open]').innerText({timeout:200}).catch(()=>'');

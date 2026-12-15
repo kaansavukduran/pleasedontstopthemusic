@@ -97,21 +97,32 @@ globalThis.Teaching=(()=>{
  const compare=lesson=>pairs[lesson.title]
  const guides={
   studio:[
-   ['Sandbox nedir?','Burada kendi müziğini kurarsın. Önce bir tuşa dokun. Duyduğun sesin işareti çizgilerde görünür. ▶ düğmesiyle yazdıklarını dinle.'],
-   ['Vuruş ve ölçü','Bir, iki, üç, dört diye eşit aralıklarla say. Her sayı bir vuruş. Bu vuruşların oluşturduğu gruba ölçü denir. Altta bir sayı seçerek o ana gidebilirsin.'],
-   ['Süre ve sus','“1 vuruş” bir sesin ne kadar süreceğini belirler. Bir vuruş seçip Sus’a basarsan orada başlayan notalar silinir. O arayı boş bırakabilirsin.'],
-   ['Akoru duy','Akor, birkaç sesin birlikte duyulmasıdır. Akor düğmesini açıp aynı yerde Do, Mi ve Sol’e bas. Yeni bir yere geçmek için vuruş numarasını seç.'],
-   ['İkinci çalgı','Her çalgının çaldığı bölüme parti denir. Çalgı adının yanındaki + düğmesiyle keman ekle. Bir nota yaz ve iki çalgıyı birlikte dinle.'],
-   ['Sesleri ayır','Çalgı adının sağından ayarları aç. Solo ile yalnız bu çalgıyı, Sustur ile diğerlerini dinle. Seviye sesin ne kadar güçlü duyulacağını ayarlar.'],
-   ['Hız ve oktav','BPM bir dakikadaki vuruş sayısıdır. 60 seçersen saniyede bir vuruş duyarsın. Do4 klavyenin ilk tuşudur. Daha ince seslerle çalmak için Do5 seç.'],
-   ['Kaydet ve paylaş','Proje menüsünden indirirsen dosyayı sonra açıp düzenlersin. Birine dinletmek için İndir menüsünden MP3 seç. Nota sayfası için Yazdır / PDF seç.']
+   ['Sandbox nedir?','Burada kendi müziğini yazarsın. Akor düğmesi kapalıyken boş bir yerde Do, Mi, Sol tuşlarına sırayla dokun. Çal düğmesine basıp üç sesi mırıldan.'],
+   ['Vuruş ve ölçü','Eşit aralıklarla “bir, iki, üç, dört” diye say. Her sayı bir vuruş. 4/4’te dört vuruş bir ölçü eder. Bir vuruşa gitmek için çizgilerin altındaki sayıyı seç.'],
+   ['Süre ve sus','Bir sesin iki sayım boyunca sürmesi için tuşa basmadan önce “2 vuruş” seç. Sus düğmesi o anda başlayan notaları seçili çalgıdan siler.'],
+   ['Bir akor yaz','Do, Mi ve Sol birlikte duyulduğunda Do majör akoru oluşur. Piyanoda boş bir vuruş seç. Akor düğmesini aç. Üç tuşa tek tek dokun. Hepsi aynı vuruşa yazılır.'],
+   ['Akoru dinle','Her dokunuşta eklediğin sesi duyarsın. Üçünü birlikte duymak için “Akoru dinle” düğmesine bas. Mi’ye tekrar dokunursan akordan Mi’yi silersin. Farkı dinle.'],
+   ['Sonraki vuruş','Tek sesle devam etmek için önce yeni vuruşa geç, sonra Akor düğmesini kapat. Aynı yerde kalırsan yazacağın tek nota akorun yerini alır.'],
+   ['İkinci çalgı','Bir müzisyenin çalacağı notalara parti denir. Çalgı ekle menüsünde Yaylılar’ı aç. Keman’ı seçip Ekle’ye bas. İlk vuruşa bir Sol yaz ve ikisini birlikte dinle.'],
+   ['Sesleri ayır','Kemanı seç ve Solo’yu aç. Yalnız kemanı dinledikten sonra Solo’yu kapat. Sustur’u açıp bu kez keman olmadan dinle. Seviye ile sesin gücünü ayarla.'],
+   ['Hız ve oktav','BPM, dakikadaki vuruş sayısıdır. 60 BPM’de her saniye bir vuruş sayarsın. Klavyede Do4 yerine Do5 seçersen sesler bir oktav incelir.'],
+   ['Bir sıra programla','Piyanoda Programla’yı aç. Ana ses Do, dizi Majör olsun. Ezgi’yi seç. Sıra adımında “1 · 2 · 3 · 1” seçip dinle. Bu rakamlar Do, Re, Mi, Do seslerini gösterir.'],
+   ['Ne zaman çalsın?','Ritim adımında “Kaç vuruşta bir?” için 1, ses süresi için 0,5 seç. Seslerin arasında yarım vuruş boşluk kalır. Kontrol adımında dinleyip “Besteye yaz”a bas.'],
+   ['Orkestra kur','3B Sahne’yi açıp bir çalgıya dokun. Çoğalt düğmesiyle yeni müzisyenler ekle. Aynı notalarla ya da boş başlayabilirsin. Programla ile her birine ayrı notalar yaz.'],
+   ['Yerini değiştir','Çalgıyı sahnede sağa sürükle. Çal’a bas. Kulaklıkla sesin de sağa kaydığını duyabilirsin. Notayı değiştirmek için Notalar’a dokun.'],
+   ['Birlikte çal','Tek flütçü genellikle bir anda bir ses çalar. Bir akor yaz. 3B Sahne → Diğer → Akoru dağıt ile her sesi ayrı bir müzisyene ver.'],
+   ['Sesi ölç','Diğer → Ses hesabı ile iki notayı karşılaştır. Saniyedeki titreşim sayısı iki katına çıkınca aynı adlı notanın bir oktav incesini duyarsın.'],
+   ['Çalgıyı incele','Sahnede bir çalgı seç. Parçalar’ı açıp Ayır’a bas. Bir parçaya dokunarak onu incele. Sahne’ye dön ve Dene ile kısa bir dinleme alıştırması yap.'],
+   ['Kaydet ve paylaş','Notalar’a dön. Düzenleyebileceğin bir kopya için Proje menüsünden “Projeyi indir”i seç. İndir menüsünden ses için MP3, nota sayfası için Yazdır / PDF seç.']
   ],
   instrument:[
-   ['Çalgı nedir?','Müzik yapmak için ses çıkardığımız araca çalgı ya da enstrüman denir. Dinle’ye dokun, sonra aynı tuşları kendin dene.'],
-   ['Sesleri karşılaştır','Çalgı seç ile önce piyano sonra keman seç. İkisinde de Do4 ile başlayan tuşlardan aynı Do’yu çal. Birini diğerinden ayıran ses rengine tını denir.'],
+   ['Çalgı nedir?','Müzik yapmak için ses çıkardığımız araca çalgı ya da enstrüman denir. Çalgı seç menüsünde Yaylılar’ı aç. Keman’ı seç. Dinle’ye, ardından İncele’ye dokun.'],
+   ['Nasıl çalınır?','Teknik, gerçek çalgıda sesi nasıl çıkaracağını anlatır. Parçalar çalgıyı oluşturan bölümleri, Görev ise toplulukta ne çaldığını gösterir.'],
    ['Hangi sesleri çalar?','Ses aralığı bir çalgının çıkarabildiği en kalın ve en ince seslerin arasını gösterir. Tuşların ilkini Do4 yerine Do3 seçersen daha kalın sesler çalarsın.'],
-   ['Nasıl çalınır?','Teknik, gerçek çalgıda sesi nasıl çıkaracağını anlatır. Parçalar onun hangi bölümlerden oluştuğunu, Görev ise bir toplulukta ne çaldığını gösterir.'],
-   ['Birlikte çal','Parti, bir çalgının çalacağı bölümdür. Çalgı ekle ile seçtiğin çalgıyı Sandbox’a taşı. Ardından o çalgının seslerini tuşlarla yaz.']
+   ['Çalgında dene','Dene’ye dokun. Dört vuruşu dinle. İkinci adımda Yavaş dinle’yi seç. Gerçek çalgında hareketleri dene ya da masaya her sesle birlikte bir kez vur.'],
+   ['Sesleri karşılaştır','Kemanı seçtiysen Karşılaştır adımında kemanı ve piyanoyu sırayla dinle. Aynı notaları çalsalar bile onları ayırt etmeni sağlayan ses rengine tını denir.'],
+   ['Kulağını sına','Önce dinle, sonra yanıtını seç. Kararsız kaldıysan tekrar dinle. Son adımda “Sandbox’ta aç” düğmesiyle ilk dört vuruşu yeni bir beste olarak düzenleyebilirsin.'],
+   ['Birlikte çal','Bestene bir çalgı katmak için Enstrümanlar’da “Çalgı ekle” düğmesine bas. Bu çalgının çalacağı notalara parti denir. Sandbox’ta yeni partiye notalar yaz.']
   ]
  }
  return {intro,first,compare,piece,contrast,guides}

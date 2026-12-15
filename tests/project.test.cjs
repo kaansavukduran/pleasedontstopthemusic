@@ -63,7 +63,7 @@ test('hatalı başlık, tempo, zaman, çalgı ve nota verileri reddedilir', () =
   const fails = input => assert.throws(()=>validate(input,instruments), e=> e instanceof Error && !(e instanceof TypeError));
   for (const input of [null, [], false, {}, {tracks:[]}]) fails(input);
   for (const field of [{title:7},{meter:3.5},{meter:8},{bars:0},{bars:129},{bpm:NaN},{bpm:241},{bpm:'90'},
-      {tracks:new Array(2)},{tracks:Array.from({length:49},()=>track())}]) {
+      {tracks:new Array(2)},{tracks:Array.from({length:129},()=>track())}]) {
     fails({...create(), ...field});
   }
   for (const field of [{mute:1},{solo:'hayır'},{volume:1.1},{pan:-1.1},{instrument:'yok'},{notes:null},{notes:new Array(2)}]) {
@@ -138,4 +138,51 @@ test('üç özgün taslak güncel şemaya ve çalgı alanlarına uyar', () => {
   }
   projects[0].tracks[0].notes.length=0;
   assert.notEqual(examples()[0].tracks[0].notes.length,0);
+});
+
+test('128 müzisyenin yerleri saklanır, geçersiz sahne verisi reddedilir', () => {
+  assert.equal(Score.MAX_TRACKS, 128);
+  const song = create();
+  song.tracks = Array.from({length:128}, (_,i)=>({...track('violin'),seat:{x:(i%16)/15,z:Math.floor(i/16)/7}}));
+  const saved = validate(JSON.parse(JSON.stringify(song)), instruments);
+  assert.deepEqual(saved, song);
+  song.tracks[0].seat.x = -1;
+  assert.throws(()=>validate(song,instruments),/sahne konumu/);
+  assert.equal(saved.tracks[0].seat.x,0);
+  for(const seat of [null,{},'sağ',{x:0,z:2},{x:NaN,z:1}]){
+    song.tracks[0].seat = seat;
+    assert.throws(()=>validate(song,instruments),/sahne konumu/);
+  }
+});
+
+test('sahne farklı enlerde ve çoğaltma sırasında her çalgıya ayrı yer verir', () => {
+  require('../web/stage/room.js');
+  for(const n of [1,2,3,4,5,10,19,20,21,56,100,128]){
+    const band=Array.from({length:n},()=>track('violin'));
+    band[0].seat={x:1,z:1};
+    for(const aspect of [.4,.8,1,2.5]){
+      const {seats}=StageRoom.layout(band,aspect);
+      assert.deepEqual(seats[0],band[0].seat);
+      assert.equal(new Set(seats.map(p=>JSON.stringify(p))).size,n);
+      assert.ok(seats.every(p=>p.x>=0&&p.x<=1&&p.z>=0&&p.z<=1));
+    }
+  }
+});
+
+test('akoru ayrı müzisyenlere verir, süreleri ve her bir notayı korur', () => {
+  const t=track('flute');
+  t.notes=[[0,60,2],[0,64,1],[0,67,1],[1,65,1],[1,69,1],[2,62,2]]
+    .map(([at,pitch,duration])=>({at,pitch,duration,velocity:.8}));
+  const copy=structuredClone(t);
+  const lines=Score.divide(t);
+  assert.equal(lines.length,3);
+  for(const line of lines)for(let i=1;i<line.length;i++){
+    assert.ok(line[i-1].at+line[i-1].duration<=line[i].at);
+  }
+  const sort=(a,b)=>a.at-b.at||a.pitch-b.pitch;
+  assert.deepEqual(lines.flat().sort(sort),copy.notes);
+  lines[0][0].pitch++;
+  assert.deepEqual(t,copy);
+  const flute={id:'flute',name:'Flüt',family:'Tahta üflemeliler',low:60,high:96};
+  assert.match(Score.analyze({...create(),tracks:[t]},[flute]).join(' '),/Akoru dağıt/);
 });

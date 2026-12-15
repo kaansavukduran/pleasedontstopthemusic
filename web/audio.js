@@ -325,10 +325,14 @@
       return damp;
     };
   }
-  function createRenderer(piece) {
+  function createRenderer(piece, ringOut=false) {
     const frame = ticks => Math.round(ticks*RATE*60/(piece.bpm*PPQ));
-    const frames = frame(piece.ticks);
+    let frames = frame(piece.ticks);
     const queue = [];
+    // Small ensembles keep each player's individual breath and vibrato.
+    // In large sections render an exact unison once, with the stereo power
+    // of the participating players. Timings and parts in the score stay intact.
+    const unisons = piece.tracks.filter(t=>t.notes.length).length >= 20 ? new Map() : null;
     for (const {instrument,volume,pan,notes} of piece.tracks) {
       const {id} = instrument;
       const left = pan===1 ? 0 : Math.cos((pan+1)*Math.PI/4)*volume;
@@ -337,8 +341,34 @@
         const start = frame(n.start);
         const off = frame(n.end);
         const release = id==='drums' ? .18 : strings[id] || id==='vibes' ? .17 : .082;
-        const end = Math.min(frames,off+Math.round(release*RATE));
-        if (end > start) queue.push({id,start,off,end,left,right,pitch:n.pitch,velocity:n.velocity});
+        const naturalEnd = off + Math.round(release*RATE);
+        // Preserve exact measure lengths for loops and rendered files.
+        if (ringOut) frames = Math.max(frames,naturalEnd);
+        const end = Math.min(frames,naturalEnd);
+        if (end <= start) continue;
+        const {pitch,velocity} = n;
+        const key = unisons && id+':'+start+':'+off+':'+pitch+':'+velocity;
+        const existing = unisons?.get(key);
+        if (existing) {
+          existing.loudest = Math.max(existing.loudest,volume);
+          existing.left = Math.hypot(existing.left,left);
+          existing.right = Math.hypot(existing.right,right);
+          continue;
+        }
+        const voice = {id,start,off,end,left,right,pitch,velocity,loudest:volume};
+        queue.push(voice);
+        unisons?.set(key,voice);
+      }
+    }
+    if (unisons) {
+      for (const voice of queue) {
+        // Softly approach +6 dB over the loudest player. A common factor
+        // keeps left/right balance and leaves a hard-panned channel silent.
+        const ratio = Math.hypot(voice.left,voice.right)/voice.loudest;
+        if (ratio<=1) continue;
+        const gain = 2/Math.sqrt(3+ratio*ratio);
+        voice.left *= gain;
+        voice.right *= gain;
       }
     }
     queue.sort((a,b) => a.start-b.start);
@@ -390,7 +420,24 @@
     return {frames,read};
   }
 
-  let context, transport, audition;
+  let context, transport, audition, keyBus;
+  const voices = new Map();
+  // Sum independently timed keys without stepping the level of held notes
+  // down whenever a new note starts. Only peaks need soft limiting.
+  function keyOutput(ac) {
+    if (!keyBus) {
+      const limiter = ac.createWaveShaper();
+      limiter.curve = Float32Array.from({length:4097}, (_,i) => {
+        const x = (i-2048)/256;
+        return x/Math.sqrt(1+x*x);
+      });
+      keyBus = ac.createGain();
+      keyBus.gain.value = 1/8;
+      keyBus.connect(limiter);
+      limiter.connect(ac.destination);
+    }
+    return keyBus;
+  }
   const noop = () => {};
   function halt(player) {
     if (!player || player.ended) return;
@@ -403,10 +450,13 @@
   }
   function stop() {
     halt(transport); halt(audition);
+    for (const voice of voices.values()) halt(voice);
+    voices.clear();
     transport = audition = null;
   }
-  function run(piece,onBeat,onEnd) {
+  function run(piece,onBeat,onEnd,{key=false,ringOut=false}={}) {
     if (!context || context.state==='closed') {
+      keyBus = null;
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!Audio) throw new Error('Bu tarayıcı ses çalmayı desteklemiyor.');
       try {
@@ -417,9 +467,10 @@
     }
     const ac = context;
     const player = {bus:ac.createGain(),nodes:new Set(),timer:0,ended:false};
-    player.bus.connect(ac.destination);
-    const renderer = createRenderer(piece);
+    player.bus.connect(key ? keyOutput(ac) : ac.destination);
+    const renderer = createRenderer(piece,ringOut);
     let sent = 0, origin, beat = 0;
+    player.position = () => origin===undefined ? 0 : Math.max(0,(ac.currentTime-origin)*piece.bpm/60);
     function finish() {
       if (player.ended) return;
       player.ended = true;
@@ -459,22 +510,43 @@
     else pump();
     return player;
   }
-  function play(project,onBeat=noop,onEnd=noop) {
+  function play(project,onBeat=noop,onEnd=noop,{loop=false}={}) {
     stop();
-    transport = run(readProject(project),onBeat,onEnd);
+    transport = run(readProject(project),onBeat,onEnd,{ringOut:!loop});
     onBeat(0);
   }
-  function preview(instrumentId,pitches,durationSec=.65) {
+  function previewPiece(instrument,notes,bpm) {
+    // The editor stores durations in beats. Keep the original length of each
+    // voice even when the next key uses a different duration.
+    const events = notes.map(({pitch,duration,velocity}) => ({
+      pitch,velocity,at:0,duration:clamp(duration*60/bpm,.04,30,.65)
+    }));
+    const length = Math.max(...events.map(n=>n.duration))+.18;
+    const piece = readProject({bpm:60,meter:1,bars:Math.ceil(length),tracks:[
+      {instrument,volume:.85,notes:events}
+    ]});
+    piece.ticks = Math.round(length*PPQ);
+    return piece;
+  }
+  function releaseNote(pitch) {
+    halt(voices.get(pitch));
+    voices.delete(pitch);
+  }
+  function previewNote(instrument,note,bpm) {
     halt(audition);
+    releaseNote(note.pitch);
+    const voice = run(previewPiece(instrument,[note],bpm),noop,()=>{
+      if (voices.get(note.pitch)===voice) voices.delete(note.pitch);
+    },{key:true});
+    voices.set(note.pitch,voice);
+  }
+  function previewChord(instrument,notes,bpm) {
+    stop();
+    if (notes.length) audition = run(previewPiece(instrument,notes,bpm),noop,noop);
+  }
+  function preview(instrumentId,pitches,durationSec=.65) {
     const values = Array.isArray(pitches) ? pitches : [pitches];
-    if (!values.length) return;
-    const duration = clamp(durationSec,.04,30,.65);
-    const piece = readProject({bpm:60,meter:1,bars:Math.ceil(duration+.2),tracks:[{
-      instrument:instrumentId, volume:.85,
-      notes:values.map(pitch => ({pitch,at:0,duration,velocity:.84}))
-    }]});
-    piece.ticks = Math.round((duration+.18)*PPQ);
-    audition = run(piece,noop,noop);
+    previewChord(instrumentId,values.map(pitch=>({pitch,duration:durationSec,velocity:.84})),60);
   }
 
   async function wav(project) {
@@ -685,5 +757,5 @@
     return new Blob([head,'</part-list>',body,'</score-partwise>'],{type:'application/vnd.recordare.musicxml+xml'});
   }
 
-  globalThis.Sound = { instruments, play, stop, preview, wav, midi, musicxml };
+  globalThis.Sound = { position:()=>transport?.position()??0, instruments, play, stop, preview, previewNote, releaseNote, previewChord, wav, midi, musicxml };
 })();
