@@ -43,7 +43,7 @@
   const cmd=(name,text,cls='',icon='')=>button(name,text,cls,icon)
   const local=(name,text,icon='',label=text)=>'<button type="button" data-room="'+name+'" aria-label="'+esc(label)+'">'+api.icon(icon)+text+'</button>'
   main.classList.add('inRoom')
-  main.innerHTML='<div class="roomTop">'+cmd('leaveStage','Notalar','plain','left')+
+  main.innerHTML='<div class="roomTop">'+cmd('leaveStage','Geri','plain','left')+
    '<h1>Orkestra <span id="headcount"></span></h1>'+cmd('add','Çalgı ekle','primary','add')+'</div>'+
    '<div class="roomScene"><canvas tabindex="0" aria-label="Orkestra sahnesi. Çalgı seç ve sürükle. Yön tuşlarıyla da taşıyabilirsin."></canvas>'+
    '<div class="stands"></div><div class="roomToolbar">'+local('example','Beşli örneği','note')+
@@ -252,7 +252,7 @@
   }
   function message(){
    hint.textContent=renderer?(api.project.tracks.every(t=>!t.notes.length)?
-    'Notalar ile çal veya Beşli örneği ile başla.':'Çalgıyı sürükle. Sağa taşırsan sesi de sağa kayar.'):'WebGL 2 kapalı. Sahneyi çalgı adlarından düzenleyebilirsin.'
+    'Geri ile nota yaz veya Beşli örneği ile başla.':'Çalgıyı sürükle. Sağa taşırsan sesi de sağa kayar.'):'WebGL 2 kapalı. Sahneyi çalgı adlarından düzenleyebilirsin.'
   }
   function resize(){
    const r=view.getBoundingClientRect()

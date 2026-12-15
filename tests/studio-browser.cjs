@@ -39,7 +39,10 @@ async function run(browser,width,height,mobile) {
   }
   async function openStudio() {
     await press('[data-mode=studio]');
-    await act('desk');
+    await el('main#studio.easy').waitFor();
+    await act('toolbox');
+    await fits('Gelişmiş');
+    await press('dialog[open] [data-action="desk"]');
     await el('.dkGrid [data-channel="0"]').waitFor();
     await fits('Stüdyo');
   }

@@ -66,6 +66,15 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
     assert.deepEqual(overflow, [], label+' ekrana sığmıyor '+overflow.join(', '));
   }
 
+  async function openNotes() {
+    await locator('main#studio.easy').waitFor();
+    await fits('Kolay beste');
+    await act('toolbox','main');
+    await fits('Gelişmiş');
+    await act('advancedNotes','dialog[open]');
+    await locator('main#studio .beats').waitFor();
+  }
+
   async function chooseInstrument(family,id,action) {
     await fits('Çalgı aileleri');
     await press(locator('dialog [data-family="'+family+'"]'));
@@ -224,6 +233,7 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
     assert.match(await locator('[data-action="quiz"]').innerText(),/Tekrar/);
     await act('send');
     await locator('main#studio').waitFor();
+    await openNotes();
     assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
     await fits('Sandbox');
     await act('guide');
@@ -327,6 +337,7 @@ async function run(browser, {width,height,mobile,fixedIntro}) {
       await act('after');
       await act('send');
       await act('confirm','dialog');
+      await openNotes();
       assert.deepEqual(await trackLabels(),['1. Keman','2. Viyola','3. Çello']);
       await fits('Yaylı üçlüsü');
       optional.push('sözlük, pratik, yaylı üçlüsü');

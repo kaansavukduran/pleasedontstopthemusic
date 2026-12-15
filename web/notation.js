@@ -65,5 +65,5 @@ globalThis.Notation = (() => {
     })
     return '<svg class="staff" role="img" aria-label="'+title+' · '+labels.join(', ')+'" viewBox="0 '+top+' '+width+' '+(bottom-top+(hideNames?0:36))+'">'+content+'</svg>'
   }
-  return {name,staff,events}
+  return {name,line,staff,events}
 })()

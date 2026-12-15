@@ -13,6 +13,12 @@ async function run(browser) {
   const act=name=>el('[data-action="'+name+'"]').click();
   const tool=name=>el('[data-room="'+name+'"]').click();
   const song=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pdm.project')));
+  async function openTool(name) {
+    await el('main#studio.easy').waitFor();
+    await act('toolbox');
+    await fits();
+    await el('dialog[open] [data-action="'+name+'"]').tap();
+  }
   async function fits() {
     const outside=await page.evaluate(()=>{
       const d=document.documentElement;
@@ -35,7 +41,7 @@ async function run(browser) {
   }
   await page.goto(url);
   await el('[data-mode=studio]').tap();
-  await act('stage');
+  await openTool('stage');
   await tool('example');
   assert.equal(await el('.seat').count(),5);
   assert.ok(await el('canvas[tabindex]').evaluate(c=>!!c.getContext('webgl2')));
@@ -68,13 +74,13 @@ async function run(browser) {
   assert.equal((await song()).tracks.length,7);
   await tool('other');await fits();await act('undo');
   assert.deepEqual(await song(),moved);
-  await page.reload();await el('[data-mode=studio]').tap();await act('stage');
+  await page.reload();await el('[data-mode=studio]').tap();await openTool('stage');
   await tool('other');await act('pitchMath');await fits();
   assert.match(await el('#stepsBetween').textContent(),/Hz/);
   await act('mathPlay');await act('close');
-  await act('leaveStage');await act('chord');
+  await act('leaveStage');await openTool('advancedNotes');await act('chord');
   for(const pitch of [60,64])await el('[data-note="'+pitch+'"]').tap();
-  await act('stage');await tool('other');await act('divide');await act('splitNow');
+  await act('history');await act('stage');await tool('other');await act('divide');await act('splitNow');
   const split=await song();
   assert.ok(split.tracks.length>=7);
   assert.deepEqual(split.tracks[0].seat,moved.tracks[0].seat);

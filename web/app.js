@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.6.0'
+const VERSION='0.6.1'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -52,7 +52,18 @@ function pop(title,body,footer=''){
  if(!dialog.open)dialog.showModal()
  else $('dialog button')?.focus({preventScroll:true})
 }
-let stageView=null,deskView=null
+let stageView=null,deskView=null,easyView=null
+let simple=true
+function closeEasy(){
+ if(!easyView)return
+ easyView.dispose()
+ easyView=null
+}
+function showEditor(easy){
+ closeStage()
+ simple=easy
+ changeMode('studio')
+}
 function closeDesk(){
  if(!deskView)return
  deskView.dispose()
@@ -63,11 +74,12 @@ function closeDesk(){
  state.octave=octaveForTrack()
 }
 function closeStage(){
+ closeEasy()
  closeDesk()
  if(stageView){stageView.dispose();stageView=null}
 }
 function changeMode(mode){
- if(mode!=='studio')closeStage()
+ if(mode!=='studio'){closeStage();simple=true}
  halt()
  dialog.close()
  state.mode=mode
@@ -160,6 +172,7 @@ function playerLabel(){
  if(p){const name=playing?'Durdur':startLabel();p.innerHTML=ico(playing?'stop':'play')+name;p.setAttribute('aria-label',name)}
 }
 function halt(){
+ easyView?.pause()
  deskView?.pause()
  Sound.stop()
  clearTimeout(clock);clearTimeout(lightTime)
@@ -251,7 +264,13 @@ function render(){
   if(n.dataset.mode===state.mode)n.setAttribute('aria-current','page')
   else n.removeAttribute('aria-current')
  })
- if(state.mode==='studio'){if(deskView)deskView.refresh();else if(stageView)stageView.refresh();else studioUI();return}
+ if(state.mode==='studio'){
+  if(deskView)deskView.refresh()
+  else if(stageView)stageView.refresh()
+  else if(simple)openEasy()
+  else studioUI()
+  return
+ }
  const learn=state.mode==='learn',l=current(),i=inst()
  const first=learn&&!state.lesson?Teaching.first(phrase):null
  const header=learn?btn('catalog',esc(state.lesson?l.unit:'Dersler'),'plain','menu')+'<span>'+(state.lesson?state.lesson+' / '+lessons.length:'Başlangıç')+'</span>':
@@ -369,8 +388,8 @@ function chooseInstrument(mode='study'){
    if(change){
     if(current.id!==track().instrument){
      remember()
-     track().instrument=current.id;delete track().pizzicato
-     if(deskView&&current.id==='bass')track().pizzicato=true
+     track().instrument=current.id;delete track().pizzicato;delete track().simpleRhythm
+     if((deskView||easyView)&&current.id==='bass')track().pizzicato=true
      persist()
     }
     changeMode('studio')
@@ -384,6 +403,7 @@ function chooseInstrument(mode='study'){
  menu()
 }
 function press(pitch){
+ if(easyView){easyView.press(pitch);return}
  if(playing)halt()
  if(state.mode==='studio'){insert(pitch);return}
  const learn=state.mode==='learn'
@@ -458,7 +478,7 @@ function append(id){
  else project.tracks.push(Score.track(id))
  state.track=project.tracks.length-1
  if(!deskView)state.at=state.bar*project.meter
- if(deskView&&id==='bass')track().pizzicato=true
+ if((deskView||easyView)&&id==='bass')track().pizzicato=true
  persist();changeMode('studio')
 }
 const labelTrack=(t,i)=>(i+1)+'. '+getInstrument(t.instrument).name
@@ -478,7 +498,7 @@ function studioUI(){
  range('volume','Seviye',t.volume,0,1,.01)+
  '<p class="small">Çalgı ekle ile '+families.length+' ailedeki '+instruments.length+' çalgıdan birini seç. Stüdyo’da davul ve bas ekle, giriş saniyelerini ayarla.</p></div>'
  const foot=btn('files','Proje','','menu')+btn('program','Programla','plain accent')+btn('desk','Stüdyo','sceneButton')+btn('export','İndir','primary','download')
- const head=btn('settings',project.bpm+' BPM · '+project.meter+'/4','plain','settings')+btn('stage','3B Sahne','sceneButton','box')+btn('history','Düzenle','plain accent')
+ const head=btn('easy','Kolay','plain','left')+btn('settings',project.bpm+' BPM · '+project.meter+'/4','plain','settings')+btn('history','Düzenle','plain accent')
  const assist=state.chord?square('guide','Adım adım','info')+btn('hearChord','Akoru dinle','hearChord','volume'):btn('guide','Adım adım','studioGuide')
  const barNav='<div class="spread barNav"><div class="row">'+square('barBack','Önceki ölçü','prev')+btn('jump','Ölçü 1')+square('barNext','Sonraki ölçü','next')+'</div>'+assist+square('moreBar','Ölçü ekle','add')+'</div>'
  const edit='<div class="paper editor">'+barNav+'<div id="score"></div><div class="beats"></div></div>'
@@ -498,7 +518,7 @@ function studioUI(){
  drawEditor()
 }
 function drawEditor(){
- if(stageView||deskView)return
+ if(stageView||deskView||easyView)return
  const bar=state.bar,base=project.meter*bar
  const piece=track().notes.filter(n=>n.at>=base&&n.at<base+project.meter)
  const starts=[...new Set(piece.map(n=>n.at))].sort((a,b)=>a-b)
@@ -560,15 +580,22 @@ function fileMenu(){
 function historyMenu(){
  pop('Düzenle','<div class="row">'+btn('undo','Geri','','undo',undo.length?'':'disabled')+btn('redo','İleri','','redo',redo.length?'':'disabled')+'</div>'+
    '<div class="row">'+btn('duplicate','Ölçüyü kopyala')+btn('clear','Ölçüyü sil','danger')+'</div>'+
-   btn('analyze','Bestemi incele')+'<p class="small">Kopyalama yeni bir ölçü ekler. Silme, seçili partideki bu ölçüyü boşaltır.</p>'+toggler('repeat','Döngüde çal',state.repeat))
+   btn('stage','3B Sahne','','box')+btn('analyze','Bestemi incele')+'<p class="small">Kopyalama yeni bir ölçü ekler. Silme, seçili partideki bu ölçüyü boşaltır.</p>'+toggler('repeat','Döngüde çal',state.repeat))
 }
 function settings(){
- pop('Beste ayarları','<label>Adı<input id="title" maxlength="48" value="'+titleText()+'"></label>'+
-  '<div class="row"><label>Tempo (BPM)<input id="bpm" type="number" min="40" max="240" value="'+project.bpm+'"></label><label>Ölçü'+select('meter','Ölçü',[2,3,4,5,6,7].map(n=>[n,n+'/4']),project.meter)+'</label></div>'+
+ const title='<label>Beste adı<input id="title" maxlength="48" value="'+titleText()+'"></label>'
+ const speed='<input id="bpm" type="number" min="40" max="240" value="'+project.bpm+'">'
+ if(easyView){
+  pop('Ad ve hız',title+'<label>Hız (dakikada vuruş)'+speed+'</label>'+
+   '<p class="small">60 yazarsan saniyede bir vuruş, 120 yazarsan iki vuruş sayarsın.</p>'+btn('apply','Kaydet','primary'))
+  return
+ }
+ pop('Beste ayarları',title+
+  '<div class="row"><label>Tempo (BPM)'+speed+'</label><label>Ölçü'+select('meter','Ölçü',[2,3,4,5,6,7].map(n=>[n,n+'/4']),project.meter)+'</label></div>'+
   range('velocity','Yeni notaların şiddeti',state.velocity,.1,1,.05)+btn('apply','Kaydet','primary'))
 }
 function apply(){
- const bpm=Number($('#bpm').value),meter=+$('#meter').value
+ const bpm=Number($('#bpm').value),meter=easyView?project.meter:+$('#meter').value
  const bars=Math.ceil(total()/meter)
  if(bars>128||!Number.isInteger(bpm)||bpm<40||bpm>240){
    $('#bpm').setCustomValidity(bars>128?'Bu düzenleme 128 ölçüyü aşıyor.':'40–240 arasında tam sayı gir.')
@@ -576,7 +603,8 @@ function apply(){
  }
  remember()
  project.title=$('#title').value.trim()||'Adsız beste';project.bpm=bpm
- project.meter=meter;project.bars=bars;state.velocity=+$('#velocity').value
+ project.meter=meter;project.bars=bars
+ if(!easyView)state.velocity=+$('#velocity').value
  state.bar=Math.floor(state.at/meter);saveUI()
 }
 function newBar(copy){
@@ -709,7 +737,7 @@ function lessonGuide(){
  cards.push({title:'Sıra sende',tip:state.lesson?lesson.detail:'Dört tuşa sırayla bas. İstersen bir tuşu tekrarla. Dinle ve mırıldan. Son sesi değiştirmek için başka bir tuşa dokun.'})
  pageGuide(cards)
 }
-function guide(){pageGuide(Teaching.guides[state.mode].map(([title,tip])=>({title,tip})))}
+function guide(){if(easyView){easyView.guide();return}pageGuide(Teaching.guides[state.mode].map(([title,tip])=>({title,tip})))}
 function pageGuide(cards){
  let index=0
  function show(){
@@ -758,7 +786,7 @@ function dictionary(term){
  terms.onchange=show;show()
 }
 function help(){
- pop('Müzik okulu · '+VERSION,'<p class="small">Bilgisayarda A S D F G H J K beyaz tuşları, W E T Y U siyah tuşları çalar. Boşluk ile dinle. İlerlemen ve son besten bu cihazda saklanır.</p>'+
+ pop('Müzik okulu · '+VERSION,(easyView?btn('guide','Nasıl beste yaparım?','primary','note'):'')+'<p class="small">Bilgisayarda A S D F G H J K beyaz tuşları, W E T Y U siyah tuşları çalar. Boşluk ile dinle. İlerlemen ve son besten bu cihazda saklanır.</p>'+
  '<a href="giris/index.html" class="button">Sesli atölye</a>'+
  btn('dictionary','Müzik sözlüğü · '+Glossary.length+' terim')+
  '<p class="micro">Noto · Google OFL 1.1 · Dinleme kaydı TimGM6mb, Tim Brechbill ve David Bolton · FluidSynth</p>')
@@ -836,8 +864,28 @@ function resetSeats(){
  for(const t of project.tracks){delete t.seat;t.pan=0}
  saveUI()
 }
+function openEasy(){
+ if(!easyView)easyView=EasyStudio.create($('main'),{
+  get project(){return project},get index(){return state.track},get bar(){return state.bar},
+  get canUndo(){return !!undo.length},get canRedo(){return !!redo.length},
+  select(index,bar,beat=0){
+   state.track=index;state.bar=bar;state.at=bar*project.meter+beat
+  },
+  commit(next,index,bar,beat=0){
+   const clean=Score.validate(next,instruments)
+   remember({keepSound:true})
+   project=clean
+   this.select(index,bar,beat)
+   persist()
+  },
+  keyboard(octave){state.octave=octave;return keyboard()},
+  append,halt,toast,pop
+ })
+ easyView.refresh()
+}
 function openDesk(){
  if(deskView)return
+ dialog.close()
  closeStage()
  halt()
  document.title='Stüdyo · Sandbox'
@@ -860,12 +908,13 @@ function openDesk(){
   instruments,append,replace,toast,pop,
   program:()=>{state.at=Math.floor(state.at*4)/4;openProgram()},
   stage:()=>{closeDesk();openStage()},
-  exit:()=>{halt();closeDesk();render()}
+  exit:()=>showEditor(true)
  })
  deskView.refresh()
 }
 function openStage(){
  if(stageView)return
+ dialog.close();closeEasy();closeDesk()
  halt()
  document.title='Orkestra · Sandbox'
  stageView=StageRoom.create($('main'),{
@@ -892,6 +941,7 @@ function openStage(){
 }
 
 const actions={
+ easy:()=>showEditor(true),advancedNotes:()=>showEditor(false),toolbox:()=>easyView?.tools(),
  desk:openDesk,stage:openStage,leaveStage:()=>{halt();closeStage();render()},
  program:openProgram,practice:()=>openPractice(inst()),stagePractice:()=>openPractice(getInstrument(track().instrument)),
  hearChord:()=>{
@@ -910,7 +960,7 @@ const actions={
  mix,saveMix:()=>{
   remember()
   if(track().instrument!==$('#changeId').value){
-   delete track().pizzicato
+   delete track().pizzicato;delete track().simpleRhythm
    if(deskView&&$('#changeId').value==='bass')track().pizzicato=true
   }
   Object.assign(track(),{instrument:$('#changeId').value,volume:+$('#level').value,pan:+$('#pan').value,
@@ -942,7 +992,7 @@ const actions={
 document.addEventListener('click',e=>{
  const button=e.target.closest('#app button')
  if(!button||button.disabled)return
- if(button.dataset.mode){closeStage();changeMode(button.dataset.mode);return}
+ if(button.dataset.mode){closeStage();simple=true;changeMode(button.dataset.mode);return}
  if(button.hasAttribute('data-note')){press(+button.dataset.note);return}
  if(!button.dataset.action)return
  const [action,value]=button.dataset.action.split(':')
@@ -966,6 +1016,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open||$('#app').hidden||e.target.matches('input,select,textarea'))return
  if(e.key==='Escape'){halt();return}
+ if(easyView){easyView.key(e);return}
  if(deskView){deskView.key(e);return}
  if(stageView&&$('main').classList.contains('inspecting'))return
  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();play();return}
@@ -973,7 +1024,7 @@ document.addEventListener('keydown',e=>{
  const index='awsedftgyhujk'.indexOf(e.key.toLowerCase())
  if(e.key.length===1&&index>=0)press(12*(state.octave+1)+index)
 })
-dialog.addEventListener('close',()=>{if(!playing&&!dialog.open&&!deskView?.playing)Sound.stop()})
+dialog.addEventListener('close',()=>{if(!playing&&!dialog.open&&!deskView?.playing&&!easyView?.playing)Sound.stop()})
 new ResizeObserver(()=>{fitType();if(state.mode!=='studio'&&!playing&&!$('#app').hidden)paintSample()}).observe($('#app'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
 if(state.lesson)state.octave=lessonOctave()
@@ -983,5 +1034,6 @@ document.body.append(typeSize)
 new ResizeObserver(fitType).observe(typeSize)
 $('.help').innerHTML=ico('help')
 render()
-if(params.get('studyo')==='1'){changeMode('studio');openDesk()}
+if(params.get('studyo')==='1')changeMode('studio')
+else if(params.get('studyo')==='ayrintili'){changeMode('studio');openDesk()}
 else if(params.get('sahne')==='1'){changeMode('studio');openStage()}

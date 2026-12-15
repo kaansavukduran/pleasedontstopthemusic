@@ -1,10 +1,19 @@
-# Please Don’t Stop the Music · v0.6.0
+# Please Don’t Stop the Music · v0.6.1
 
-[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.6.0` · Önceki sürüm `fff6256`
+[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.6.1` · Önceki sürüm [v0.6.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.6.0) · `9a91e65`
+
+## Kolay beste
+
+[Sandbox’ı aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1). Yeni projede dört tuşa basıp dinle. Nota seçerek tek sesi değiştir. Ritim ekle ile bir ölçüye davul ekle.
+
+- `web/studio/easy.js` ve `easy.css` varsayılan Sandbox ekranını yönetir. Proje, geçmiş, ses ve dosya işlemleri diğer düzenleyicilerle ortaktır. Düzenleyici değiştirmek için **Gelişmiş** menüsünü kullan.
+- `web/studio/simple-score.js` yalnız bir vuruş süren ve tam vuruşta başlayan tek sesleri doğrudan düzenler. Diğer ölçüleri dinlemek serbesttir. Değişiklik için Stüdyo açılır.
+- Hazır ritimlerin davul kanalında isteğe bağlı `simpleRhythm` alanı tutulur. Sadece o ölçünün notaları kalıpla hâlâ birebir eşleşiyorsa değiştirilebilir. Önizleme projeyi değiştirmez.
+- Çok ölçülü bestelerde çalma sırasında görüntü değişir. Çalma durduğunda düzenlenen yere dönülür. Kullanıcının son projesi aynı `pdm.project` anahtarında saklanır.
 
 ## Stüdyo
 
-[Stüdyo’yu aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1). Normal giriş **Sandbox → Stüdyo**. Önceki sürüm [v0.5.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.5.0).
+[Stüdyo’yu aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=ayrintili). Normal giriş **Sandbox → Gelişmiş → Stüdyo**.
 
 - Notalar, 3B sahne ve Stüdyo aynı projeyi kullanır. Vuruşlar 480 parçaya ayrılır. Eski çeyrek vuruşlu kayıtlar yüklenebilir. Yeni zamanlamaları ve parmakla çalınan kontrbas seçimini korumak için v0.6.0 ve üstünü kullan.
 - `web/studio/desk.js` kanalları, adımları, döngüyü, metronomu ve bir ölçülük dokunuş kaydını yönetir. `event.js` saniye ve vuruşu, `edit.js` ölçü işlemlerini, `mixer.js` ses dengelerini yönetir. Mikser göstergeleri notalardan hesaplanır. Ölçülmüş desibel değeri vermez.
@@ -21,7 +30,8 @@
 
 ## Sınamalar
 
-- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Stüdyo dahil 120 test geçti.
+- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Kolay düzenleyici dahil 130 test geçti.
+- `node tests/easy-browser.cjs` ve `PDM_OFFLINE_HTML=dist/index.html node tests/easy-browser.cjs` ilk dört ses, düzeltme, geri alma, ritim seçme, tekrar açma, Stüdyo’ya geçiş ve akor korumasını denetler. Ekran boyutları 320×568, 390×844, 568×320 ve 1366×768.
 - `node web/model/check.cjs` var olan metalofonu denetler. `tests/stage.test.cjs` yeni modellerde geometri, zemin, ayırma, 135 parça grubunun açıklamaları, 919 çalgı ve nota eşleşmesinde hareket ve başlangıç konumuna dönüşü sınar.
 - `node tests/browser.cjs` ile dersler, akor düzenleme, programlama ve dışa aktarmalar, `node tests/room-browser.cjs` ile açılış, sürükleme, montaj, kayıt, bölüştürme ve geri alma denetlendi. Chromium’daki ekran boyutları fiziksel cihaz denemesi değildir.
 - 3B modeller eğitsel şemalardır. `exploded-3d-q` içindeki `scripts/audit.js` ve `scripts/check.mjs` kaynakları alınamadı. Yeni çalgılarda toplam kütle, denge payı ve tüm parçalar arası çarpışmalar bağımsız olarak doğrulanmadı.
@@ -34,4 +44,4 @@
 3. Gerçek çalgıda duruş, nefes, parmak ve yay kullanımına yönelik kademeli çalışmalar. Çalgı uzmanıyla doğrulanmış parmak konumları, aktarımlı çalgı yazımı ve nefes araları.
 4. Kontrpuan, seslerin akorlar arasındaki hareketi, yaylı dörtlüsü ve orkestraya uyarlama projeleri. Başarıyı özgün bir beste ve dinleme sınamasıyla değerlendirme.
 
-Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.6.0) karşılaştır.
+Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.6.1) karşılaştır.

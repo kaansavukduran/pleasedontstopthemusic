@@ -110,12 +110,12 @@ globalThis.Teaching=(()=>{
    ['Ne zaman çalsın?','Ritim adımında “Kaç vuruşta bir?” için 1, ses süresi için 0,5 seç. Seslerin arasında yarım vuruş boşluk kalır. Kontrol adımında dinleyip “Besteye yaz”a bas.'],
    ['Bas ve ritim','Stüdyo → Kalıplar → Davul ve kontrbas → Dinle ile başla. Davulun tekrar eden vuruşları ritmi belirginleştirir. Kontrbasın çaldığı kalın notalara bas denir.'],
    ['Zaman çizelgesi','Stüdyo’da her satıra kanal denir. Soldan sağa ilerledikçe zaman geçer. Nota ekle ile bir sesin kaçıncı saniyede başlayacağını ve ne kadar süreceğini yaz.'],
-   ['Orkestra kur','3B Sahne’yi açıp bir çalgıya dokun. Çoğalt düğmesiyle yeni müzisyenler ekle. Aynı notalarla ya da boş başlayabilirsin. Programla ile her birine ayrı notalar yaz.'],
-   ['Yerini değiştir','Çalgıyı sahnede sağa sürükle. Çal’a bas. Kulaklıkla sesin de sağa kaydığını duyabilirsin. Notayı değiştirmek için Notalar’a dokun.'],
-   ['Birlikte çal','Tek flütçü genellikle bir anda bir ses çalar. Bir akor yaz. 3B Sahne → Diğer → Akoru dağıt ile her sesi ayrı bir müzisyene ver.'],
+   ['Orkestra kur','Düzenle → 3B Sahne yolunu izle. Bir çalgıya dokun. Çoğalt düğmesiyle yeni müzisyenler ekle. Aynı notalarla ya da boş başlayabilirsin. Programla ile her birine ayrı notalar yaz.'],
+   ['Yerini değiştir','Çalgıyı sahnede sağa sürükle. Çal’a bas. Kulaklıkla sesin de sağa kaydığını duyabilirsin. Notayı değiştirmek için Geri’ye dokun.'],
+   ['Birlikte çal','Tek flütçü genellikle bir anda bir ses çalar. Bir akor yaz. Düzenle → 3B Sahne → Diğer → Akoru dağıt ile her sesi ayrı bir müzisyene ver.'],
    ['Sesi ölç','Diğer → Ses hesabı ile iki notayı karşılaştır. Saniyedeki titreşim sayısı iki katına çıkınca aynı adlı notanın bir oktav incesini duyarsın.'],
    ['Çalgıyı incele','Sahnede bir çalgı seç. Parçalar’ı açıp Ayır’a bas. Bir parçaya dokunarak onu incele. Sahne’ye dön ve Dene ile kısa bir dinleme alıştırması yap.'],
-   ['Kaydet ve paylaş','Notalar’a dön. Düzenleyebileceğin bir kopya için Proje menüsünden “Projeyi indir”i seç. İndir menüsünden ses için MP3, nota sayfası için Yazdır / PDF seç.']
+   ['Kaydet ve paylaş','Geri ile notalara dön. Düzenleyebileceğin bir kopya için Proje menüsünden “Projeyi indir”i seç. İndir menüsünden ses için MP3, nota sayfası için Yazdır / PDF seç.']
   ],
   instrument:[
    ['Çalgı nedir?','Müzik yapmak için ses çıkardığımız araca çalgı ya da enstrüman denir. Çalgı seç menüsünde Yaylılar’ı aç. Keman’ı seç. Dinle’ye, ardından İncele’ye dokun.'],

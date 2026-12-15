@@ -35,9 +35,9 @@
   let first=0,last=0,shownStart=0,shownEnd=0,previous=0,sub=0,stepLength=.5,strength=.8,edit=false
   let mixer=null,clipboard=null,trackKey='',drag=null,latest=-1
   main.classList.add('inWork')
-  main.innerHTML='<div class="dkTop">'+button('exit','Notalar','left','plain')+
+  main.innerHTML='<div class="dkTop">'+button('exit','Kolay','left','plain','Kolay görünüme dön')+
    '<h1>Stüdyo</h1><div class="dkHistory">'+square('undo','Geri al','undo','plain')+square('redo','İleri al','redo','plain')+'</div>'+
-   button('stage','3B Sahne','box','plain')+btn('export','İndir','plain accent','download')+sq('menu','Proje ve araçlar','menu')+'</div>'+
+   button('stage','3B Sahne','box','plain')+btn('export','İndir','plain accent','download')+button('menu','Araçlar','menu','plain','Stüdyo araçları')+'</div>'+
    '<div class="dkTransport">'+sq('home','Başa dön','rewind')+button('play','Çal','play','primary')+
    '<button class="dkTime" data-desk="seek" title="Zamana git" aria-label="Zamana git"></button>'+
    '<button data-action="settings" class="dkBpm" aria-label="Tempo ve ölçü"></button>'+
@@ -115,10 +115,10 @@
   function hint(){
    tip.textContent=recording?'Kayıt açık. Soldaki ses adlarına ritimle dokun.':loop?
     'Döngü · '+(loopStart+1)+'–'+loopEnd+'. ölçü · '+safe(E.seconds((loopEnd-loopStart)*api.project.meter,api.project.bpm))+' sn':
-    mode==='mix'?'Solda ve sağda nasıl duyulacağını ayarla. Solo sadece seçtiğin kanalları çalar.':
-    mode==='steps'?(edit?'Bir notaya dokunarak başlangıcını, süresini ve şiddetini değiştir.':'Kareye dokun, sesi ekle veya kaldır. Soldaki ada dokun, sesi dinle.'):
-    !audio()?'Kalıplar’dan bir grup seç veya ilk sesi Nota ekle ile yaz.':
-    'Nota bloğunu sürükle veya süresini değiştirmek için dokun.'
+    mode==='mix'?'Solo ile bir çalgıyı tek başına dinle.':
+    mode==='steps'?(edit?'Süreyi veya sesi değiştirmek için bir kareye dokun.':'Soldaki ada dokunarak sesi dinle. Karelere dokunarak yaz veya sil.'):
+    !t().notes.length?'Bir başlangıç zamanı seçip Nota ekle’ye dokun.':
+    'Notayı taşımak için sürükle, düzenlemek için dokun.'
   }
   function modify(fn,index=api.index,at=api.at){
    const next=structuredClone(api.project)
@@ -172,7 +172,7 @@
   }
   function start(){
    if(playing)return
-   if(!audio()&&!click&&!recording){api.toast('Kalıplar’dan bir ritim seç veya bir nota ekle.');return}
+   if(!audio()&&!click&&!recording){api.toast('Önce bir nota ekle veya Kalıplar’dan bir ritim seç.');return}
    const meter=api.project.meter
    const from=recording?first:loop?loopStart*meter:api.at
    const to=recording?last:loop?loopEnd*meter:end()
@@ -259,8 +259,7 @@
    const pick=modal('Ritim ve eşlik','<div class="dkPair">'+Groove.styles.map(s=>
      button('style-'+s.id,s.name+' · '+s.bpm)).join('')+'</div><p>'+esc(selected.description)+'</p>'+
      '<div class="dkPair">'+button('duo','Davul ve kontrbas')+button('full','Altı çalgı')+'</div>'+
-     '<p class="small">'+(duo?'İki çalgının da gerçek kayıtlarını duyacaksın.':'Davul ve kontrbas kayıttan, diğer sesler uygulamadan gelir.')+
-     ' Grubu aç ile 16 ölçüyü al. Yaz ile sadece '+esc(instrument().name)+' kanalına ekle.</p>',
+     '<p class="small">Kalıbı '+esc(instrument().name)+' kanalına yaz veya tüm grubu yeni beste olarak aç.</p>',
     '<div class="dkPatternFoot">'+button('listen','Dinle','play')+button('applyPattern',barNo+1+'. ölçüye yaz')+
     button('band','Grubu aç','','primary')+'</div>')
    for(const id of ['duo','full']){
@@ -296,29 +295,47 @@
    modal('Ölçüyü değiştir','<p>'+esc(title(api.index))+' kanalında bu ölçüde başlayan '+clip.notes.length+
     ' nota değişecek. Geri al ile döndürebilirsin.</p>',button('yes','Değiştir','','primary'))('yes',fn)
   }
+  function group(heading,items){
+   return '<section class="dkGroup"><h3>'+esc(heading)+'</h3><div class="dkPair">'+items+'</div></section>'
+  }
   function barTools(){
    pause()
    const i=api.index,n=bar(),p=api.project
    const clip=E.copyBar(p,i,n)
-   const pick=modal((n+1)+'. ölçü · '+instrument().name,
-    '<p class="small">Yalnız bu kanalda, bu ölçüde başlayan '+clip.notes.length+' notayı düzenle.</p><div class="dkPair">'+
-    button('copy','Kopyala')+button('paste','Yapıştır')+button('double','Sonrakine yaz')+
-    button('clearBar','Notaları sil','','danger')+button('down','−1 yarım ses')+button('up','+1 yarım ses')+
-    button('quiet','Hafiflet')+button('loud','Güçlendir')+button('align','Hizala')+button('newBar','Boş ölçü ekle')+'</div>'+
-    '<p class="small">Hizala, notaları en yakın '+safe(grid)+' vuruşluk adıma taşır. Sonrakine yaz, bir sonraki ölçüye kopyalar.</p>')
-   const disable=(ids,when)=>{for(const id of ids)dialog.querySelector('[data-desk="'+id+'"]').disabled=when}
-   disable(['copy','double','clearBar','quiet','loud','align'],!clip.notes.length)
-   disable(['up','down'],drum()||!clip.notes.length);disable(['paste'],!clipboard)
+   const add=button('newBar','Sona ölçü ekle')
+   const paste=button('paste','Yapıştır')
+   const pasteHere=()=>confirmBar(()=>modify(next=>E.pasteBar(next,i,n,clipboard)))
+   const extend=()=>modify(next=>{
+    if(next.bars>=128)throw Error('En fazla 128 ölçü eklenebilir.')
+    next.bars++
+   },i,end())
+   const heading=(n+1)+'. ölçü · '+instrument().name
+   if(!clip.notes.length){
+    const pick=modal(heading,'<p>Bu ölçüde başlayan nota yok.</p><div class="dkPair">'+
+     (clipboard?paste:button('firstNote','Nota ekle','add','primary'))+add+'</div>')
+    if(clipboard)pick('paste',pasteHere)
+    else pick('firstNote',()=>noteDialog())
+    pick('newBar',extend)
+    return
+   }
+   const pick=modal(heading,'<div class="dkGroups dkBarGroups">'+
+    group('Ölçü',button('copy','Kopyala')+paste+button('double','Sonrakine kopyala')+add)+
+    group('Notalar',button('quiet','Sesi azalt')+button('loud','Sesi artır')+
+     (drum()?'':button('down','Yarım ses indir')+button('up','Yarım ses yükselt'))+
+     button('align','Adımlara hizala')+button('clearBar','Notaları sil','','danger'))+
+    '</div><p class="small">Hizalama, '+clip.notes.length+' notayı en yakın '+safe(grid)+' vuruşluk adıma taşır.</p>')
+   dialog.querySelector('[data-desk=paste]').disabled=!clipboard
    pick('copy',()=>{clipboard=clip;dialog.close();api.toast('Kopyalandı. Hedef ölçüyü seçip Yapıştır’a dokun.')})
-   pick('paste',()=>confirmBar(()=>modify(next=>E.pasteBar(next,i,n,clipboard))))
+   pick('paste',pasteHere)
    pick('double',()=>{
     const apply=()=>modify(next=>E.pasteBar(next,i,n+1,clip),i,(n+1)*p.meter)
     if(n+1>=p.bars||!E.copyBar(p,i,n+1).notes.length)apply()
     else modal('Sonraki ölçü dolu','<p>'+(n+2)+'. ölçüdeki notaların yerine bu ölçünün notaları yazılacak.</p>',button('confirmCopy','Kopyala','','primary'))('confirmCopy',apply)
    })
    pick('clearBar',()=>modify(next=>E.pasteBar(next,i,n,{...clip,notes:[]})))
-   pick('newBar',()=>modify(next=>{if(next.bars>=128)throw Error('En fazla 128 ölçü eklenebilir.');next.bars++},i,end()))
+   pick('newBar',extend)
    for(const [id,op,value] of [['down','transpose',-1],['up','transpose',1],['quiet','level',.8],['loud','level',1.25],['align','align',grid]]){
+    if(op==='transpose'&&drum())continue
     pick(id,()=>modify(next=>E.transform(next,i,n,op,value,instrument())))
    }
   }
@@ -345,17 +362,20 @@
   }
   function menu(){
    pause()
-   const pick=modal('Stüdyo araçları','<div class="dkPair">'+
-    btn('files','Proje')+button('events','Nota listesi')+btn('mix','Çalgı ayarları')+button('program','Programla')+btn('analyze','İncele')+
-    btn('changeSound','Çalgıyı değiştir')+btn('multiply','Çoğalt')+btn('divide','Akoru dağıt')+
-    button('how','Nasıl kullanırım?')+(t().instrument==='bass'?button('pluck',t().pizzicato?'Yayla çal':'Teli çekerek çal'):'')+'</div>')
+   const pick=modal('Stüdyo araçları','<div class="dkGroups">'+
+    group('Beste',btn('files','Proje dosyaları')+button('how','Nasıl kullanırım?'))+
+    group('Notalar',btn('advancedNotes','Notalar ve akorlar')+button('events','Nota listesi')+
+     button('program','Programla')+btn('analyze','Besteyi incele'))+
+    group(instrument().name,btn('mix','Çalgı ayarları')+btn('changeSound','Çalgıyı değiştir')+
+     btn('multiply','Çalgıyı çoğalt')+btn('divide','Akoru dağıt')+
+     (t().instrument==='bass'?button('pluck',t().pizzicato?'Yayla çal':'Teli çekerek çal'):''))+'</div>')
    pick('events',eventList)
    pick('program',api.program)
    pick('how',()=>pageGuide([
     {title:'Kanallar',tip:'Her satır bir çalgı. Zaman soldan sağa ilerler. Uzun çizgiler uzun süren seslerdir. Satıra dokun, sonra Nota ekle ile o saniyeye bir ses koy.'},
-    {title:'Bas ve ritim',tip:'Kalıplar’dan Disko’yu aç. Grubu aç düğmesiyle altı çalgıyı birlikte dinle. Bas davulu düzenli adımları, kontrbas kalın sesleri çalar.'},
-    {title:'Adımlar',tip:'Davul kanalını seçip Adımlar’a geç. Karelere dokunarak vuruş ekle. Aynı kareye tekrar dokunursan sesi kaldırırsın. Düzenle ile süresini değiştirebilirsin.'},
-    {title:'Bir ölçü kaydet',tip:'İçi yuvarlak düğmeye bas. Başlat ile sesli sayım eşliğinde soldaki çalgı parçalarına veya notalara dokun. O ölçü bittiğinde vuruşların kaydedilir.'},
+    {title:'Bas ve ritim',tip:'Kalıplar’da Disko’yu seçip Dinle’ye dokun. Bas davulu düzenli vuruşları, kontrbas kalın sesleri çalar.'},
+    {title:'Adımlar',tip:'Adımlar’da bir kareye dokunarak ses ekle. Aynı kareye tekrar dokunursan ses silinir. Süreyi değiştirmek için Yaz’a dokunup Düzenle’ye geç.'},
+    {title:'Bir ölçü kaydet',tip:'Kırmızı kayıt düğmesine, ardından Başlat’a bas. Soldaki ses adlarına ritimle dokun. Ölçü bitince kayıt durur.'},
     {title:'Döngü ve mikser',tip:'İki oklu düğmeden tekrarlanacak ölçüleri seç. Mikser’de Solo ile bir kanalı tek başına dinle. Diğerlerini ekleyerek seslerini dengele.'}
    ]))
    if(t().instrument==='bass')pick('pluck',()=>modify(next=>{
@@ -427,19 +447,6 @@
    refresh()
   }
 
-  function starters(){
-   // The small drum scores show the first bar of each preset.
-   return '<div class="dkStarters"><b>Bir ritim dinle</b>'+Groove.styles.map(({id,name,bpm})=>{
-    const notes=Groove.pattern(id,'drums',4,0)
-    const marks=Array.from({length:16},(_,i)=>{
-     const hit=notes.filter(n=>n.at===i/4)
-     const level=hit.some(n=>n.pitch===36)?100:hit.some(n=>n.pitch===38)?72:hit.length?42:10
-     return '<i style="height:'+level+'%"></i>'
-    }).join('')
-    return '<button data-demo="'+id+'" class="plain" aria-label="'+name+' dinle">'+glyph('play')+
-     '<b>'+esc(name)+'</b><small>'+bpm+' BPM</small><span aria-hidden="true">'+marks+'</span></button>'
-   }).join('')+'</div>'
-  }
   function draw(){
    const p=api.project,steps=mode==='steps',small=gridBox.clientWidth<560
    const {meter}=p
@@ -510,7 +517,7 @@
      '<b>'+esc(tag)+'</b><small>'+(i+1)+' · '+descriptor+'</small></button>'
     return '<div class="dkLine '+(selected?'isCurrent ':'')+(silent?'isMuted':'')+'" data-line="'+i+'" style="--tint:'+partColor(i)+'">'+name+
       '<div class="dkLane" '+(steps?'data-rowpitch="'+item+'"':'role="button" tabindex="0" aria-label="'+esc(title(i))+' kanalının adımlarını aç"')+
-      '>'+slots+notes+(!steps&&!part.notes.length?'<span class="dkEmpty">+ İlk notayı yaz</span>':'')+'</div></div>'
+      '>'+slots+notes+(!steps&&!part.notes.length?'<span class="dkEmpty">Ses seçmek için dokun</span>':'')+'</div></div>'
    }).join('')
    gridBox.classList.toggle('stepView',steps)
    gridBox.style.setProperty('--cell',widths+'%')
@@ -520,20 +527,11 @@
    gridBox.innerHTML='<div class="dkHeader">'+button('channel',steps?(drum()?'Davul':instrument().name):p.tracks.length+' kanal','down')+
     '<div class="dkRuler">'+labels+'</div></div><div class="dkRows">'+markup+'</div>'+
     '<div class="dkHeadway"><div class="dkNeedle"></div></div>'+
-    (!steps&&p.tracks.length<rows&&h>165?'<div class="dkBlank">'+
-     (p.tracks.length<=2&&h>230?'<span>Bir kanal daha ekle</span>':'')+
-     button('drums','Davul','add')+button('bass','Kontrbas','add')+(w>=510?button('violin','Keman','add'):'')+
-     (!audio()&&p.tracks.length===1&&h>(w<835?465:w<1120?362:276)?starters():'')+
-     '</div>':'')
-   for(const demo of gridBox.querySelectorAll('[data-demo]')){
-    demo.onclick=()=>{
-     theme=demo.dataset.demo;duo=true
-     patterns()
-     dialog.querySelector('[data-desk=listen]').click()
-    }
-   }
+    (!steps&&!audio()&&h-list.length*105>145?
+     '<div class="dkBlank"><p>Hazır bir ritimle de başlayabilirsin.</p>'+
+     button('examples','Ritim seç','pattern')+'</div>':'')
    listen('channel',chooseTrack)
-   for(const id of ['drums','bass','violin'])if(get(id))listen(id,()=>api.append(id))
+   if(get('examples'))listen('examples',patterns)
   }
   function navigation(){
    const p=api.project,steps=mode==='steps'
@@ -541,13 +539,12 @@
    const caption=steps?(bar()+1)+' / '+p.bars+(shown?' · '+(sub+1)+'. kısım':''):
     mode==='mix'?title(api.index):(shownStart/p.meter+1)+(shownEnd-shownStart>p.meter?'–'+shownEnd/p.meter:'')+' / '+p.bars
    const mult=mode==='tracks'?p.tracks.length>rows:steps&&uses().length>rows
-   barBox.innerHTML=(!mult&&mode==='tracks'?button('events','Nota listesi','note','plain'):'')+(mult?'<div class="dkSwitch">'+sq('above','Üst satırlar','prev')+sq('below','Alt satırlar','next')+'</div>':'')+
+   barBox.innerHTML=(mult?'<div class="dkSwitch">'+sq('above','Üst satırlar','prev')+sq('below','Alt satırlar','next')+'</div>':'')+
     (mode==='mix'?button('mixCurrent',caption,'down'):'<div class="dkSwitch dkPages">'+sq('prev','Önceki bölüm','prev')+button('jump',caption,'','','Ölçüye veya saniyeye git')+sq('next','Sonraki bölüm','next')+'</div>')+
     (steps?'<div class="dkSwitch">'+button('edit',edit?'Düzenle':'Yaz','','','Yazma veya düzenleme modu')+
     button('stepSetup',grid===1?'1':grid===.5?'½':grid===.25?'¼':grid===.125?'⅛':'⅓','settings','','Adım ayarları')+'</div>':
      mode==='tracks'?'<div class="dkSwitch">'+button('less','−','','dkSq','Uzaklaştır')+button('more','+','','dkSq','Yakınlaştır')+'</div>':
      btn('mix','Çalgı ayarları','plain','settings'))
-   if(get('events'))listen('events',eventList)
    if(mode==='mix'){listen('mixCurrent',chooseTrack);return}
    if(mult){
     listen('above',()=>switchRows(-1));listen('below',()=>switchRows(1))

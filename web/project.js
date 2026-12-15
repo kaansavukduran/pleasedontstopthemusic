@@ -65,6 +65,7 @@
       });
       const clean = {instrument, volume, pan, mute, solo, notes:events};
       if (instrument==='bass' && part.pizzicato===true) clean.pizzicato=true;
+      if (instrument==='drums' && part.simpleRhythm===true) clean.simpleRhythm=true;
       if (part.seat !== undefined) {
         const seat = part.seat;
         check(record(seat) && inRange(seat.x,0,1) && inRange(seat.z,0,1), label + ' sahne konumu geçersiz.');
