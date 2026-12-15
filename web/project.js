@@ -35,7 +35,7 @@
     const check = (b, message) => { if (!b) throw new Error(message); };
     const record = o => o !== null && typeof o === 'object' && !Array.isArray(o);
     const inRange = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
-    const beat = v => Number.isInteger(4 * v);
+    const beat = v => Math.abs(v*480-Math.round(v*480))<1e-7;
     check(record(project) && typeof project.title === 'string', 'Beste adı eksik veya geçersiz.');
     const {title, bpm, meter, bars, tracks} = project;
     check(inRange(bpm, 40, 240), 'Tempo 40 ile 240 arasında olmalı.');
@@ -59,11 +59,12 @@
         const {at, duration, pitch, velocity} = note;
         check(Number.isInteger(pitch) && inRange(pitch, 0, 127), msg + ' için MIDI numarası geçersiz.');
         check(inRange(velocity, 0, 1), msg + ' için şiddet 0 ile 1 arasında olmalı.');
-        check(inRange(at, 0, end) && beat(at) && inRange(duration, 0.25, end - at) && beat(duration),
-          msg + ' için zamanlama geçersiz. Çeyrek vuruşları ve ölçü sınırlarını kontrol et.');
-        return {at, duration, pitch, velocity};
+        check(inRange(at, 0, end) && beat(at) && inRange(duration, 1/480, end - at + 1e-10) && beat(duration),
+          msg + ' için zamanlama geçersiz. En küçük zaman adımı 1/480 vuruştur. Ölçü sınırlarını kontrol et.');
+        return {at:Math.round(at*480)/480, duration:Math.round(duration*480)/480, pitch, velocity};
       });
       const clean = {instrument, volume, pan, mute, solo, notes:events};
+      if (instrument==='bass' && part.pizzicato===true) clean.pizzicato=true;
       if (part.seat !== undefined) {
         const seat = part.seat;
         check(record(seat) && inRange(seat.x,0,1) && inRange(seat.z,0,1), label + ' sahne konumu geçersiz.');
@@ -123,7 +124,7 @@
       if (!chord) continue;
       const key = chord.name + '/' + chord.bass;
       if (found.has(key)) continue;
-      const fraction = ['', ' + ¼', ' + ½', ' + ¾'][4*(at%1)];
+      const fraction = ['', ' + ¼', ' + ½', ' + ¾'][4*(at%1)] ?? (' + '+(at%1).toLocaleString('tr',{maximumFractionDigits:4}));
       const location = (Math.floor(at/meter)+1) + '. ölçü, ' +
         (Math.floor(at%meter)+1) + '. vuruş' + fraction;
       found.set(key, {...chord, location});
@@ -157,7 +158,7 @@
       for (const line of lines) {
         const prev = line.at(-1);
         const step = Math.abs(prev.pitch-note.pitch);
-        if (prev.at+prev.duration<=note.at && step<distance) {
+        if (prev.at+prev.duration<=note.at+1e-10 && step<distance) {
           closest=line;
           distance=step;
         }
@@ -195,7 +196,7 @@
         }
         tones.push(note);
         change(at, pitch, 1);
-        change(at + duration, pitch, -1);
+        change(Math.round((at + duration)*480)/480, pitch, -1);
       }
       if (info?.family?.includes('üflemeli') && divide({notes:tones}).length>1) {
         hints.push((i+1)+'. parti · '+info.name+' genellikle bir anda tek ses çalar. Çakışan notaları ayrı kişilere vermek için 3B Sahne → Diğer → Akoru dağıt seç.');

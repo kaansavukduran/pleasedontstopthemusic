@@ -1,6 +1,6 @@
 # Please Don’t Stop the Music
 
-[Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
+[Stüdyo](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1) · [Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
 
 Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluşturduğu müzik cümlesine **ezgi** denir.
 
@@ -18,8 +18,24 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 ## Üç bölüm
 
 - **Müzik eğitimi** bölümünde başlangıçtan sonra 50 ders var. Her derste iki sesli örneği karşılaştırabilir, örneği kendin çalabilir ve cevabının nedenini öğrenebilirsin. Noktalı çizgiyle işaretlenmiş bir sözcüğe dokunarak anlamını öğrenebilirsin. **Adım adım → Sözlük** bölümünde 250 terim içinde arama yapıp ilgili derse geçebilirsin.
-- **Enstrümanlar → Nasıl çalarım?** bölümünde çalgıların neden farklı duyulduğunu keşfedebilirsin. Enstrümanlar bölümünde 20 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. Tuşlardaki sesler cihazda sentezlenir. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
+- **Enstrümanlar → Nasıl çalarım?** bölümünde çalgıların neden farklı duyulduğunu keşfedebilirsin. Enstrümanlar bölümünde 20 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
 - **Sandbox → Çalgı ekle** ile altı aileden bir çalgı seç. Her müzisyenin çalacağı bölüme parti denir. Bir bestede 128 parti ve 128 ölçü kullanabilirsin. **Akor** açıkken aynı vuruşa birkaç ses ekleyebilirsin. Aynı tuşa tekrar dokunursan sadece o ses çıkar. **Akoru dinle** ile hepsini birlikte başlat.
+
+## Davul ve kontrbasla dans müziği yap
+
+[Telefonda Stüdyo](docs/ornekler/studyo-telefon.png) · [Bilgisayarda kanallar](docs/ornekler/studyo.png) · [Davul adımları](docs/ornekler/ritim.png)
+
+[Drum & Bass örneğini dinle](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/drum-and-bass.mp3). Davul ritmi kuruyor, kontrbas kalın seslerle bir ezgi çalıyor. Bu kalın seslerin oluşturduğu bölüme **bas** denir. Şimdi aynı disko parçasını önce [davul ve kontrbasla](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/davul-ve-kontrbas.mp3), sonra [piyano, gitar, keman ve kornoyla birlikte](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/akustik-disko.mp3) dinle.
+
+1. **Sandbox → Stüdyo → Kalıplar** yolunu izle. Disko, House, Drum & Bass, Funk, Breakbeat veya Latin seç. **Davul ve kontrbas → Dinle** ile iki ölçüyü duy. **Grubu aç → Çal** ile 16 ölçülük örneği aç. Kendi bestene tek bir çalgının kalıbını almak için o kanaldayken **ölçüye yaz** düğmesine dokun.
+2. **Kanallar** ekranında her satır bir çalgıdır. Her nota kendi zamanında başlar. Uzun çubuklar daha uzun sürer. Bir notayı sürükle veya üzerine dokun. **Nota listesi** ile üst üste gelen seslerden birini seçebilirsin.
+3. Üstteki saati aç. **10,5** yazıp **Git** düğmesine dokun. Süre yetmezse sonuna boş ölçüler eklenir. **Nota ekle → Saniye** ile başlangıç ve süre belirle, sesini seç, dinle ve kaydet. Zaman en yakın 1/480 vuruşa oturur. 120 BPM’de bir vuruş yarım saniyedir. Tempoyu değiştirince aynı vuruşlar yeni hızda çalınır.
+4. **Davul seti → Adımlar** görünümünde her satır ayrı bir vuruş sesi verir. Soldaki adlara dokunup dinle. Karelere dokunarak ses ekle veya kaldır. Başlangıçta her dört kare bir vuruştur. Dört vuruşluk bir ölçüde bas davulunu her vuruşa, trampeti iki ve dörde yaz. **¼** düğmesiyle adım büyüklüğünü ve yeni seslerin şiddetini değiştir.
+5. **Kırmızı kayıt düğmesi → Başlat** ile metronom eşliğinde soldaki adlara dokun. Bilgisayarda A, S, D, F, G, H, J, K ve L ilk dokuz satırı çalar. Dokunuşlar bir ölçü boyunca en yakın adıma yazılır. Mikrofon kaydı yapılmaz. **Geri al** tek seferde bu kaydı kaldırır.
+6. **Ölçü araçları** ile seçili çalgının ölçüsünü tekrarla, kopyala, hizala veya notalarını yarım ses kaydır. **Döngü** düğmesindeki iki okla bir bölümü tekrar tekrar dinle. **Mikser** ile çalgıların ses düzeyini ve sağa sola dağılımını değiştir. **Solo** yalnız seçtiğin kanalları çalar.
+7. **İndir** ile parçanın tamamını al. Döngü seçimi ve metronom çıktıya girmez. Proje dosyası tüm notaları ve mikser ayarlarını saklar. Ses dosyasına yalnızca duyulan kanallar girer.
+
+İkili kalıplar [akustik davul](web/studio/SAMPLES.md) ve [parmakla çalınmış kontrbas](web/studio/BASS.md) kayıtlarını kullanır. Diğer çalgılar ve kayıt bankasında olmayan vurmalılar cihazda sentezlenir. Kontrbas kanalının sağ üst menüsünde **Yayla çal** ile tekniği değiştirebilirsin. Nota düzenleyicisi çalgının ses sınırlarını kontrol eder, nefesli çalgılarda üst üste gelen notalar ve zor davul vuruşları için uyarır. Serbest düzenlemelerde icra edilebilirliği müzisyenle de kontrol et.
 
 ## İlk orkestranı kur
 
@@ -56,18 +72,19 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.4.1** kaydettiğin dört sesle derse döndüğünde “ezgin” sözcüğüne dokunarak tanımı tekrar açmanı sağlar.
 - **v0.4.2** ile telefonda açıklama uzadığında veya yazıyı büyüttüğünde nota alanı ile piyano yerinde kalır.
 - **v0.5.0** ile 20 çalgı için alıştırmalar, 135 parça grubu, hareketli orkestra, programlanabilir partiler ve bağımsız akor sesleri eklendi.
+- **v0.6.0** ile saniye ve vuruş üzerinden düzenleme, altı dans kalıbı, davul ve kontrbas kayıtları, mikser, döngü, metronom ve bir ölçülük dokunuş kaydı eklendi.
 
 ## Kapsam
 
 Dersler Batı müziğinde ilk dört sesten çok sesli düzenlemeye uzanır. Çalgının nasıl ses ürettiğini ve toplulukta nasıl kullanılacağını çalışabilirsin. İleri icra için gerçek çalgıda duruş, nefes, parmak ve yay tekniği çalışmaları ile geri bildirim gerekir.
 
-Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri ve çeyrek vuruş adımlarını destekler. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
+Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri destekler. Piyanolu görünümde çeyrek vuruşla, Stüdyo’da 1/480 vuruş hassasiyetle çalışabilirsin. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
 
 ## Test ve yayın
 
 **Tek dosyalı sürüm** için Python 3 ile `python3 scripts/standalone.py` çalıştır. Uygulama, çevrimdışı sesler, yazı tipleri, atölye, lisanslar ve MP3 kodlayıcısı `dist/index.html` içinde bir araya gelir.
 
-**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
+**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
 
 **GitHub Pages** için Settings → Pages → Source altında GitHub Actions seçilir. main dalına gelen değişikliklerde testlerden sonra web dizini yayımlanır. Tüm bağlantılar göreli olduğu için proje alt dizininden çalışır.
 

@@ -130,7 +130,8 @@
         notes.push({ start,end,pitch:Math.round(clamp(n.pitch,0,127,60)),velocity:level(n.velocity) });
       }
       notes.sort((a,b) => a.start-b.start || b.end-a.end || a.pitch-b.pitch);
-      return { instrument, pan:clamp(t.pan,-1,1), volume:level(t.volume), notes };
+      const pizzicato = instrument.id==='bass' && t.pizzicato===true;
+      return { instrument, pizzicato, pan:clamp(t.pan,-1,1), volume:level(t.volume), notes };
     });
     return { title:String(p.title || 'Beste'), bpm, meter, bars, ticks, tracks };
   }
@@ -188,7 +189,7 @@
       return state/2147483648;
     };
   }
-  function blownOrBowed(id,f,velocity,random) {
+  function blownOrBowed(id,f,velocity,random,age) {
     const {core,upper,gain} = spectrum(id,f);
     const [,rise,cents,air] = sustained[id];
     const vibrato = cents*Math.LN2/1200;
@@ -197,6 +198,10 @@
     const delay = .16*RATE;
     const attack = (rise*(1.18-.35*velocity))*RATE;
     let phase = random()*0.5*TABLE+TABLE, lfo = 0, breath = 0, low = 0, slow = 0;
+    if (age) {
+      phase = (phase + age*phaseStep) % TABLE;
+      lfo = age*rate;
+    }
     return (buf,count,elapsed) => {
       for (let i=0; i<count; i++) {
         const frame = elapsed+i;
@@ -226,14 +231,18 @@
     guitar:      [[1,.65,.37,.12,.044,.17,.14,.087,.022,.017,.055,.031],1.18,.000039,.0022],
     electricbass:[[1,.85,.53,.13,.09,.14,.073,.045,.031,.021],1.45,.000025,.0042]
   };
-  function resonators(id,pitch,f,velocity,random) {
+  function resonators(id,pitch,f,velocity,random,age) {
     const modes = [];
     let rise = .002, hiss = 0, noiseTime = .014, bandwidth = .52, wobble = false;
     const add = (hz,gain,seconds) => {
       if (hz > RATE*.43 || hz <= 0) return;
       const angle = TAU*hz/RATE;
       const decay = Math.exp(-1/(RATE*seconds));
-      modes.push({k:2*Math.cos(angle)*decay, k2:decay*decay, x:0, y:-Math.sin(angle)*gain/decay});
+      // Seek directly to two consecutive samples of the decaying mode.
+      // This avoids both a fresh attack and replaying the discarded music.
+      const amplitude = age ? gain*Math.exp(-age/(RATE*seconds)) : gain;
+      modes.push({k:2*Math.cos(angle)*decay, k2:decay*decay,
+        x:Math.sin(angle*age)*amplitude, y:Math.sin(angle*(age-1))*amplitude/decay});
     };
     if (strings[id]) {
       const [amps,lifetime,stiffness,start] = strings[id];
@@ -287,6 +296,7 @@
       hiss = .19; noiseTime = .014;
     }
     const noiseDecay = Math.exp(-1/(noiseTime*RATE));
+    if (age) hiss *= Math.exp(-age/(noiseTime*RATE));
     let noisy = 0, dark = 0;
     return (buf,count,elapsed) => {
       buf.fill(0,0,count);
@@ -325,15 +335,29 @@
       return damp;
     };
   }
+  // A brief wooden tick with a brighter, louder downbeat. Only the live
+  // region player requests these, never the project or export formats.
+  function metronomeTick(accent) {
+    const hz = accent ? 1710 : 1160;
+    const strength = accent ? .54 : .31;
+    return Float32Array.from({length:Math.round(.05*RATE)},(_,i)=>{
+      const t = i/RATE, a = TAU*hz*t;
+      return strength*Math.min(1,t/.0004)*Math.exp(-t/.007)*
+        (Math.sin(a)+.38*Math.exp(-t/.003)*Math.sin(2.73*a));
+    });
+  }
+  const clickSamples = [metronomeTick(false),metronomeTick(true)];
   function createRenderer(piece, ringOut=false) {
     const frame = ticks => Math.round(ticks*RATE*60/(piece.bpm*PPQ));
     let frames = frame(piece.ticks);
+    const from = piece.fromTick || 0;
+    let clickBeat = Math.ceil(from/PPQ);
     const queue = [];
     // Small ensembles keep each player's individual breath and vibrato.
     // In large sections render an exact unison once, with the stereo power
     // of the participating players. Timings and parts in the score stay intact.
     const unisons = piece.tracks.filter(t=>t.notes.length).length >= 20 ? new Map() : null;
-    for (const {instrument,volume,pan,notes} of piece.tracks) {
+    for (const {instrument,volume,pan,notes,pizzicato} of piece.tracks) {
       const {id} = instrument;
       const left = pan===1 ? 0 : Math.cos((pan+1)*Math.PI/4)*volume;
       const right = Math.sin((pan+1)*Math.PI/4)*volume;
@@ -347,7 +371,7 @@
         const end = Math.min(frames,naturalEnd);
         if (end <= start) continue;
         const {pitch,velocity} = n;
-        const key = unisons && id+':'+start+':'+off+':'+pitch+':'+velocity;
+        const key = unisons && id+':'+pizzicato+':'+start+':'+off+':'+pitch+':'+velocity;
         const existing = unisons?.get(key);
         if (existing) {
           existing.loudest = Math.max(existing.loudest,volume);
@@ -355,7 +379,7 @@
           existing.right = Math.hypot(existing.right,right);
           continue;
         }
-        const voice = {id,start,off,end,left,right,pitch,velocity,loudest:volume};
+        const voice = {id,start,off,end,left,right,pitch,velocity,pizzicato,loudest:volume};
         queue.push(voice);
         unisons?.set(key,voice);
       }
@@ -383,9 +407,18 @@
       while (next < queue.length && queue[next].start < position+count) {
         const voice = queue[next++];
         const {id,pitch,velocity,start} = voice;
-        const random = noiseGenerator(start + 2309*pitch + 87*next);
+        const random = noiseGenerator(frame(from) + start + 2309*pitch + 87*next);
         const f = frequency(pitch);
-        voice.fill = sustained[id] ? blownOrBowed(id,f,velocity,random) : resonators(id,pitch,f,velocity,random);
+        const age = Math.max(0,-start);
+        const pcm = id==='drums' ? globalThis.StudioKit?.get(pitch) :
+          voice.pizzicato ? globalThis.StudioBass?.get(pitch) : null;
+        // Use the same recorded attack and release for audition, the live
+        // transport and export. A seek into a note starts at its current age.
+        voice.fill = pcm ? (buf,len,elapsed)=>{
+          const count=Math.max(0,Math.min(len,pcm.length-elapsed));
+          if (count) buf.set(pcm.subarray(elapsed,elapsed+count));
+          buf.fill(0,count,len);
+        } : sustained[id] ? blownOrBowed(id,f,velocity,random,age) : resonators(id,pitch,f,velocity,random,age);
         live.add(voice);
       }
       for (const v of live) {
@@ -397,7 +430,8 @@
         for (let i=0; i<len; i++) {
           const j = first+i;
           const e = Math.min(1,(v.end-position-j)/release);
-          const value = mono[i]*v.velocity*e*e;
+          const entry = v.start<0 ? Math.min(1,(position+j)/(.003*RATE)) : 1;
+          const value = mono[i]*v.velocity*e*e*entry;
           left[j] += v.left*value;
           right[j] += v.right*value;
         }
@@ -405,6 +439,20 @@
           live.delete(v);
           v.fill = null;
         }
+      }
+      // Count from the piece's bar lines even for a fractional selection.
+      while (piece.click && clickBeat*PPQ < from+piece.ticks) {
+        const start = frame(clickBeat*PPQ-from);
+        if (start >= position+count) break;
+        const tick = clickSamples[clickBeat%piece.meter===0 ? 1 : 0];
+        const end = Math.min(frames,start+tick.length);
+        for (let j=Math.max(position,start); j<Math.min(end,position+count); j++) {
+          const value = tick[j-start]*Math.min(1,(end-j)/(.002*RATE));
+          left[j-position] += value;
+          right[j-position] += value;
+        }
+        if (end>position+count) break;
+        clickBeat++;
       }
       // Smooth symmetric limiter to keep large ensembles clear of hard clipping.
       for (let i=0; i<count; i++) {
@@ -454,7 +502,7 @@
     voices.clear();
     transport = audition = null;
   }
-  function run(piece,onBeat,onEnd,{key=false,ringOut=false}={}) {
+  function run(piece,onBeat,onEnd,{key=false,ringOut=false,loop=false,intro=null}={}) {
     if (!context || context.state==='closed') {
       keyBus = null;
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -468,9 +516,30 @@
     const ac = context;
     const player = {bus:ac.createGain(),nodes:new Set(),timer:0,ended:false};
     player.bus.connect(key ? keyOutput(ac) : ac.destination);
-    const renderer = createRenderer(piece,ringOut);
-    let sent = 0, origin, beat = 0;
-    player.position = () => origin===undefined ? 0 : Math.max(0,(ac.currentTime-origin)*piece.bpm/60);
+    const from = (piece.fromTick || 0)/PPQ;
+    const span = piece.ticks/PPQ;
+    const period = span*60/piece.bpm;
+    const resume = intro ? (piece.ticks-intro.ticks)*60/(PPQ*piece.bpm) : 0;
+    let sent = 0, origin, beat = 0, lead = 0;
+    let renderer,frames,speed,cache;
+    function begin(segment) {
+      renderer = createRenderer(segment,ringOut);
+      frames = renderer.frames;
+      // A beat seldom spans an exact whole number of samples. Match the
+      // clock even for tiny loops, with no cumulative frame rounding error.
+      const seconds = segment.ticks*60/(PPQ*segment.bpm);
+      speed = loop ? frames/(RATE*seconds) : 1;
+      // Cache a short loop during its first pass, then let Web Audio repeat
+      // it directly. Longer regions stream with bounded memory on every pass.
+      cache = loop && !intro && frames<=12*RATE ? ac.createBuffer(2,frames,RATE) : null;
+    }
+    begin(intro||piece);
+    player.position = () => {
+      const elapsed = origin===undefined ? 0 : Math.max(0,ac.currentTime-origin);
+      if (!loop) return from+Math.min(span,elapsed*piece.bpm/60);
+      const phase = (elapsed+resume)%period;
+      return from+(period-phase<1e-9 ? 0 : phase*piece.bpm/60);
+    };
     function finish() {
       if (player.ended) return;
       player.ended = true;
@@ -479,30 +548,54 @@
     }
     function pump() {
       if (player.ended) return;
-      if (origin !== undefined) {
+      if (origin !== undefined && !loop) {
         const elapsed = ac.currentTime-origin;
         const current = Math.min(piece.bars*piece.meter-1, Math.floor(elapsed*piece.bpm/60));
         while (beat < current && !player.ended) onBeat(++beat);
         if (player.ended) return;
-        if (elapsed >= renderer.frames/RATE) return finish();
+        if (elapsed >= frames/RATE) return finish();
       }
       // Schedule against the audio clock, not the interval between UI frames.
-      while (sent < renderer.frames && (sent===0 || origin+sent/RATE < ac.currentTime+.26)) {
-        const {left,right,count} = renderer.read();
-        const buffer = ac.createBuffer(2,count,RATE);
-        buffer.getChannelData(0).set(left.subarray(0,count));
-        buffer.getChannelData(1).set(right.subarray(0,count));
+      const horizon = ac.currentTime+.26;
+      while ((loop || sent<frames) && (origin===undefined || origin+lead+sent/(RATE*speed)<horizon)) {
+        if (intro && sent===frames) {
+          // A resume cursor affects just the first pass, not the loop bounds.
+          intro = null;
+          lead = period-resume;
+          sent = 0;
+          begin(piece);
+        }
+        const cursor = sent%frames;
+        let buffer = cache, length = frames;
+        if (!cache || sent<frames) {
+          if (sent && cursor===0) renderer = createRenderer(piece);
+          const {left,right,count} = renderer.read();
+          length = count;
+          if (!cache || count!==frames) buffer = ac.createBuffer(2,count,RATE);
+          buffer.getChannelData(0).set(left.subarray(0,count));
+          buffer.getChannelData(1).set(right.subarray(0,count));
+          if (cache && buffer!==cache) {
+            cache.getChannelData(0).set(left.subarray(0,count),cursor);
+            cache.getChannelData(1).set(right.subarray(0,count),cursor);
+          }
+        }
         const src = ac.createBufferSource();
         src.buffer = buffer;
+        src.loop = buffer===cache;
+        if (loop && src.playbackRate) src.playbackRate.value = speed;
         src.connect(player.bus);
         player.nodes.add(src);
         src.onended = () => { player.nodes.delete(src); src.disconnect(); };
-        if (sent===0) origin = ac.currentTime+.018;
-        const start = origin + sent/RATE;
-        const offset = Math.max(0,ac.currentTime-start);
-        if (offset < count/RATE) src.start(start,offset);
+        if (origin===undefined) origin = ac.currentTime+.018;
+        const start = origin + lead + sent/(RATE*speed);
+        const offset = Math.max(0,ac.currentTime-start)*speed;
+        if (src.loop) {
+          src.start(start,offset%(length/RATE));
+          return;
+        }
+        if (offset < length/RATE) src.start(start,offset);
         else { player.nodes.delete(src); src.disconnect(); }
-        sent += count;
+        sent += length;
       }
       player.timer = setTimeout(pump,22);
     }
@@ -515,7 +608,34 @@
     transport = run(readProject(project),onBeat,onEnd,{ringOut:!loop});
     onBeat(0);
   }
-  function previewPiece(instrument,notes,bpm) {
+  function playRegion(project,{from=0,to,start,loop=false,click=false,onEnd=noop}={}) {
+    stop();
+    const piece = readProject(project);
+    const first = Math.round(clamp(from*PPQ,0,piece.ticks));
+    const last = Math.round(clamp(to*PPQ,0,piece.ticks,piece.ticks));
+    if (last<=first) {
+      // Keep completion asynchronous just like a sounding region. The caller
+      // can finish setting its playback state or cancel it with stop().
+      const empty = {ended:true,position:()=>first/PPQ};
+      transport = empty;
+      Promise.resolve().then(()=>{ if (transport===empty) onEnd(); });
+      return;
+    }
+    const cursor = Math.round(start*PPQ);
+    const resume = cursor>first && cursor<last;
+    function region(at) {
+      const tracks = piece.tracks.map(track=>({
+        ...track,
+        // A negative onset records a note already sounding at the cursor.
+        notes:track.notes.filter(n=>n.end>at && n.start<last)
+          .map(n=>({...n,start:n.start-at,end:Math.min(n.end,last)-at}))
+      }));
+      return {...piece,tracks,fromTick:at,ticks:last-at,click};
+    }
+    const intro = loop && resume ? region(cursor) : null;
+    transport = run(region(!loop && resume ? cursor : first),noop,onEnd,{loop,ringOut:!loop,intro});
+  }
+  function previewPiece(instrument,notes,bpm,pizzicato) {
     // The editor stores durations in beats. Keep the original length of each
     // voice even when the next key uses a different duration.
     const events = notes.map(({pitch,duration,velocity}) => ({
@@ -523,7 +643,7 @@
     }));
     const length = Math.max(...events.map(n=>n.duration))+.18;
     const piece = readProject({bpm:60,meter:1,bars:Math.ceil(length),tracks:[
-      {instrument,volume:.85,notes:events}
+      {instrument,pizzicato,volume:.85,notes:events}
     ]});
     piece.ticks = Math.round(length*PPQ);
     return piece;
@@ -532,17 +652,17 @@
     halt(voices.get(pitch));
     voices.delete(pitch);
   }
-  function previewNote(instrument,note,bpm) {
+  function previewNote(instrument,note,bpm,pizzicato=false) {
     halt(audition);
     releaseNote(note.pitch);
-    const voice = run(previewPiece(instrument,[note],bpm),noop,()=>{
+    const voice = run(previewPiece(instrument,[note],bpm,pizzicato),noop,()=>{
       if (voices.get(note.pitch)===voice) voices.delete(note.pitch);
     },{key:true});
     voices.set(note.pitch,voice);
   }
-  function previewChord(instrument,notes,bpm) {
+  function previewChord(instrument,notes,bpm,pizzicato=false) {
     stop();
-    if (notes.length) audition = run(previewPiece(instrument,notes,bpm),noop,noop);
+    if (notes.length) audition = run(previewPiece(instrument,notes,bpm,pizzicato),noop,noop);
   }
   function preview(instrumentId,pitches,durationSec=.65) {
     const values = Array.isArray(pitches) ? pitches : [pitches];
@@ -625,7 +745,7 @@
       if (!drums) melodic++;
       const events = [
         {at:0,order:0,body:[255,33,1,port]},
-        {at:0,order:1,body:[192+channel,t.instrument.gm]},
+        {at:0,order:1,body:[192+channel,t.pizzicato?45:t.instrument.gm]},
         {at:0,order:2,body:[176+channel,7,Math.round(t.volume*127)]},
         {at:0,order:3,body:[176+channel,10,Math.round((t.pan+1)*63.5)]}
       ];
@@ -720,7 +840,7 @@
       head+='<score-part id="'+id+'"><part-name>'+name+'</part-name>';
       for (const key of pitches) head+='<score-instrument id="'+id+'I'+key+'"><instrument-name>'+name+'</instrument-name></score-instrument>';
       for (const key of pitches) head+='<midi-instrument id="'+id+'I'+key+'"><midi-channel>'+channel+
-        '</midi-channel><midi-program>'+(inst.gm+1)+'</midi-program>'+
+        '</midi-channel><midi-program>'+(t.pizzicato?46:inst.gm+1)+'</midi-program>'+
         (drum ? '<midi-unpitched>'+(key+1)+'</midi-unpitched>' : '')+
         '<volume>'+Math.round(t.volume*100)+'</volume><pan>'+Math.round(t.pan*90)+'</pan></midi-instrument>';
       head+='</score-part>';
@@ -757,5 +877,5 @@
     return new Blob([head,'</part-list>',body,'</score-partwise>'],{type:'application/vnd.recordare.musicxml+xml'});
   }
 
-  globalThis.Sound = { position:()=>transport?.position()??0, instruments, play, stop, preview, previewNote, releaseNote, previewChord, wav, midi, musicxml };
+  globalThis.Sound = { position:()=>transport?.position()??0, instruments, play, playRegion, stop, preview, previewNote, releaseNote, previewChord, wav, midi, musicxml };
 })();

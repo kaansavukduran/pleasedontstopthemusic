@@ -18,7 +18,7 @@ node android/tests/downloads.cjs
 
 ## Yayın imzası
 
-Sürüm adı kökteki `VERSION` dosyasından gelir. Her yeni Android yayınında `PDM_VERSION_CODE` değerini artırın. Varsayılan değer 7'dir. Kalıcı Android imzanız için `PDM_KEYSTORE` (mevcut anahtar deposunun tam yolu), `PDM_ALIAS`, `PDM_STORE_PASS` ve `PDM_KEY_PASS` değişkenlerini güvenli ortamda ayarlayın.
+Sürüm adı kökteki `VERSION` dosyasından gelir. Her yeni Android yayınında `PDM_VERSION_CODE` değerini artırın. Varsayılan değer 8'dir. Kalıcı Android imzanız için `PDM_KEYSTORE` (mevcut anahtar deposunun tam yolu), `PDM_ALIAS`, `PDM_STORE_PASS` ve `PDM_KEY_PASS` değişkenlerini güvenli ortamda ayarlayın.
 
 ```sh
 ./android/build.sh release

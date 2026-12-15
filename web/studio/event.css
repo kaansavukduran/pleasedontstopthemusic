@@ -1,0 +1,36 @@
+dialog:has(#ev-page) {width:min(480px,96vw);max-width:calc(100vw - 16px);padding:clamp(12px,3vw,20px)}
+#ev-page,#ev-page .ev-time,#ev-page .ev-sound {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+#ev-page .ev-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#ev-page input,#ev-page select {color:#fcfaf6;font-size:clamp(16px,1rem,19px);font-variant-numeric:tabular-nums}
+#ev-page label {font-size:clamp(14px,.9rem,17px);line-height:1.35}
+#ev-page .ev-eq,#ev-page output {color:var(--orange);font-size:clamp(13px,.88rem,16px);font-variant-numeric:tabular-nums}
+#ev-page input[type=range] {margin:0}
+#ev-page p {line-height:1.4;font-size:clamp(14px,.94rem,17px)}
+#ev-page #ev-location {color:var(--muted);font-size:clamp(13px,.87rem,15px);font-variant-numeric:tabular-nums}
+#ev-page #ev-tip {min-height:4.2em}
+#ev-page .ev-error {color:#ffb3ab}
+#ev-page .ev-warn {color:#ffca97}
+#ev-actions {display:flex;gap:8px}
+#ev-actions button,#ev-page button {font-size:clamp(14px,.92rem,17px);padding-inline:7px}
+#ev-actions button {flex:auto;gap:4px}
+#ev-actions .danger {flex:none;min-width:48px}
+@media(max-height:650px),(max-width:375px) {
+  dialog:has(#ev-page) {padding:9px 12px;--tap:40px}
+  dialog:has(#ev-page) #popTitle {font-size:20px}
+  dialog:has(#ev-page) .dialogBody {margin:7px 0}
+  #ev-page,#ev-page .ev-time,#ev-page .ev-sound,#ev-page .ev-pair {gap:7px}
+  #ev-page label {gap:3px;font-size:14px}
+  #ev-page input:not([type=range]),#ev-page select {font-size:16px;padding-inline:6px}
+  #ev-page p,#ev-page .ev-eq,#ev-page #ev-location {font-size:13px}
+  #ev-actions button,#ev-page button {font-size:14px}
+}
+@media(max-height:490px) and (min-width:480px) {
+  dialog:has(#ev-page) {width:min(790px,97vw);padding:6px 11px;--tap:34px}
+  dialog:has(#ev-page) .dialogBody {margin:4px 0}
+  #ev-page {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #ev-page .ev-time,#ev-page .ev-sound {gap:5px}
+  #ev-page label {gap:2px;line-height:1.2}
+  #ev-page p {line-height:1.27}
+  #ev-page #ev-tip {min-height:0}
+  #ev-actions {max-width:450px;margin-inline:auto}
+}

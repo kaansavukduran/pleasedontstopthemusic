@@ -71,7 +71,7 @@ test('hatalı başlık, tempo, zaman, çalgı ve nota verileri reddedilir', () =
     Object.assign(project.tracks[0],field);
     fails(project);
   }
-  for(const field of [{at:-1},{at:0.2},{at:4},{duration:5},{duration:0},{duration:.1},{pitch:-1},{pitch:128},
+  for(const field of [{at:-1},{at:0.2001},{at:4},{duration:5},{duration:0},{duration:1/960},{pitch:-1},{pitch:128},
       {pitch:56.5},{velocity:Infinity},{velocity:-1}]) {
     const project = fixture();
     Object.assign(project.tracks[0].notes[0],field);

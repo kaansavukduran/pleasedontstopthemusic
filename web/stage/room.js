@@ -501,7 +501,7 @@
     p.border.material.color.set(active?0x78f2d6:i===selected?0xff8855:0xa77b56)
     if((active||p.sounding)&&!reduced.matches&&(players.length<=20||i===selected)){
       const start=active?Math.max(...notes.map(n=>n.at)):beat
-      p.model.animate(ps,now/1000,(beat-start)*60/project.bpm)
+      p.model.animate(ps,now/1000,(beat-start)*60/project.bpm,!!t.pizzicato)
 
      redraw=true
     }

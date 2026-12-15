@@ -397,7 +397,7 @@
     stringGeometry.setIndex(indices)
     stringPart.add(new T.Mesh(stringGeometry,metal))
     let wasPlaying=true
-    function animate(pitches,time,age) {
+    function animate(pitches,time,age,pluck=false) {
       const playing=pitches.length>0
       if(!playing&&!wasPlaying)return
       wasPlaying=playing
@@ -411,7 +411,7 @@
       }
       const sec=Number.isFinite(age)?Math.max(0,age):0
       for(const [i,s] of wires.entries()){
-        const a=active.has(i)?s.r*4.6*(bowed?1:Math.exp(-3*sec)):0
+        const a=active.has(i)?s.r*4.6*(bowed&&!pluck?1:Math.exp(-3*sec)):0
         // The left hand shortens the sounding length by a factor of two per octave.
         // Vibration is slowed down so individual strokes remain visible on screen.
         const semitones=harp?0:Math.max(0,(active.get(i)??s.midi)-s.midi)
@@ -426,7 +426,8 @@
       moving.needsUpdate=true
       if(bow){
         const {pivot,carrier,span,bridgeY,z,contacts,restX,restY}=bow
-        if(!playing) {
+        pivot.visible=!pluck
+        if(!playing||pluck) {
           pivot.rotation.set(0,0,Math.PI/2)
           pivot.position.set(restX,restY,z+.4)
           carrier.position.x=0

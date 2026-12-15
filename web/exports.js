@@ -136,7 +136,7 @@
 
   function describe(event, drums) {
     const notes = event.ps.map(n=>drums?'MIDI '+n:Notation.name(n,true)).join('+') || 'Sus';
-    const duration = String(event.d).replace('.',',');
+    const duration = event.d.toLocaleString('tr',{maximumFractionDigits:5});
     return (event.from?'← ':'') + notes + ' (' + duration + ')' + (event.to?' →':'');
   }
 

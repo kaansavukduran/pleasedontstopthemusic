@@ -108,6 +108,8 @@ globalThis.Teaching=(()=>{
    ['Hız ve oktav','BPM, dakikadaki vuruş sayısıdır. 60 BPM’de her saniye bir vuruş sayarsın. Klavyede Do4 yerine Do5 seçersen sesler bir oktav incelir.'],
    ['Bir sıra programla','Piyanoda Programla’yı aç. Ana ses Do, dizi Majör olsun. Ezgi’yi seç. Sıra adımında “1 · 2 · 3 · 1” seçip dinle. Bu rakamlar Do, Re, Mi, Do seslerini gösterir.'],
    ['Ne zaman çalsın?','Ritim adımında “Kaç vuruşta bir?” için 1, ses süresi için 0,5 seç. Seslerin arasında yarım vuruş boşluk kalır. Kontrol adımında dinleyip “Besteye yaz”a bas.'],
+   ['Bas ve ritim','Stüdyo → Kalıplar → Davul ve kontrbas → Dinle ile başla. Davulun tekrar eden vuruşları ritmi belirginleştirir. Kontrbasın çaldığı kalın notalara bas denir.'],
+   ['Zaman çizelgesi','Stüdyo’da her satıra kanal denir. Soldan sağa ilerledikçe zaman geçer. Nota ekle ile bir sesin kaçıncı saniyede başlayacağını ve ne kadar süreceğini yaz.'],
    ['Orkestra kur','3B Sahne’yi açıp bir çalgıya dokun. Çoğalt düğmesiyle yeni müzisyenler ekle. Aynı notalarla ya da boş başlayabilirsin. Programla ile her birine ayrı notalar yaz.'],
    ['Yerini değiştir','Çalgıyı sahnede sağa sürükle. Çal’a bas. Kulaklıkla sesin de sağa kaydığını duyabilirsin. Notayı değiştirmek için Notalar’a dokun.'],
    ['Birlikte çal','Tek flütçü genellikle bir anda bir ses çalar. Bir akor yaz. 3B Sahne → Diğer → Akoru dağıt ile her sesi ayrı bir müzisyene ver.'],

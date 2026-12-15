@@ -34,6 +34,8 @@ files = [
  ('MP3 · LGPL 3.0','exports/LGPL-3.txt'),
  ('MP3 · GPL 3.0','exports/GPL-3.txt'),
  ('MP3 · Kaynak kod','exports/lamejs-source.tar.gz'),
+ ('Kontrbas · Kayıtlar','studio/BASS.md'),
+ ('Davul · Kayıtlar','studio/SAMPLES.md'),
  ('MP3 · Dağıtılan kod','exports/lamejs.js'),
 ]
 credits=read('../CREDITS.md').replace('- Masaüstü paketi Electron kullanır. Electron ve Chromium lisansları pakette bulunur. [Masaüstü bağımlılıkları](desktop/README.md).','')

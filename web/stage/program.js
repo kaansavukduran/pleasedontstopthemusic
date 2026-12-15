@@ -97,6 +97,7 @@
     const {notes,start,beats} = plan(ctx,cfg);
     const {meter,bpm} = ctx.project;
     const track = Score.track(ctx.project.tracks[ctx.index].instrument);
+    if(ctx.project.tracks[ctx.index].pizzicato)track.pizzicato=true;
     track.notes = notes.map(n=>({...n,at:n.at-start}));
     return {title:'Çalgı önizlemesi',bpm,meter,bars:Math.ceil(beats/meter),tracks:[track]};
   }
