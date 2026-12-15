@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.4.1'
+const VERSION='0.4.2'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -163,7 +163,9 @@ function paintSample(active=-1){
  if(pageStart>=events.length)pageStart=0
  const displayed=events.slice(pageStart,pageStart+size)
  const hideNames=chords&&small
- score.innerHTML=Notation.staff(displayed,active-pageStart,small?440:644,hideNames,events)
+ // Leave room for the lowest key even before the learner plays it.
+ const lowestKey=state.mode==='learn'&&!state.lesson?60:null
+ score.innerHTML=Notation.staff(displayed,active-pageStart,small?440:644,hideNames,events,lowestKey)
  const more=$('[data-action=pageScore]')
  more.hidden=pages<2
  more.innerHTML=(Math.floor(pageStart/size)+1)+' / '+pages+ico('next')
@@ -221,7 +223,8 @@ function play(){
  }catch(e){halt();toast(e.message)}
 }
 function fitType(){
- $('#app').classList.toggle('large-type',parseFloat(getComputedStyle(document.documentElement).fontSize)>19)
+ const stacked=state.mode!=='studio'&&matchMedia('(max-width:920px) and (orientation:portrait)').matches
+ $('#app').classList.toggle('large-type',parseFloat(getComputedStyle(document.documentElement).fontSize)>(stacked?16:19))
 }
 function render(){
  fitType()

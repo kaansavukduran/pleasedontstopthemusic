@@ -13,12 +13,13 @@ globalThis.Notation = (() => {
       return result
     })
   }
-  function staff(items,active=-1,widthHint=644,hideNames=false,phrase=items){
+  function staff(items,active=-1,widthHint=644,hideNames=false,phrase=items,lowestKey=null){
     const pitches=items.flatMap(it=>it.ps)
     const all=phrase.flatMap(it=>it.ps)
     const bass=all.length>0&&all.reduce((a,b)=>a+b,0)/all.length<59
     const title=bass?'Fa anahtarı':'Sol anahtarı'
     const y=p=>132-(line(p)-(bass?25:37))*10
+    if(lowestKey!==null)pitches.push(lowestKey)
     const top=Math.min(0,...pitches.map(p=>y(p)-38))
     const bottom=Math.max(174,...pitches.map(p=>y(p)+43))
     const width=Math.max(widthHint,items.length*74+108)

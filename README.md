@@ -42,6 +42,7 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.3.0** ile sözlük, örneği çalarken geri bildirim, 3B metalofon, MP3, yazdırma, üç işletim sistemi paketi ve büyük yazı düzeni geldi.
 - **v0.4.0** ilk dört sesi tek tek açıklar. Başlangıç ve 50 ders için sesli karşılaştırmalar, genişletilmiş sözlük, çalgı ve Sandbox rehberleri ile tek dosyalı çevrimdışı sürüm eklendi.
 - **v0.4.1** kaydettiğin dört sesle derse döndüğünde “ezgin” sözcüğüne dokunarak tanımı tekrar açmanı sağlar.
+- **v0.4.2** ile telefonda açıklama uzadığında veya yazıyı büyüttüğünde nota alanı ile piyano yerinde kalır.
 
 Bu sürümde 3B inceleme metalofonla sınırlı. Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri ve çeyrek vuruş adımlarını destekler. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
 

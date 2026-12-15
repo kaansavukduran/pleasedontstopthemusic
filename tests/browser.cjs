@@ -9,11 +9,12 @@ const url = process.env.PDM_URL || 'http://127.0.0.1:3391/index.html';
 const executablePath = process.env.CHROMIUM_PATH ||
   (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 const layouts = [
+  { width:409, height:740, mobile:true, fixedIntro:true },
   { width:390, height:844, mobile:true },
   { width:1366, height:768, mobile:false }
 ];
 
-async function run(browser, {width,height,mobile}) {
+async function run(browser, {width,height,mobile,fixedIntro}) {
   const context = await browser.newContext({
     viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
     acceptDownloads:true, reducedMotion:'reduce', locale:'tr-TR'
@@ -92,6 +93,34 @@ async function run(browser, {width,height,mobile}) {
     await page.evaluate(() => document.fonts.ready);
     await locator('main#learn .key').first().waitFor();
     await fits('Ders');
+    if (fixedIntro) {
+      const sample = await staff(), notes = ['Re','Do','Mi','Sol'];
+      const panels = [locator('#learn .paper'),locator('#learn .keys'),locator('#score .staff path').first()];
+      const baseline = await Promise.all(panels.map(panel=>panel.boundingBox()));
+      for (const scale of [100,125,150,200]) {
+        await page.evaluate(async size=>{
+          document.documentElement.style.fontSize = size+'%';
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        },scale);
+        for (const [index,count] of [0,1,2,3,4,3,2,1,0].entries()) {
+          if (index>4) await act('backNote');
+          else if (count) await key([62,60,64,67][count-1]);
+          const label = '%'+scale+' · '+(index>4?'geri al':'giriş')+' · '+count+' ses';
+          assert.deepEqual(await staff(),count?notes.slice(0,count):sample,label);
+          await fits(label);
+          for (const [i,panel] of panels.entries()) {
+            const box = await panel.boundingBox();
+            for (const prop of ['x','y','width','height']) {
+              assert.ok(Math.abs(box[prop]-baseline[i][prop])<=1,
+                label+' · '+panel+' '+prop+' '+baseline[i][prop]+' → '+box[prop]);
+            }
+          }
+        }
+      }
+      assert.deepEqual(errors,[]);
+      console.log(width+'×'+height+' ✓ ilk dört ses ve geri alma, %100–200 sabit nota alanı ve klavye');
+      return;
+    }
     const features = await page.evaluate(() => {
       const linked = file => Array.from(document.scripts).some(s => s.src && new URL(s.src).pathname.endsWith('/'+file));
       return {
