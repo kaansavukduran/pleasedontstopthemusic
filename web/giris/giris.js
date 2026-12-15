@@ -207,8 +207,8 @@ function explain(){
 function show(){
  el('stepLabel').textContent=(step+1)+' / 6';
  document.querySelector('.rail').innerHTML=pages.map((p,i)=>'<i class="'+(i<=step?'on':'')+'"></i>').join('');
- el('prev').innerHTML=prev+'<span>Geri</span>';el('prev').disabled=step===0;
- el('next').innerHTML=step===5?undo+'Başa dön':'Devam'+next;
+ el('prev').innerHTML=prev+'<span>Geri</span>';el('prev').disabled=false;
+ el('next').innerHTML=step===5?'Dersler'+next:'Devam'+next;
  el('keys').hidden=step===3||step===4;
  el('quiz').hidden=step!==3;el('ensemble').hidden=step!==4;
  const resetLabel=['Sıfırla','Sıfırla','Sıfırla','Yeni soru','Sıfırla','Geri al'][step];el('reset').innerHTML=undo+'<span>'+resetLabel+'</span>';el('reset').setAttribute('aria-label',resetLabel);
@@ -218,7 +218,7 @@ function show(){
  buttons[3].textContent=step===2?'Mi♭':'';
  explain();labelPlay();draw()
 }
-function go(d){stop();step=(step+d)%6;detail=false;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
+function go(d){stop();if((d===1&&step===5)||(d===-1&&step===0)){if(melody.length===4){try{localStorage.setItem("pdm.phrase", JSON.stringify(melody.map(p=>p+60)))}catch{}} location.href="../index.html";return;}step=(step+d)%6;detail=false;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
 el('prev').onclick=()=>go(-1);el('next').onclick=()=>go(1);
 el('explain').onclick=()=>{if(large){chunk=(chunk+1)%4}else detail=!detail;explain()};
 el('reset').onclick=reset;el('play').onclick=play;el('up').onclick=()=>choose(true);el('down').onclick=()=>choose(false);

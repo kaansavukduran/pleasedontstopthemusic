@@ -1,0 +1,192 @@
+// Start a static server in web/, then run node tests/browser.cjs.
+// PDM_URL can point at a locally served release or the published project path.
+'use strict';
+const assert = require('node:assert/strict');
+const { existsSync } = require('node:fs');
+const { chromium } = require('playwright');
+
+const url = process.env.PDM_URL || 'http://127.0.0.1:3391/index.html';
+const executablePath = process.env.CHROMIUM_PATH ||
+  (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+const layouts = [
+  { width:390, height:844, mobile:true },
+  { width:1366, height:768, mobile:false }
+];
+
+async function run(browser, {width,height,mobile}) {
+  const context = await browser.newContext({
+    viewport:{width,height}, isMobile:mobile, hasTouch:mobile,
+    acceptDownloads:true, reducedMotion:'reduce', locale:'tr-TR'
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  const optional = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const locator = selector => page.locator(selector);
+  const press = item => mobile ? item.tap() : item.click();
+  const act = (action, scope='') => press(locator(scope+' [data-action="'+action+'"]'));
+  const key = pitch => press(locator('[data-note="'+pitch+'"]'));
+  const close = () => act('close','dialog');
+  const staff = () => locator('#score text').allTextContents();
+
+  async function fits(label) {
+    const overflow = await page.evaluate(() => [document.body,document.documentElement]
+      .filter(el => el.scrollWidth>innerWidth+1 || el.scrollHeight>innerHeight+1)
+      .map(el => el.tagName+' '+el.scrollWidth+'×'+el.scrollHeight));
+    assert.deepEqual(overflow, [], label+' ekrana sığmıyor '+overflow.join(', '));
+  }
+
+  async function download(kind) {
+    const project = kind==='json';
+    await act(project ? 'files' : 'export');
+    if (!project) await locator('#fileKind').selectOption(kind);
+    const [file] = await Promise.all([
+      page.waitForEvent('download',{timeout:20000}),
+      act(project ? 'file:json' : 'saveFile','dialog')
+    ]);
+    const name = file.suggestedFilename();
+    assert.ok(name.endsWith('.'+(kind==='midi' ? 'mid' : kind)),name);
+    assert.equal(await file.failure(),null);
+    const chunks = [];
+    for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+    return {name,buffer:Buffer.concat(chunks)};
+  }
+
+  async function settings(title,bpm) {
+    await act('settings');
+    await locator('#title').fill(title);
+    await locator('#bpm').fill(String(bpm));
+    await act('apply','dialog');
+    assert.match(await locator('[data-action="settings"]').innerText(),new RegExp(bpm+' BPM'));
+  }
+
+  try {
+    const response = await page.goto(url,{waitUntil:'load',timeout:30000});
+    assert.ok(!response || response.ok(),url+' '+response?.status());
+    await page.evaluate(() => document.fonts.ready);
+    await locator('main#learn .key').first().waitFor();
+    await fits('Ders');
+    const features = await page.evaluate(() => ({
+      mp3:typeof window.Exports?.mp3==='function',
+      glossary:!!window.Glossary,
+      model:typeof window.openInstrumentModel==='function'
+    }));
+
+    const melody = [60,64,67,72];
+    for (const pitch of melody) await key(pitch);
+    assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
+    assert.match(await locator('#hint').innerText(),/4\s*\/\s*4/);
+    await act('quiz');
+    await act('answer:1','dialog');
+    assert.match(await locator('#popTitle').innerText(),/inceleyelim/i);
+    await act('quiz','dialog');
+    await act('answer:0','dialog');
+    assert.match(await locator('#popTitle').innerText(),/Doğru/);
+    await close();
+    assert.match(await locator('[data-action="quiz"]').innerText(),/Tekrar/);
+    await act('send');
+    await locator('main#studio').waitFor();
+    assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
+    await fits('Sandbox');
+
+    await act('add');
+    await locator('#family').selectOption('Telli çalgılar');
+    await locator('#instrument').selectOption('harp');
+    await act('append','dialog');
+    assert.equal(await locator('#part').inputValue(),'1');
+    assert.equal(await locator('#part option').count(),2);
+    await act('chord');
+    for (const pitch of [60,64,67]) await key(pitch);
+    assert.deepEqual(await staff(),['Do·Mi·Sol']);
+    await act('undo');
+    assert.deepEqual(await staff(),['Do·Mi']);
+    await act('history');
+    await act('redo','dialog');
+    assert.deepEqual(await staff(),['Do·Mi·Sol']);
+
+    const title = 'Sahil provası';
+    await settings(title,120);
+    await act('play');
+    await locator('[data-beat="1"].playing').waitFor();
+    assert.match(await locator('[data-action="play"]').innerText(),/Durdur/);
+    await act('play');
+    assert.equal(await locator('.beats .playing').count(),0);
+
+    const saved = await download('json');
+    const project = JSON.parse(saved.buffer.toString());
+    assert.equal(project.title,title);
+    assert.equal(project.bpm,120);
+    assert.deepEqual(project.tracks.map(t=>t.instrument),['piano','harp']);
+    assert.deepEqual(project.tracks[0].notes.map(n=>n.pitch),melody);
+    assert.deepEqual(project.tracks[1].notes.map(n=>[n.at,n.pitch]),[[0,60],[0,64],[0,67]]);
+
+    // Change the score before importing, so a no-op import cannot pass.
+    await settings('Geçici ad',132);
+    await act('files');
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'),act('upload','dialog')]);
+    await picker.setFiles({...saved,mimeType:'application/json'});
+    await act('confirm','dialog');
+    assert.equal(await locator('main h1').innerText(),title);
+    assert.deepEqual(JSON.parse((await download('json')).buffer.toString()),project);
+
+    const midi = (await download('midi')).buffer;
+    assert.equal(midi.toString('ascii',0,4),'MThd');
+    assert.equal(midi.readUInt16BE(10),3);
+    const wav = (await download('wav')).buffer;
+    assert.equal(wav.toString('ascii',0,4),'RIFF');
+    assert.equal(wav.toString('ascii',8,12),'WAVE');
+    assert.equal(wav.length,44+2*wav.readUInt32LE(28));
+    assert.ok(wav.subarray(44).some(value=>value!==0));
+    const xml = (await download('musicxml')).buffer.toString();
+    const parts = await page.evaluate(source => {
+      const doc = new DOMParser().parseFromString(source,'application/xml');
+      return [...doc.querySelectorAll('score-partwise > part')].map(p=>p.querySelectorAll('note pitch').length);
+    },xml);
+    assert.deepEqual(parts,[4,3]);
+    if (features.mp3) {
+      const mp3 = (await download('mp3')).buffer;
+      assert.ok(mp3.length>1000 && (mp3.toString('ascii',0,3)==='ID3' ||
+        (mp3[0]===255 && (mp3[1]&224)===224)), 'MP3 başlığı');
+      optional.push('MP3');
+    }
+    if (features.glossary) {
+      await act('help');
+      await act('dictionary','dialog');
+      assert.match(await locator('#popTitle').innerText(),/sözlük|sözlüğü/i);
+      assert.ok((await locator('dialog .dialogBody').innerText()).length>10);
+      await close();
+      optional.push('sözlük');
+    }
+    await press(locator('nav [data-mode="instrument"]'));
+    await locator('main#instrument').waitFor();
+    await fits('Enstrümanlar');
+    if (features.model) {
+      await act('model');
+      await press(locator('[data-mm="split"]'));
+      assert.equal(await locator('[data-mm="split"]').getAttribute('aria-pressed'),'true');
+      await press(locator('[data-key="0"]'));
+      await press(locator('[data-mm="close"]'));
+      await locator('main#instrument').waitFor();
+      assert.equal(await locator('[data-mm="close"]').count(),0);
+      optional.push('3B');
+    }
+    assert.deepEqual(errors,[]);
+    console.log(width+'×'+height+' ✓ ders, sınama, Sandbox, akor, geri/ileri, tempo, çalma, JSON, MIDI, WAV, MusicXML'+
+      (optional.length ? ', '+optional.join(', ') : ''));
+  } catch (error) {
+    const status = await locator('dialog[open]').innerText({timeout:200}).catch(()=>'');
+    throw new Error([width+'×'+height, status, ...errors, error.stack].filter(Boolean).join('\n'));
+  } finally {
+    await context.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({executablePath,headless:true});
+  try {
+    for (const layout of layouts) await run(browser,layout);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error.message); process.exitCode=1; });

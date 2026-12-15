@@ -1,0 +1,22 @@
+const {test}=require("node:test"),assert=require("node:assert/strict")
+const fs=require('node:fs')
+test("Sesler, suslar, pes anahtar ve yarım ses gösterimi",()=>{
+  assert.ok(fs.existsSync("web/notation.js"))
+  require("../web/glyphs.js")
+  require("../web/notation.js")
+  const {staff,name,events}=Notation
+  assert.equal(name(60,true),"Do4")
+  assert.equal(name(69),"La")
+  assert.equal(name(63),"Mi♭")
+  const items=events([60,{n:[62,65],d:0.5},0,63])
+  assert.deepEqual(items.map(a=>a.at),[0,1,1.5,2.5])
+  const svg=staff(items,1)
+  assert.ok(svg.includes("Mi♭")&&svg.includes("Sus")&&svg.includes("Re")&&svg.includes("Fa"))
+  assert.ok(!/NaN|undefined/.test(svg))
+  assert.ok(staff(events([48,50,52])).includes("Fa anahtarı"))
+})
+test('Ana ekran çevrimdışı kaynaklarını bulur',()=>{
+  assert.ok(fs.existsSync("web/index.html"))
+  const text=fs.readFileSync("web/index.html","utf8")
+  for(const link of text.matchAll(/(?:src|href)="([^"]+)"/g))assert.ok(fs.existsSync("web/"+link[1]),link[1])
+})

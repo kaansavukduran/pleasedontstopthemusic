@@ -1,6 +1,6 @@
 
-@font-face{font-family:Noto;src:url(Regular.woff) format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Noto;src:url(Bold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Noto;src:url(../Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Noto;src:url(../Bold.woff) format('woff');font-weight:700;font-display:swap}
 *{box-sizing:border-box}html{color-scheme:dark;background:#181a1f;--bg:#191b20;--side:#202228;--line:#3b3e46;--text:#f9f7f2;--mute:#c3c4ce;--orange:#ff895c;--paper:#fff9eb;--ink:#202328;--red:#b73810;--unit:24px;--head:72px}
 body,h1,p{margin:0}body{font:1rem/1.5 Noto,system-ui,sans-serif;color:var(--text);background:var(--bg);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-rows:auto minmax(0,1fr)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;touch-action:manipulation;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;font-weight:700}
@@ -126,3 +126,4 @@ footer{padding-block:8px}footer button{min-height:44px;font-size:.83rem}.key{pad
 @media(max-height:615px) and (orientation:portrait),(orientation:landscape) and (max-width:880px),(orientation:landscape) and (max-height:530px){.paper{grid-template-rows:minmax(0,1fr) auto}}
 @media(max-width:620px) and (orientation:landscape){#copy{line-height:1.28;margin-block:4px 0} .steps{padding-top:8px} .intro{padding-top:10px}}
 
+@media(max-width:480px){.name{font-size:.76rem}.name svg{display:none}header{gap:4px}}

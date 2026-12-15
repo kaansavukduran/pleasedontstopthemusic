@@ -1,0 +1,577 @@
+'use strict';
+const VERSION='0.2.0'
+const $=s=>document.querySelector(s)
+const $$=s=>Array.from(document.querySelectorAll(s))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icons={
+ play:'M6 4l13 8-13 8Z',stop:'M5 5h14v14H5Z',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',
+ prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',add:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19 19 5',
+ volume:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',note:'M8 17V6l12-3v12M8 10l12-3M8 17a3 2.5 0 1 0-6 0 3 2.5 0 0 0 6 0M20 15a3 2.5 0 1 0-6 0 3 2.5 0 0 0 6 0',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.2',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-9v.2',
+ menu:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',
+ undo:'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-2',redo:'m16 4 5 5-5 5M21 9H10a6 6 0 0 0 0 12h2',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ settings:'M3 6h5m4 0h9M8 4v4h4V4ZM3 17h10m4 0h4m-8-2v4h4v-4Z',
+ box:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10'
+}
+function ico(id){
+ if(!id)return ''
+ return '<svg viewBox="0 0 24 24" stroke="currentColor" fill="'+(['play','stop'].includes(id)?'currentColor':'none')+'" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'
+}
+function btn(action,text,cls='',ic='',opts=''){
+ return '<button data-action="'+action+'" class="'+cls+'" '+opts+'>'+ico(ic)+text+'</button>'
+}
+function square(action,label,icon,cls=''){
+ return btn(action,'','square '+cls,icon,'title="'+label+'" aria-label="'+label+'"')
+}
+function options(values,current){
+ return values.map(([id,value])=>'<option value="'+esc(id)+'" '+(id===current?'selected':'')+'>'+esc(value)+'</option>').join('')
+}
+function select(id,label,values,current){
+ return '<select id="'+id+'" aria-label="'+label+'">'+options(values,current)+'</select>'
+}
+function read(k,def){
+ try{return JSON.parse(localStorage.getItem('pdm.'+k))??def}catch{return def}
+}
+function save(k,data){
+ try{localStorage.setItem('pdm.'+k,JSON.stringify(data))}catch{toast('Kayıt alanı dolu. Projeni dosya olarak indir.')}
+}
+let toastClock
+function toast(message){
+ const item=$('#toast')
+ item.textContent=message
+ item.hidden=false
+ clearTimeout(toastClock)
+ toastClock=setTimeout(()=>item.hidden=true,3000)
+}
+const dialog=$('dialog')
+function pop(title,body,footer=''){
+ if(!dialog.open)halt()
+ dialog.innerHTML='<div class="spread"><h2 id="popTitle">'+esc(title)+'</h2>'+square('close','Kapat','close','plain')+'</div><div class="dialogBody">'+body+'</div>'+footer
+ if(!dialog.open)dialog.showModal()
+}
+function changeMode(mode){
+ halt()
+ dialog.close()
+ state.mode=mode
+ state.octave=mode==='instrument'?defaultOctave(inst()):mode==='studio'?octaveForTrack():lessonOctave()
+ render()
+}
+const intro={
+ unit:'İlk beste',title:'İlk dört vuruşun',
+ notes:[67,64,62,60],bpm:92,
+ body:'Her tuş bir ses çıkarır. Önce örneği dinle. Ardından istediğin dört tuşa basarak kendi ezgini yaz.',
+ detail:'Vuruş, müziğin düzenli nabzıdır. Burada her tuş bir vuruş sürer. Ses inceldikçe notası yukarı çıkar. Beş çizgiye porte denir.',
+ task:'Bir tuşa iki kez basarsan ne olur?',choices:['Aynı ses tekrarlanır','Ses incelir','Ses kesilir'],answer:0,
+ why:'Aynı tuş aynı perdeyi verir. Bir ezgide sesleri tekrar edebilirsin.'
+}
+const list=[intro,...lessons]
+const instruments=Sound.instruments
+const getInstrument=id=>instruments.find(i=>i.id===id)||instruments[0]
+const state={mode:'learn',lesson:Math.max(0,Math.min(list.length-1,+read('lesson',0)||0)),complete:new Set(read('done',[])),
+ instrument:'piano',topic:0,octave:4,track:0,bar:0,at:0,duration:1,chord:false,repeat:false,velocity:.8}
+let phrase=read('phrase',[])
+if(!Array.isArray(phrase)||phrase.length>4||!phrase.every(n=>Number.isInteger(n)&&n>=12&&n<=119))phrase=[]
+let project
+try{project=Score.validate(read('project',Score.create()),instruments)}catch{project=Score.create()}
+const inst=()=>getInstrument(state.instrument)
+const track=()=>project.tracks[state.track]
+const current=()=>list[state.lesson]
+const topicNames=['Tanı','Teknik','Parçalar','Görev']
+const instrumentDemo=i=>{
+ const n=(defaultOctave(i)+1)*12
+ const root=Math.max(i.low,Math.min(i.high-7,n))
+ return {title:i.name+' alıştırması',notes:i.id==='drums'?[36,42,38,42]:[root,root+4,root+7,root+4],bpm:86}
+}
+function lessonOctave(){
+ const ps=Notation.events(practice().notes).flatMap(e=>e.ps)
+ const covered=oct=>ps.filter(p=>p>=(oct+1)*12&&p<=(oct+2)*12).length
+ return [4,3,5,2].sort((a,b)=>covered(b)-covered(a))[0]
+}
+function defaultOctave(i){if(i.id==='drums')return 2;return Math.min(4,Math.max(1,Math.floor((i.high-7)/12)-1))}
+function octaveForTrack(){
+ const n=track().notes.find(n=>n.at>=state.bar*project.meter)||track().notes[0]
+ return n?Math.min(8,Math.max(0,Math.floor(n.pitch/12)-1)):defaultOctave(getInstrument(track().instrument))
+}
+function arrangement(l,id='piano'){
+ const p=Score.fromLesson(l,id)
+ if(l.title==='Motiften topluluğa'){
+   p.tracks=['violin','viola','cello'].map((id,index)=>{
+    const t=Score.track(id)
+    t.notes=p.tracks[0].notes.filter(n=>index===0?n.pitch>=72:index===1?n.pitch>=59&&n.pitch<72:n.pitch<59)
+    return t
+   })
+ }
+ return p
+}
+function practice(){
+ if(state.mode==='instrument')return instrumentDemo(inst())
+ if(!state.lesson&&phrase.length)return {...intro,notes:phrase}
+ return current()
+}
+function sample(){
+ return arrangement(practice(),state.mode==='instrument'?state.instrument:'piano')
+}
+function keyboard(){
+ let whites=0,html=''
+ for(let i=0;i<13;i++){
+   const black=[1,3,6,8,10].includes(i),pitch=(state.octave+1)*12+i
+   const label=Notation.name(pitch,true)
+   html+='<button class="key '+(black?'black':'')+'" aria-label="'+label+'" title="'+label+'" data-note="'+pitch+'" '+(black?'style="left:calc('+whites*12.5+'% - 4.3%)"':'')+'>'+(black?'':Notation.name(pitch))+'</button>'
+   if(!black)whites++
+ }
+ return '<div class="keys" role="group" aria-label="Çalınabilir klavye">'+html+'</div>'
+}
+function keysMark(target=[],active=[]){
+ $$('.key').forEach(k=>{
+  k.classList.toggle('target',target.includes(+k.dataset.note))
+  k.classList.toggle('lit',active.includes(+k.dataset.note))
+ })
+}
+let playing=false,clock=0,lightTime=0
+function startLabel(){
+ if(state.mode==='studio')return 'Çal'
+ if(state.mode==='instrument')return 'Dinle'
+ return state.lesson===0&&phrase.length?'Ezgimi dinle':'Örneği dinle'
+}
+function playerLabel(){
+ const p=$('[data-action=play]')
+ if(p){const name=playing?'Durdur':startLabel();p.innerHTML=ico(playing?'stop':'play')+name;p.setAttribute('aria-label',name)}
+}
+function halt(){
+ Sound.stop()
+ clearTimeout(clock);clearTimeout(lightTime)
+ playing=false
+ playerLabel()
+ $$('.playing,.lit').forEach(el=>el.classList.remove('playing','lit'))
+}
+let pageStart=0
+function paintSample(active=-1){
+ const events=Notation.events(practice().notes)
+ const score=$('#score'), small=score.clientWidth<550||score.clientHeight<175
+ const chords=events.some(e=>e.ps.length>1)
+ const size=chords?(small?2:4):small?4:8
+ const pages=Math.ceil(events.length/size)
+ if(active>=0)pageStart=Math.floor(active/size)*size
+ if(pageStart>=events.length)pageStart=0
+ const displayed=events.slice(pageStart,pageStart+size)
+ const hideNames=chords&&small
+ score.innerHTML=Notation.staff(displayed,active-pageStart,small?440:644,hideNames)
+ const more=$('[data-action=pageScore]')
+ more.hidden=pages<2
+ more.innerHTML=(Math.floor(pageStart/size)+1)+' / '+pages+ico('next')
+ more.onclick=()=>{halt();pageStart=(pageStart+size)%events.length;if(pageStart<size)pageStart=0;paintSample()}
+ const hint=$('#hint')
+ if(hideNames)hint.textContent=(active>=0?[events[active]]:displayed).map(e=>e.ps.map(p=>Notation.name(p)).join('·')||'Sus').join('  /  ')
+ else hint.textContent=hint.dataset.text
+ keysMark(displayed.flatMap(n=>n.ps),events[active]?.ps||[])
+}
+function play(){
+ if(playing){halt();if(state.mode!=='studio')paintSample();return}
+ const studio=state.mode==='studio'
+ const p=studio?project:sample()
+ if(!p.tracks.some(t=>!t.mute&&t.notes.length&&(!p.tracks.some(k=>k.solo)||t.solo))){
+  toast('Dinlemek için açık bir partiye nota ekle.');return
+ }
+ playing=true
+ playerLabel()
+ try{
+   const begin=performance.now()
+   Sound.play(p,beat=>{
+     if(!studio)return
+     const bar=Math.floor(beat/project.meter)
+     if(bar<project.bars&&state.bar!==bar){
+       state.bar=bar;state.at=bar*project.meter;drawEditor()
+     }
+     $$('[data-beat]').forEach(b=>b.classList.toggle('playing',+b.dataset.beat===beat))
+     keysMark([],track().notes.filter(n=>n.at<=beat&&n.at+n.duration>beat).map(n=>n.pitch))
+   },()=>{
+     playing=false
+     if(studio&&state.repeat){play();return}
+     halt()
+     if(studio)drawEditor();else paintSample()
+   })
+   if(!studio){
+     const events=Notation.events(practice().notes)
+     let prev=-2
+     function update(){
+       if(!playing)return
+       const t=(performance.now()-begin)*p.bpm/60000
+       const active=events.findIndex(n=>t>=n.at&&t<n.at+n.d)
+       if(active!==prev){paintSample(active);prev=active}
+       clock=setTimeout(update,40)
+     }
+     update()
+   }
+ }catch(e){halt();toast(e.message)}
+}
+function render(){
+ pageStart=0
+ const main=$('main')
+ main.id=state.mode
+ document.querySelectorAll('nav button').forEach(n=>{
+  if(n.dataset.mode===state.mode)n.setAttribute('aria-current','page')
+  else n.removeAttribute('aria-current')
+ })
+ if(state.mode==='studio'){studioUI();return}
+ const learn=state.mode==='learn',l=current(),i=inst()
+ const header=learn?btn('catalog',esc(state.lesson?l.unit:'Dersler'),'plain','menu')+'<span>'+(state.lesson?state.lesson+' / '+lessons.length:'Başlangıç')+'</span>':
+ btn('instruments','Çalgı seç','plain','menu')+'<span>'+esc(i.family)+'</span>'
+ const units=state.lesson?list.filter(a=>a.unit===l.unit):Array(4).fill(null)
+ const rail=learn?'<div class="rail">'+units.map((a,j)=>'<i class="'+((state.lesson?j<=units.indexOf(l):j<phrase.length)?'on':'')+'"></i>').join('')+'</div>':''
+ const explanation=learn?l.body:i[['info','technique','parts','role'][state.topic]]
+ const actions=learn?btn('detail','Açıkla','plain accent','info')+btn('quiz',state.complete.has(state.lesson)?'Tekrar sına':'Kendini sına','plain','help'):
+ topicNames.map((name,index)=>btn('topic:'+index,name,'','','aria-pressed="'+(index===state.topic)+'"')).join('')
+ const reminder=learn?'<div class="reminder"><b>Dinle ve dene</b>'+esc(l.detail)+'</div>':
+ '<div class="reminder"><b>Ses aralığı</b>'+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)+'<br>Çalgının duyulan seslerini klavyede dene.</div>'
+ const material=learn?btn('before','Geri','','left',state.lesson===0?'disabled':'')+btn('after',state.lesson===lessons.length?'Bitir':'Devam '+ico('right'),'primary'):
+ (typeof openInstrumentModel==='function'?btn('model','3B model','','box'):btn('instruments','Çalgılar','','menu'))+btn('use','Parti ekle','primary','add')
+ const hint=learn?(state.lesson?'Tuşlara basarak örneği dene.':phrase.length?phrase.length+' / 4 vuruş · '+(phrase.length===4?'Ezgin hazır.':'Bir ses daha seç.'):'İlk sesini seç.'):
+ 'Ses aralığı · '+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)
+ const showUndo=learn&&!state.lesson&&phrase.length
+ const buttons=btn('play',startLabel(),'white','play')+
+ (showUndo?square('backNote','Son sesi geri al','undo','plain'):'')+
+ btn('send','Sandbox'+ico('right'),'plain right accent')
+ main.innerHTML='<aside class="panel"><div><div class="topline">'+header+'</div>'+rail+'</div>'+
+ '<section><h1 class="titleline">'+esc(learn?l.title:i.name)+'</h1><p class="copy">'+esc(explanation)+'</p><div class="'+(learn?'actions':'instrumentTabs actions')+'">'+actions+'</div></section>'+reminder+'</aside>'+
+ '<section class="stage"><div class="paper"><div class="spread"><b>'+esc(learn?(state.lesson?'Nota örneği':phrase.length?'Benim ezgim':'Sol · Mi · Re · Do'):i.name)+'</b><span>'+esc(learn?'Piyano':'Çalma örneği')+' · '+practice().bpm+' BPM</span></div>'+
+ '<div id="score"></div><div class="caption"><span id="hint" role="status" data-text="'+esc(hint)+'">'+esc(hint)+'</span>'+btn('pageScore','','','','aria-label="Sonraki nota grubu" hidden')+'</div></div><div class="tools">'+buttons+'</div>'+keyboard()+'</section><div class="foot">'+material+'</div>'
+ paintSample()
+ document.title=(learn?l.title:i.name)+' · Please Don’t Stop the Music'
+}
+function chooseLesson(idx){
+ state.lesson=idx;save('lesson',idx)
+ changeMode('learn')
+}
+function lessonCatalog(){
+ const groups=[...new Set(list.map(l=>l.unit))]
+ const unit=current().unit
+ function load(u){
+   const entries=list.map((l,n)=>[n,l]).filter(([,l])=>l.unit===u)
+   const size=innerHeight<500?2:4
+   function page(j){
+     const html=select('unit','Ünite',groups.map(g=>[g,g]),u)+entries.slice(j,j+size).map(([n,l])=>
+       btn('lesson:'+n,'<span>'+(state.complete.has(n)?'✓':n||'•')+'</span>'+esc(l.title),'item')).join('')+
+       (u===intro.unit?'<a class="button" href="giris/index.html">Sesli atölye · 6 adım</a>':'')
+     pop('Dersler',html,'<div class="spread">'+square('prevList','Önceki sayfa','prev')+'<span class="small">'+state.complete.size+' soru doğru</span>'+square('nextList','Sonraki sayfa','next')+'</div>')
+     $('#unit').onchange=e=>load(e.target.value)
+     pageControls(j,entries.length,size,page)
+   }
+   page(0)
+ }
+ load(unit)
+}
+function pageControls(j,n,size,page){
+ const prev=$('[data-action=prevList]'),next=$('[data-action=nextList]')
+ prev.disabled=j===0;next.disabled=j+size>=n
+ prev.onclick=()=>page(j-size);next.onclick=()=>page(j+size)
+}
+function quiz(){
+ const l=current()
+ pop('Kendini sına','<p>'+esc(l.task)+'</p>'+l.choices.map((s,n)=>btn('answer:'+n,esc(s),'item')).join(''))
+}
+function answer(n){
+ const l=current(),right=n===l.answer
+ if(right){state.complete.add(state.lesson);save('done',[...state.complete]);render()}
+ pop(right?'Doğru cevap':'Birlikte inceleyelim','<p>'+esc(l.why)+'</p>'+btn(right?'after':'quiz',right?'Devam':'Tekrar dene','primary'))
+}
+function chooseInstrument(add=false){
+ function load(type){
+  const matches=instruments.filter(i=>i.family===type)
+  pop(add?'Yeni parti':'Enstrümanlar',select('family','Çalgı ailesi',[...new Set(instruments.map(i=>i.family))].map(v=>[v,v]),type)+
+   select('instrument','Çalgı',matches.map(i=>[i.id,i.name]),state.instrument)+'<p id="preview"></p>'+
+   '<div class="spread">'+btn('hear','Dinle','plain','volume')+btn(add?'append':'pick',add?'Ekle':'İncele','primary')+'</div>')
+  $('#family').onchange=e=>load(e.target.value)
+  const update=()=>$('#preview').textContent=getInstrument($('#instrument').value).info
+  $('#instrument').onchange=update;update()
+ }
+ load(inst().family)
+}
+function press(pitch){
+ if(playing)halt()
+ if(state.mode==='studio'){insert(pitch);return}
+ const learn=state.mode==='learn'
+ Sound.preview(learn?'piano':state.instrument,pitch)
+ if(learn&&!state.lesson){
+   if(phrase.length>=4)phrase.pop()
+   phrase.push(pitch);save('phrase',phrase)
+   const focused=$('[data-note="'+pitch+'"]')===document.activeElement
+   render()
+   if(focused)$('[data-note="'+pitch+'"]').focus({preventScroll:true})
+ }else{
+   paintSample()
+   const outside=!learn&&(pitch<inst().low||pitch>inst().high)
+   $('#hint').textContent=Notation.name(pitch,true)+(outside?' · Çalgının olağan ses alanı dışında.':' · '+Math.round(440*2**((pitch-69)/12))+' Hz')
+ }
+ const key=$('[data-note="'+pitch+'"]')
+ key?.classList.add('lit');setTimeout(()=>key?.classList.remove('lit'),280)
+}
+
+
+const undo=[],redo=[]
+const total=()=>project.bars*project.meter
+function snapshot(){
+ return JSON.stringify({project,track:state.track,at:state.at})
+}
+function remember(){
+ halt();undo.push(snapshot());if(undo.length>36)undo.shift();redo.length=0
+}
+function persist(){save('project',project)}
+function moveHistory(from,to){
+ if(!from.length)return
+ halt();to.push(snapshot())
+ const old=JSON.parse(from.pop())
+ project=old.project;state.track=old.track;state.at=old.at
+ state.bar=Math.floor(state.at/project.meter);state.octave=octaveForTrack()
+ persist();dialog.close();render()
+}
+function empty(){return !project.tracks.some(t=>t.notes.length)}
+function replace(next){
+ const commit=()=>{
+  remember();project=next;state.track=0;state.bar=0;state.at=0;state.chord=false
+  persist();changeMode('studio')
+ }
+ if(empty()){commit();return}
+ pop('Besteyi değiştir','<p>Şu anki bestenin yerine “'+esc(next.title)+'” açılacak. Mevcut besteni saklamak için önce proje dosyasını indirebilirsin.</p>'+
+   btn('file:json','Projeyi indir','','download')+btn('confirm','Yeni besteyi aç','primary'))
+ $('[data-action=confirm]').onclick=commit
+}
+function append(id){
+ if(project.tracks.length>=48){pop('Parti sınırı','<p>Bir projede en fazla 48 ayrı parti olabilir.</p>');return}
+ remember()
+ if(empty()&&project.tracks.length===1&&state.mode!=='studio')project.tracks=[Score.track(id)]
+ else project.tracks.push(Score.track(id))
+ state.track=project.tracks.length-1;state.at=state.bar*project.meter
+ persist();changeMode('studio')
+}
+const labelTrack=(t,i)=>(i+1)+'. '+getInstrument(t.instrument).name
+const titleText=()=>esc(project.title||'Adsız beste')
+const range=(id,title,value,min,max,step)=>'<label>'+title+'<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" id="'+id+'"></label>'
+function toggler(action,label,value,cls=''){
+ return btn(action,label,cls,'','aria-pressed="'+value+'"')
+}
+function studioUI(){
+ const t=track()
+ document.title=(project.title||'Beste')+' · Sandbox'
+ const trackChooser=select('part','Düzenlenen parti',project.tracks.map((t,i)=>[i,labelTrack(t,i)]),state.track)
+ const controls='<div class="channel"><div class="row">'+trackChooser+square('add','Enstrüman ekle','add','primary')+square('mix','Parti ayarları','settings')+'</div>'+
+ '<div class="row">'+toggler('mute','Sustur',t.mute)+toggler('solo','Solo',t.solo)+'</div>'+
+ range('volume','Seviye',t.volume,0,1,.05)+
+ '<p class="small">Bir vuruş seç, sonra tuşa bas. Akor modunda aynı vuruşa birden fazla ses ekleyebilirsin.</p></div>'
+ const foot=btn('files','Proje','','menu')+btn('analyze','İncele','plain')+btn('export','İndir','primary','download')
+ const head=btn('settings',project.bpm+' BPM · '+project.meter+'/4','plain','settings')+btn('history','Düzenle','plain accent')
+ const barNav='<div class="spread barNav"><div class="row">'+square('barBack','Önceki ölçü','prev')+btn('jump','Ölçü 1')+square('barNext','Sonraki ölçü','next')+'</div>'+square('moreBar','Ölçü ekle','add')+'</div>'
+ const edit='<div class="paper editor">'+barNav+'<div id="score"></div><div class="beats"></div></div>'
+ const at=select('duration','Nota süresi (vuruş)',[[.25,'¼ vuruş'],[.5,'½ vuruş'],[1,'1 vuruş'],[2,'2 vuruş'],[3,'3 vuruş'],[4,'4 vuruş']],state.duration)
+ const oct=select('octave','Oktav',Array.from({length:9},(_,i)=>[i,'Do'+i]),state.octave)
+ const tools='<div class="tools">'+btn('play','Çal','white','play','aria-label="Çal"')+at+oct+toggler('chord','Akor',state.chord)+square('undo','Geri al','undo','plain')+'</div>'
+ $('main').innerHTML='<aside class="panel"><div class="topline">'+head+'</div><h1>'+titleText()+'</h1>'+controls+
+ '<div class="row">'+btn('stepBack','−¼','plain','', 'aria-label="Çeyrek vuruş geri"')+'<span id="cursor"></span>'+btn('stepNext','+¼','plain','','aria-label="Çeyrek vuruş ileri"')+btn('rest','Sus','right')+'</div>'+
+ '</aside><section class="stage">'+edit+tools+keyboard()+'</section><div class="foot">'+foot+'</div>'
+ drawEditor()
+}
+function drawEditor(){
+ const bar=state.bar,base=project.meter*bar
+ const piece=track().notes.filter(n=>n.at>=base&&n.at<base+project.meter)
+ const starts=[...new Set(piece.map(n=>n.at))].sort((a,b)=>a-b)
+ const notes=starts.map(at=>{
+   const chord=piece.filter(n=>n.at===at).sort((a,b)=>a.pitch-b.pitch)
+   return {ps:chord.map(n=>n.pitch),at,d:chord[0].duration}
+ })
+ const active=starts.indexOf(state.at)
+ const slice=starts.length>8?Math.max(0,starts.findLastIndex(at=>at<=state.at)-6):0
+ $('#score').innerHTML=notes.length?Notation.staff(notes.slice(slice,slice+8),active-slice):'<div class="empty">Piyanodan bir ses seç.</div>'
+ $('.beats').innerHTML=Array.from({length:project.meter},(_,i)=>{
+   const at=base+i,filled=piece.some(n=>Math.floor(n.at)===at)
+   return btn('beat:'+at,i+1, (at===Math.floor(state.at)?'selected ':'')+(filled?'filled':''),'','data-beat="'+at+'" aria-label="'+(i+1)+'. vuruş"')
+ }).join('')
+ $('#cursor').textContent=(state.at-base+1).toLocaleString('tr')+'. vuruş'
+ $('[data-action=jump]').textContent=(bar+1)+' / '+project.bars
+ $('[data-action=jump]').setAttribute('aria-label','Ölçü seç')
+ $('[data-action=barBack]').disabled=bar===0
+ $('[data-action=barNext]').disabled=bar===project.bars-1
+ $('[data-action=undo]').disabled=!undo.length
+ keysMark(notes[active]?.ps||[])
+}
+function seek(at){
+ halt();state.at=Math.min(total()-.25,Math.max(0,at))
+ state.bar=Math.floor(state.at/project.meter)
+ drawEditor()
+}
+function insert(pitch){
+ const duration=Math.min(state.duration,total()-state.at)
+ const at=state.at
+ remember()
+ const t=track()
+ const same=t.notes.some(n=>n.at===at&&n.pitch===pitch)
+ t.notes=t.notes.filter(n=>n.at!==at||(pitch!==null&&state.chord&&n.pitch!==pitch))
+ if(pitch!==null&&!(state.chord&&same))t.notes.push({at,duration,pitch,velocity:state.velocity})
+ persist()
+ if((!state.chord||pitch===null)&&at+duration<total())seek(at+duration)
+ else drawEditor()
+ if(pitch!==null){
+   const chord=t.notes.filter(n=>n.at===at).map(n=>n.pitch)
+   if(chord.length)Sound.preview(t.instrument,chord,Math.min(1,duration*60/project.bpm))
+   const key=$('[data-note="'+pitch+'"]')
+   key?.classList.add('lit');setTimeout(()=>key?.classList.remove('lit'),250)
+ }
+}
+function saveUI(){persist();changeMode('studio')}
+function mix(){
+ const t=track()
+ pop('Parti ayarları',select('changeId','Enstrüman',instruments.map(i=>[i.id,i.name]),t.instrument)+
+  '<div class="row">'+toggler('mute','Sustur',t.mute)+toggler('solo','Solo',t.solo)+btn('deleteTrack','Kaldır','danger','',''+(project.tracks.length===1?'disabled':''))+'</div>'+
+  range('level','Ses seviyesi',t.volume,0,1,.05)+range('pan','Sol / sağ',t.pan,-1,1,.05)+btn('saveMix','Uygula','primary'))
+}
+function fileMenu(){
+ pop('Proje',btn('new','Boş beste')+btn('examples','Örnek besteler')+btn('upload','Proje dosyası aç')+btn('file:json','Projeyi indir','primary','download'))
+}
+function historyMenu(){
+ pop('Düzenle','<div class="row">'+btn('undo','Geri','','undo',undo.length?'':'disabled')+btn('redo','İleri','','redo',redo.length?'':'disabled')+'</div>'+
+   '<div class="row">'+btn('duplicate','Ölçüyü kopyala')+btn('clear','Ölçüyü sil','danger')+'</div>'+
+   '<p class="small">Kopyalama yeni bir ölçü ekler. Silme, seçili partideki bu ölçüyü boşaltır.</p>'+toggler('repeat','Döngüde çal',state.repeat))
+}
+function settings(){
+ pop('Beste ayarları','<label>Adı<input id="title" maxlength="48" value="'+titleText()+'"></label>'+
+  '<div class="row"><label>Tempo (BPM)<input id="bpm" type="number" min="40" max="240" value="'+project.bpm+'"></label><label>Ölçü'+select('meter','Ölçü',[2,3,4,5,6,7].map(n=>[n,n+'/4']),project.meter)+'</label></div>'+
+  range('velocity','Yeni notaların şiddeti',state.velocity,.1,1,.05)+btn('apply','Kaydet','primary'))
+}
+function apply(){
+ const bpm=Number($('#bpm').value),meter=+$('#meter').value
+ const bars=Math.ceil(total()/meter)
+ if(bars>128||!Number.isInteger(bpm)||bpm<40||bpm>240){
+   $('#bpm').setCustomValidity(bars>128?'Bu düzenleme 128 ölçüyü aşıyor.':'40–240 arasında tam sayı gir.')
+   $('#bpm').reportValidity();$('#bpm').setCustomValidity('');return
+ }
+ remember()
+ project.title=$('#title').value.trim()||'Adsız beste';project.bpm=bpm
+ project.meter=meter;project.bars=bars;state.velocity=+$('#velocity').value
+ state.bar=Math.floor(state.at/meter);saveUI()
+}
+function newBar(copy){
+ if(project.bars>=128){dialog.close();toast('En fazla 128 ölçü eklenebilir.');return}
+ remember()
+ const src=state.bar*project.meter,dst=total()
+ if(copy)for(const t of project.tracks){
+  const notes=t.notes.filter(n=>n.at>=src&&n.at<src+project.meter)
+  t.notes.push(...notes.map(n=>({...n,at:dst+n.at-src,duration:Math.min(n.duration,src+project.meter-n.at)})))
+ }
+ state.bar=project.bars++;state.at=dst;saveUI()
+}
+function analysis(i=0){
+ const lines=Score.analyze(project,instruments)
+ if(!lines.length)lines.push('Bir ezgi veya akor ekleyip yeniden dene.')
+ pop('Bestemi incele','<p>'+esc(lines[i])+'</p>',
+   '<div class="spread">'+btn('anBack','Geri','','left',i?'':'disabled')+'<span>'+(i+1)+' / '+lines.length+'</span>'+btn('anNext','İleri','primary','right',i+1<lines.length?'':'disabled')+'</div>')
+ $('[data-action=anBack]').onclick=()=>analysis(i-1)
+ $('[data-action=anNext]').onclick=()=>analysis(i+1)
+}
+function exportMenu(){
+ const kinds=[['wav','WAV'],['midi','MIDI'],['musicxml','MusicXML'],['json','Proje dosyası']]
+ if(window.Exports)kinds.unshift(['mp3','MP3'],['print','Yazdır / PDF'])
+ pop('İndir',select('fileKind','Dosya türü',kinds,kinds[0][0])+'<p class="small">Proje dosyası tüm partileri ve ayarları korur. Sesi, MIDI’yi ve MusicXML’i dinlediğin partilerden oluştururuz.</p>'+
+ btn('saveFile','Hazırla','primary','download')+(window.Exports?'<div class="micro">MP3 · LAME / lamejs · LGPL 3.0</div>':''))
+}
+async function download(kind){
+ try{
+   if(kind==='print'){dialog.close();Exports.print(project);return}
+   const p=Score.validate(project,instruments)
+   if(!p.tracks.some(t=>t.notes.length)&&kind!=='json')throw Error('Önce bir nota ekle.')
+   pop('Hazırlanıyor','<p>'+esc(p.title)+'</p>')
+   const file=kind==='json'?new Blob([JSON.stringify(p)],{type:'application/json'}):
+    kind==='mp3'?await Exports.mp3(p):await Sound[kind](p)
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(file)
+   a.download=(p.title.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ -]/g,'').slice(0,45)||'Bestem')+'.'+(kind==='midi'?'mid':kind)
+   document.body.append(a);a.click();a.remove()
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+   dialog.close();toast('Dosya hazır · '+a.download)
+ }catch(e){pop('Dosya oluşturulamadı','<p>'+esc(e.message)+'</p>')}
+}
+$('#upload').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{
+  if(file.size>8*1024*1024)throw Error('Dosya 8 MB sınırını aşıyor.')
+  replace(Score.validate(JSON.parse(await file.text()),instruments))
+ }catch(err){pop('Dosya açılamadı','<p>'+esc(err instanceof SyntaxError?'Geçerli bir JSON proje dosyası seç.':err.message)+'</p>')}
+}
+
+
+function help(){
+ pop('Müzik okulu · '+VERSION,'<p class="small">Bilgisayarda A S D F G H J K beyaz tuşları, W E T Y U siyah tuşları çalar. Boşluk ile dinle. İlerlemen ve son besten bu cihazda saklanır.</p>'+
+ '<a href="giris/index.html" class="button">Sesli atölye</a>'+
+ (window.Glossary?btn('dictionary','Müzik sözlüğü'):'')+
+ '<p class="micro">Noto · Google OFL 1.1 · Dinleme kaydı TimGM6mb, Tim Brechbill ve David Bolton · FluidSynth</p>')
+}
+const actions={
+ help,close:()=>dialog.close(),play,quiz,answer,catalog:lessonCatalog,lesson:chooseLesson,
+ before:()=>chooseLesson(state.lesson-1),
+ after:()=>state.lesson===list.length-1?pop('Derslerin sonu','<p>Son parçayı kendi düzenlemene dönüştür. Viyolanın girişini bir vuruş kaydırıp etkisini dinle.</p>'+btn('send','Sandbox’ta aç','primary')):chooseLesson(state.lesson+1),
+ detail:()=>pop(current().title,'<p>'+esc(current().detail)+'</p>'+btn('close','Deneyeceğim','primary')),
+ backNote:()=>{halt();phrase.pop();save('phrase',phrase);render()},
+ instruments:()=>chooseInstrument(),topic:n=>{state.topic=n;render()},
+ pick:()=>{state.instrument=$('#instrument').value;state.topic=0;changeMode('instrument')},
+ hear:()=>{const id=$('#instrument').value;Sound.play(arrangement(instrumentDemo(getInstrument(id)),id))},
+ send:()=>replace(sample()), use:()=>append(state.instrument),add:()=>chooseInstrument(true),append:()=>append($('#instrument').value),
+ mix,saveMix:()=>{
+  remember();Object.assign(track(),{instrument:$('#changeId').value,volume:+$('#level').value,pan:+$('#pan').value,
+   mute:$('dialog [data-action=mute]').getAttribute('aria-pressed')==='true',solo:$('dialog [data-action=solo]').getAttribute('aria-pressed')==='true'})
+  saveUI()
+ },
+ deleteTrack:()=>pop('Partiyi kaldır','<p>Seçili parti ve notaları kaldırılsın mı?</p>'+btn('remove','Kaldır','danger')),
+ remove:()=>{if(project.tracks.length<2)return;remember();project.tracks.splice(state.track,1);state.track=0;saveUI()},
+ chord:()=>{state.chord=!state.chord;halt();render();toast(state.chord?'Akor açık. Aynı vuruşa ses ekle.':'Her tuştan sonra sonraki vuruşa geçilir.')},
+ repeat:()=>{state.repeat=!state.repeat;historyMenu()},
+ rest:()=>insert(null),stepBack:()=>seek(state.at-.25),stepNext:()=>seek(state.at+.25),
+ beat:n=>seek(n),barBack:()=>seek((state.bar-1)*project.meter),barNext:()=>seek((state.bar+1)*project.meter),
+ jump:()=>pop('Ölçüye git',select('bar','Ölçü',Array.from({length:project.bars},(_,n)=>[n,(n+1)+'. ölçü']),state.bar)+btn('seek','Git','primary')),
+ seek:()=>{seek(+$('#bar').value*project.meter);dialog.close()},
+ moreBar:()=>newBar(false),duplicate:()=>newBar(true),
+ clear:()=>{remember();track().notes=track().notes.filter(n=>Math.floor(n.at/project.meter)!==state.bar);saveUI()},
+ analyze:()=>analysis(),files:fileMenu,new:()=>replace(Score.create()),
+ history:historyMenu,undo:()=>moveHistory(undo,redo),redo:()=>moveHistory(redo,undo),
+ settings,apply,export:exportMenu,saveFile:()=>download($('#fileKind').value),file:k=>download(k),
+ upload:()=>$('#upload').click(),examples:()=>pop('Örnek besteler',Score.examples().map((p,n)=>btn('sample:'+n,esc(p.title)+' · '+p.tracks.length+' çalgı','item')).join('')),
+ sample:n=>replace(Score.examples()[n]),
+ model:()=>{
+  halt();const app=$('#app');app.hidden=true
+  const end=()=>{app.hidden=false}
+  try{openInstrumentModel(document.body,end,n=>Sound.preview('vibes',n,1.1))}
+  catch{end();toast('Model açılamadı.')}
+ }
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('#app button')
+ if(!button||button.disabled)return
+ if(button.dataset.mode){changeMode(button.dataset.mode);return}
+ if(button.hasAttribute('data-note')){press(+button.dataset.note);return}
+ if(!button.dataset.action)return
+ const [action,value]=button.dataset.action.split(':')
+ if(action==='mute'||action==='solo'){
+   if(dialog.open){button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true');return}
+   remember();track()[action]=!track()[action];persist();render();return
+ }
+ if(actions[action])actions[action](value!==undefined&&!isNaN(+value)?+value:value)
+})
+document.addEventListener('change',e=>{
+ const id=e.target.id,val=+e.target.value
+ if(id==='part'){state.track=val;state.at=state.bar*project.meter;changeMode('studio')}
+ if(id==='octave'){halt();state.octave=val;render()}
+ if(id==='duration'){state.duration=val}
+ if(id==='volume'){remember();track().volume=val;persist();drawEditor()}
+})
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open||$('#app').hidden||e.target.matches('input,select,textarea'))return
+ if(e.key==='Escape'){halt();return}
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();play();return}
+ const index='awsedftgyhujk'.indexOf(e.key.toLowerCase())
+ if(e.key.length===1&&index>=0)press(12*(state.octave+1)+index)
+})
+dialog.addEventListener('close',()=>{if(!playing)Sound.stop()})
+new ResizeObserver(()=>{if(state.mode!=='studio'&&!playing&&!$('#app').hidden)paintSample()}).observe($('#app'))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
+if(state.lesson)state.octave=lessonOctave()
+$('.help').innerHTML=ico('help')
+render()
