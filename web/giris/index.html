@@ -2,9 +2,11 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY4OTVjIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNNCAxN3Y3bTgtMTR2MjFtOC0yNnYzMG04LTIzdjE1bTgtMTF2NyIvPjwvc3ZnPgo=">
 <title>Üç sesten orkestraya · Please Don’t Stop the Music</title>
 <!--
-Ders taslağı. Müzik ve çizimler bu ders için hazırlandı.
+Müzik ve çizimler bu ders için hazırlandı.
 Dinleme kaydı FluidSynth ile seslendirildi. Ses bankası TimGM6mb (Tim Brechbill ve David Bolton, GPL-2.0). Banka dağıtılmaz.
 Noto Sans ve sol anahtarı için Noto Music (Google) • SIL Open Font License 1.1
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
@@ -167,20 +169,20 @@ License-Reference: /usr/share/common-licenses/GPL-3
 <link rel="stylesheet" href="giris.css">
 </head>
 <body>
-<header><a style="color:var(--orange);font-weight:700" href="../index.html">‹ Dersler</a><div class="name"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M4 17v7m8-14v21m8-26v30m8-23v15m8-11v7"/></svg>Please Don’t Stop the Music</div><div class="meta"><a download href="bir-ses.mp3" style="color:inherit">MP3 indir</a> Müzik eğitimi<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg><span>Armoni</span></div></header>
+<header><a style="color:var(--orange);font-weight:700" href="../index.html">‹ Dersler</a><div class="name"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M4 17v7m8-14v21m8-26v30m8-23v15m8-11v7"/></svg>Please Don’t Stop the Music</div><div class="meta"><a download href="bir-ses.mp3" style="color:inherit">MP3 indir</a> Müzik eğitimi<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg><span>İlk sesler</span></div></header>
 <main>
 <div class="steps"><div class="counter"><span>Üç sesten orkestraya</span><span id="stepLabel"></span></div><div class="rail" aria-hidden="true"></div></div>
-<section class="intro"><h1 id="title" tabindex="-1"></h1><p id="copy"></p><button id="explain" class="quiet" aria-label="Açıklamayı göster"></button></section>
+<section class="intro"><h1 id="title" tabindex="-1"></h1><p id="copy" aria-live="polite"></p><button id="explain" class="quiet" aria-label="Açıklamayı göster"></button></section>
 <section class="stage" aria-label="Ses atölyesi">
 <div class="paper">
-<div class="paperTop"><span id="paperName">Porte</span><span id="paperMeta">Piyano</span></div>
-<svg viewBox="0 0 600 205" id="staff" role="img" aria-label="Sol anahtarlı porte"></svg>
+<div class="paperTop"><span id="paperName">Seslerin yeri</span><span id="paperMeta">Piyano</span></div>
+<svg viewBox="0 0 600 205" id="staff" role="img" aria-label="Seslerin yeri"></svg>
 <div id="hint" role="status"></div>
 </div>
 <div class="tools"><button id="play"></button><button id="reset" class="quiet"></button></div>
 <div id="keys" class="keys" role="group" aria-label="Piyano"></div>
 <div id="quiz" class="answer" hidden><button id="up" class="soft">İnceldi</button><button id="down" class="soft">Kalınlaştı</button></div>
-<div id="ensemble" hidden><div class="voices"></div><div class="answer"><button class="soft" id="trio">Yaylı üçlüsü</button><button class="soft" id="tutti">Topluluk</button></div></div>
+<div id="ensemble" hidden><div class="voices"></div><div class="answer"><button class="soft" id="trio">Üç çalgı</button><button class="soft" id="tutti">Topluluk</button></div></div>
 </section>
 <footer><button id="prev" class="soft" aria-label="Geri"></button><button id="next" class="primary"></button></footer>
 </main>

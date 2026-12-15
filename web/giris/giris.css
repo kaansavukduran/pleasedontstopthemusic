@@ -127,3 +127,32 @@ footer{padding-block:8px}footer button{min-height:44px;font-size:.83rem}.key{pad
 @media(max-width:620px) and (orientation:landscape){#copy{line-height:1.28;margin-block:4px 0} .steps{padding-top:8px} .intro{padding-top:10px}}
 
 @media(max-width:480px){.name{font-size:.76rem}.name svg{display:none}header{gap:4px}}
+
+/* Üç çalgının adlarına ve düğmelere önce yer ayır. */
+.stage:has(#ensemble:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto}
+.large #ensemble .voices{line-height:1.25;margin-bottom:5px}
+.large #explain span{display:inline}
+@media(max-width:880px){
+.large #explain{min-width:44px;gap:0;font-size:.7rem}
+.large #explain svg{display:none}
+.large #explain span{min-width:44px}
+}
+@media(max-height:430px) and (orientation:landscape){
+.large main{grid-template-columns:47% minmax(0,1fr)}
+.large .steps,.large .intro,.large footer{padding-inline:9px}
+.large .steps{padding-top:0}
+.large .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:4px;padding-top:0}
+.large h1{align-self:center;font-size:.8rem;line-height:1.08}
+.large #explain{grid-column:2;grid-row:1;font-size:.62rem}
+.large #copy{grid-column:1/-1;grid-row:2;line-height:1.17;margin:0;font-size:.84rem}
+.large footer{padding-block:4px}
+.large .stage{padding:4px 7px}
+.large .paper{padding:4px 5px}
+.large .tools{padding:3px 0}
+.large #hint{font-size:.65rem}
+.large #ensemble .voices{font-size:.65rem;line-height:1.15}
+.large .answer,.large #ensemble .answer{gap:4px}
+.large .answer button,.large #ensemble button{padding-inline:5px;font-size:.6rem}
+.large .key{font-size:.62rem}
+.large .key.black{font-size:.5rem}
+}

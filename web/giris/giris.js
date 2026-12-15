@@ -3,31 +3,42 @@
 const el=id=>document.getElementById(id);
 const icon=(p)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+p+'</svg>';
 const prev=icon('<path d="M20 12H4m7-7-7 7 7 7"/>'),next=icon('<path d="M4 12h16m-7-7 7 7-7 7"/>'),start=icon('<path fill="currentColor" d="m5 3 15 9-15 9Z"/>'),square=icon('<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'),info=icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>'),undo=icon('<path d="M4 4v6h6M4.5 9A8.5 8.5 0 1 1 5 17"/>');
+// Büyük yazıda aynı açıklamaları tek tek göster.
 const pages=[
-['Üç sesi tanı','Do, Mi ve Sol tuşlarına sırayla bas. Duyduğun seslerin notalarını beş çizgide takip et.','Bu beş çizgiye porte denir. Ses inceldikçe nota yukarı çıkar. Sol anahtarı, alttan ikinci çizginin Sol olduğunu gösterir.'],
-['Bir akor kur','Do, Mi ve Sol tuşlarını tek tek seç. Üçünü seçtiğinde sesleri birlikte duyacaksın.','Birlikte duyulan bu üç ses Do majör akorunu oluşturur. Aynı anda çalınan notaları portede üst üste yazarız.'],
-['Tek tuşluk fark','Mi’nin hemen solundaki siyah tuşa bas. Sonra tekrar Mi’ye dön. İki akoru karşılaştır.','Bemol, sesi yarım ses kalınlaştırır. Mi yerine Mi bemol çalınca Do majör, Do minör olur. Do ve Sol yerinde kalır.'],
-['Kulağını sına','İki akoru dinle. İkincisinde sadece ortadaki ses değişiyor. Bu ses inceldi mi, kalınlaştı mı?','Önce ilk akorun ortasındaki sesi mırıldan. İkinci akor çalınca aynı sesi takip et. Ses yukarı mı gidiyor, aşağı mı?'],
-['Sesleri paylaştır','Çello, viyola ve kemanı dinle. Her geçişte bir çalgı yarım ses ilerliyor. Sonra topluluğu dinle.','Altı akordan sonra başa dönüyoruz. Buna heksatonik döngü denir. Hangi sesi hangi çalgının çalacağını seçmek orkestrasyonun bir parçasıdır.'],
-['Dört vuruş senin','Dört tuşa istediğin sırayla bas. Aynı tuşu tekrar seçebilirsin. Ezgini dinle, son sesini değiştir.','Vuruş, müziğin düzenli nabzıdır. Burada her ses bir vuruş sürer. Dört vuruş sayarak ezgine eşlik et.']
+ ['İlk sesin',
+  ['Piyanoda bastığın düğmeye tuş, sesi gösteren işarete nota denir.', 'Do, Mi ve Sol birer nota adıdır.'],
+  ['Notaları yazdığımız beş çizgiye porte denir.', 'Sağa gittikçe ses incelir, nota yukarı çıkar.', 'Sola gittikçe ses kalınlaşır.'],
+  ['Soldaki kıvrımlı işaret sol anahtarıdır.', 'Alttan ikinci çizginin Sol olduğunu gösterir.', 'Do, alttaki kısa ek çizgiye yazılır.']],
+ ['Ezgi ve akor',
+  ['Mırıldandığın ses sırası ezgidir. Üç ses birlikte bir akor kurar.', 'Do, Mi ve Sol’un kurduğu akorun adı Do majör.'],
+  ['Do, Mi ve Sol’u sırayla seç.', 'Sonuncuda hepsi birlikte çalacak.', 'Sırayla duyduğun sesleri bu kez bir arada dinle.'],
+  ['Yan yana notaları soldan sağa sırayla çal.', 'Üst üste duranları aynı anda çal.', 'İki yazılışı karşılaştırmak için Geri’ye bas.']],
+ ['Bir tuş sola',
+  ['Mi’nin solundaki siyah tuşa Mi bemol (Mi♭) denir.', 'Mi yerine onu çalınca Do majör, Do minör olur.'],
+  ['En yakın tuşa geçince ses yarım ses değişir.', 'Bemol (♭) bir tuş sola, diyez (♯) bir tuş sağa götürür.'],
+  ['Do ve Sol’u tutup yalnızca Mi’yi değiştiriyoruz.', 'Mi’ye dön ve iki akoru dinle.', 'Aradaki farkı mırıldan.']],
+ ['Sesin yönü',
+  ['İki akoru dinle.', 'İkinci akorda sadece ortadaki ses değişiyor.', 'Bu ses inceldi mi, kalınlaştı mı?'],
+  ['İlk akorda en kalın ses Do, en ince ses Sol.', 'Aralarındaki sesi mırıldan.', 'İkinci akorda sesinin yönünü izle.'],
+  ['Sağdaki tuşa geçince ses incelir.', 'Soldaki tuşa geçince kalınlaşır.', 'Yeni soru ile tersini dinle.']],
+ ['Üç çalgı',
+  ['En ince sesi keman, ortadakini viyola, en kalını çello çalıyor.', 'Önce üç çalgıyı, sonra topluluğu dinle.'],
+  ['Her çizgi bir çalgıyı gösteriyor.', 'İlk geçişte ortadaki çizgi aşağı iner.', 'Viyolanın sesi yarım ses kalınlaşır.'],
+  ['Altı akordan sonra ilk akora dönüyoruz.', 'Sesleri çalgılara paylaştırmak orkestrasyonun bir parçasıdır.']],
+ ['Dört vuruş senin',
+  ['Masaya eşit aralıklarla dokun. Her dokunuş bir vuruş.', 'Dört tuş seç. Her ses bir vuruş sürecek.'],
+  ['Tuşlara kendi hızında bas. Aynı tuşu tekrar seçebilirsin.', 'Dinlerken bir, iki, üç, dört diye say.', 'Ezgini mırıldan.'],
+  ['Dört ses seçince yeni tuş yalnız son sesi değiştirir.', 'İlk sesine dönmeyi dene.', 'Dersler düğmesi dört sesi de ilk derse taşır.']]
 ];
 let large=false,chunk=0;
-const smallCopy=[
-['Bas ve dinle. Do, Mi, Sol.','Beş çizgiye porte denir.','İnce sesler yukarı yazılır.','Sol, alttan ikinci çizgide.'],
-['Do, Mi ve Sol’u seç.','Bu üç ses birlikte bir akor.','Adı Do majör.','Sesler üst üste yazılır.'],
-['Mi’nin solundaki siyah tuşa bas.','Mi, Mi bemole indi.','Bu iniş yarım sestir.','Do majör, Do minör oldu.'],
-['Orta ses hangi yöne gitti?','İki akoru dinle.','Ortadaki sesi mırıldan.','İnceliyor mu, kalınlaşıyor mu?'],
-['Yaylıları ve topluluğu dinle.','Her adımda bir ses değişir.','Altı akorla başa döneriz.','Adı heksatonik döngü.'],
-['Dört tuşa bas ve dinle.','Bir tuş bir vuruş sürüyor.','Yeni tuş son sesi değiştirir.','Ezgine dört vuruşla eşlik et.']
-];
-let step=0,detail=false,sequence=[],chosen=[],flat=false,changed=false,back=false,answered=false,heard=false,full=false,position=0,melody=[],playing=false,flash=[],handle=0,stopAt=0,context,voices=[],read=0;
+let step=0,sequence=[],chosen=[],flat=false,back=false,answered=false,heard=false,full=false,position=0,melody=[],playing=false,flash=[],handle=0,stopAt=0,context,voices=[];
 const mp3=el('recording'),ink='#212225',red='#bc3d10';
 const names=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si','Do'];
 const spoken=['Do','Do diyez','Re','Mi bemol','Mi','Fa','Fa diyez','Sol','Sol diyez','La','Si bemol','Si','İnce Do'];
 const noteY=[150,150,140.5,131,131,121.5,121.5,112,112,102.5,93,93,83.5];
 const task=[0,4,7],chord=()=>flat?[0,3,7]:task;
-const steps=['Do majör','Do minör','La♭ majör','La♭ minör','Mi majör','Mi minör','Do majör'];
-const trio=[['Keman','Sol','Sol','La♭','La♭','Sol♯','Sol','Sol'],['Viyola','Mi','Mi♭','Mi♭','Mi♭','Mi','Mi','Mi'],['Çello','Do','Do','Do','Do♭','Si','Si','Do']];
+const steps=['İlk akor','Viyola kalınlaşır','Keman incelir','Çello kalınlaşır','Viyola incelir','Keman kalınlaşır','Çello incelir'];
+const trio=[['Keman','Sol','Sol','La♭','La♭','La♭','Sol','Sol'],['Viyola','Mi','Mi♭','Mi♭','Mi♭','Mi','Mi','Mi'],['Çello','Do','Do','Do','Si','Si','Si','Do']];
 function say(t){el('hint').textContent=t}
 function text(x,y,s,size=24,col=ink){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+col+'">'+s+'</text>'}
 function draw(){
@@ -38,14 +49,14 @@ function draw(){
   for(let i=0;i<7;i++){
    const x=48+84*i;
    if(i===j)a+='<rect x="'+(x-39)+'" y="9" width="78" height="180" rx="10" fill="#ffdec6"/>';
-   a+=text(x,47,['C','Cm','A♭','A♭m','E','Em','C'][i],25,i===j?red:ink);
+   a+=text(x,47,i+1,25,i===j?red:ink);
   }
   [[0,0,1,1,1,0,0],[0,-1,-1,-1,0,0,0],[0,0,0,-1,-1,-1,0]].forEach((ps,r)=>{
    const points=ps.map((p,i)=>[48+84*i,87+36*r-p*15]);
    a+='<polyline fill="none" stroke="#a59c8b" stroke-width="3" points="'+points.map(b=>b.join(',')).join(' ')+'"/>';
    points.forEach(([x,y],i)=>{a+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===j?9:6)+'" fill="'+(i===j?red:ink)+'"/>'})
   });
-  alt=steps.join(', ');el('paperMeta').textContent=steps[j];el('paperName').textContent=full?'Topluluk':'Yaylı üçlüsü';
+  alt=steps.join(', ');el('paperMeta').textContent=(j+1)+' / 7';el('paperName').textContent=full?'Topluluk':'Üç çalgı';
   el('ensemble').querySelector('.voices').innerHTML=trio.map(row=>'<span>'+row[0]+'</span><span class="line" aria-hidden="true">'+steps.map((s,i)=>'<i class="'+(i===j?'now':'')+'"></i>').join('')+'</span><b>'+row[j+1]+'</b>').join('');
   el('trio').setAttribute('aria-pressed',!full);el('tutti').setAttribute('aria-pressed',full);
  } else if(step===3&&!answered){
@@ -77,10 +88,10 @@ function draw(){
    }else a+='<path d="M'+(x-13)+' 115h26" stroke="#b8aa97" stroke-width="5" stroke-linecap="round"/>';
    a+=text(x,194,label,ns.length>1?23:26,col)
   }
-  if(step===0){task.forEach((n,i)=>entry(168+i*166,[n],names[n],playing?i===position:sequence.includes(n)));alt='Sol anahtarında sırayla Do, Mi, Sol'}
+  if(step===0){task.forEach((n,i)=>entry(168+i*166,[n],names[n],playing?i===position:sequence.includes(n)));alt='Soldan sağa Do, Mi, Sol. Her ses bir öncekinden ince.'}
   else if(step===1){
-   entry(334,chosen.length&&!playing?chosen:task,chosen.length&&!playing?chosen.slice().sort((a,b)=>a-b).map(n=>names[n]).join(' + '):'Do majör',playing||chosen.length===3);
-   alt='Do, Mi, Sol. Do majör akoru'
+   entry(334,chosen.length&&!playing?chosen:task,chosen.length&&!playing?chosen.slice().sort((a,b)=>a-b).map(n=>names[n]).join(' + '):'Do + Mi + Sol',playing||chosen.length===3);
+   alt=(chosen.length&&!playing?chosen:task).map(n=>spoken[n]).join(' ve ')
   }else if(step===2||step===3){
    const rev=step===3&&back;
    [rev,!rev].forEach((minor,i)=>entry(211+244*i,[0,minor?3:4,7],minor?'Do minör':'Do majör',playing?i===position:(step===2?minor===flat:i===1)));
@@ -99,7 +110,7 @@ function light(){
  }
 }
 function labelPlay(){
- let title=['Örneği dinle','Akoru dinle','İkisini dinle','Dinle','Dinle','Ezgimi dinle'][step];
+ let title=['Örneği dinle','Üçünü dinle','İkisini dinle','Dinle','Dinle','Ezgimi dinle'][step];
  el('play').innerHTML=playing?square+'Durdur':start+title;
  el('play').disabled=step===5&&!melody.length
 }
@@ -125,26 +136,46 @@ function stop(){
  clearTimeout(handle);mp3.pause();hush();playing=false;flash=[];labelPlay();draw()
 }
 function group(ns){ns.forEach(n=>tone(n,1.4,.115))}
+function firstHint(){
+ return ['Soldaki Do’ya bas.','Şimdi sağdaki Mi’ye bas.','Mi daha ince. Sırada Sol var.','Sesler inceldi. Notalar yükseldi.'][sequence.length]
+}
+function chordHint(){
+ const remaining=task.filter(t=>!chosen.includes(t)).map(t=>names[t]);
+ if(!remaining.length)return 'Üç ses birlikte Do majör oldu.';
+ return chosen.length?'Şimdi '+remaining.join(' ve ')+'.':'Do, Mi ve Sol’u tek tek seç.'
+}
+function melodyHint(){
+ const count=melody.length;
+ if(!count)return 'İlk vuruş için bir tuş seç.';
+ if(count===1)return '1 / 4 · '+spoken[melody[0]]+'. Bir ses daha seç.';
+ const delta=melody[count-1]-melody[count-2];
+ const movement=delta===0?'Aynı ses tekrarlandı.':delta>0?'Ses inceldi.':'Ses kalınlaştı.';
+ return count+' / 4 · '+movement+(count===4?' Dinle.':'')
+}
 function trigger(n){
  if(playing)stop();
  if(step===0){
-  tone(n);if(sequence.length===3)sequence=[];
-  if(task[sequence.length]===n){sequence.push(n);say(sequence.length===3?'Do, Mi, Sol. Üçünü de buldun.':'Sırada '+spoken[task[sequence.length]]+' var.')}
-  else say('Bu '+spoken[n]+'. Şimdi '+spoken[task[sequence.length]]+' tuşunu bul.')
+  hush();tone(n);if(sequence.length===3)sequence=[];
+  if(task[sequence.length]===n){sequence.push(n);say(firstHint())}
+  else if(n===12&&!sequence.length)say('Bu ince Do. En soldakini dene.');
+  else say((n<task[sequence.length]?'Sağa':'Sola')+' git. '+spoken[task[sequence.length]]+' tuşunu bul.')
  }else if(step===1){
   if(chosen.length===3)chosen=[];
-  if(!task.includes(n)){tone(n);say('Do, Mi veya Sol’u dene.')}
+  if(!task.includes(n)){tone(n);say('İşaretli Do, Mi ve Sol’u dene.')}
   else{
    if(!chosen.includes(n))chosen.push(n);
-   if(chosen.length===3){hush();group(task);say('Üçü bir arada. İşte Do majör!')}
-   else{tone(n);say('Kalan tuşlar · '+task.filter(t=>!chosen.includes(t)).map(t=>names[t]).join(' ve '))}
+   hush();
+   if(chosen.length===3)group(task);else tone(n);
+   say(chordHint())
   }
  }else if(step===2){
-  if(n===3||n===4){flat=n===3;changed=changed||flat;hush();group(chord());say(flat?'Mi bemol ile Do minör.':'Mi ile Do majör.')}
-  else {tone(n);say('Mi ile solundaki siyah tuşu dene.')}
+  if(n===3||n===4){
+   flat=n===3;hush();group(chord());
+   say(flat?'Mi♭ daha kalın. Mi’ye dön.':'Mi daha ince. Yine Do majör.')
+  }else {tone(n);say('Mi ile solundaki siyah tuşu dene.')}
  }else if(step===5){
   if(melody.length===4)melody.pop();
-  melody.push(n);tone(n);say(melody.length===4?'Ezgin hazır. Son sesi değiştirebilirsin.':melody.length+' / 4 vuruş');labelPlay()
+  melody.push(n);hush();tone(n);say(melodyHint());labelPlay()
  }
  flash=[n];draw();clearTimeout(handle);handle=setTimeout(()=>{flash=[];light()},350)
 }
@@ -164,7 +195,12 @@ function play(){
   const quiz=step===3;if(quiz){heard=false;answered=false;say('Dinle ve karşılaştır.')}
   const sets=quiz?(back?[[0,3,7],task]:[task,[0,3,7]]):melody.map(n=>[n]);
   const run=i=>{
-   if(i===sets.length){if(quiz){heard=true;say('İkinci akorda orta ses nasıl değişti?')}stop();return}
+   if(i===sets.length){
+    if(quiz){heard=true;say('Ortadaki ses nasıl değişti?')}
+    else if(sets.length===4)say('Son sesi değiştirip tekrar dinle.');
+    stop();return
+   }
+   if(!quiz)say((i+1)+'. vuruş · '+spoken[sets[i][0]]);
    position=i;flash=sets[i];if(quiz)group(sets[i]);else tone(sets[i][0],.71);draw();handle=setTimeout(()=>run(i+1),quiz?1500:750)
   };run(0);return
  }
@@ -175,7 +211,7 @@ function play(){
   if(mp3.currentTime>=stopAt||mp3.ended){stop();return}
   const delta=Math.max(0,mp3.currentTime-a);
   position=Math.min(step===4?6:step===0?2:1,Math.floor(delta/(step===0?1:2)));
-  if(step===4)say((position+1)+' / 7 · '+steps[position]);
+  if(step===4&&el('hint').textContent!==steps[position])say(steps[position]);
   if(step===0)flash=[task[position]];
   if(step===1)flash=task;
   if(step===2)flash=position?[0,3,7]:task;
@@ -187,22 +223,28 @@ function choose(up){
  if(playing&&step===3)return;
  if(!heard){say('Önce iki akoru sonuna kadar dinle.');return}
  answered=up===back;
- say(answered?(back?'Evet, Mi bemolden Mi’ye çıktı.':'Evet, Mi’den Mi bemole indi.'):'Tekrar dinle. Ortadaki sese odaklan.');draw()
+ say(answered?(back?'Mi♭, Mi’ye çıktı. Ses inceldi.':'Mi, Mi♭’e indi. Ses kalınlaştı.'):'Do ve Sol sabit. Ortayı mırıldan.');draw()
 }
 function reset(){
- stop();chunk=0;detail=false;
+ stop();chunk=0;
  if(step===0)sequence=[];
  if(step===1)chosen=[];
- if(step===2){flat=false;changed=false}
+ if(step===2){flat=false}
  if(step===3){heard=answered=false;back=!back}
  if(step===4){full=false;position=0}
  if(step===5){melody.pop()}
  show()
 }
 function explain(){
- el('title').textContent=pages[step][0];el('copy').textContent=large?smallCopy[step][chunk]:pages[step][detail?2:1];
- el('explain').innerHTML=large&&chunk?next+'<span>'+(chunk+1)+' / 4</span>':detail?prev+'<span>Görev</span>':info+'<span>Açıkla</span>';
- el('explain').setAttribute('aria-label',large&&chunk?'Sonraki açıklama, '+(chunk+1)+' / 4':detail?'Görev metnine dön':'Açıklamayı göster')
+ const blocks=pages[step].slice(1);
+ const readings=large?blocks.flat():blocks.map(parts=>parts.join(' '));
+ chunk%=readings.length;
+ el('title').textContent=pages[step][0];
+ el('copy').textContent=readings[chunk];
+ const again=chunk===readings.length-1;
+ const label=again?'Başa':chunk?(chunk+1)+' / '+readings.length:'Açıkla';
+ el('explain').innerHTML=(again?prev:chunk?next:info)+'<span>'+label+'</span>';
+ el('explain').setAttribute('aria-label',again?'Bu adımın ilk açıklamasına dön':'Açıklamayı ilerlet, '+(chunk+1)+' / '+readings.length)
 }
 function show(){
  el('stepLabel').textContent=(step+1)+' / 6';
@@ -212,15 +254,19 @@ function show(){
  el('keys').hidden=step===3||step===4;
  el('quiz').hidden=step!==3;el('ensemble').hidden=step!==4;
  const resetLabel=['Sıfırla','Sıfırla','Sıfırla','Yeni soru','Sıfırla','Geri al'][step];el('reset').innerHTML=undo+'<span>'+resetLabel+'</span>';el('reset').setAttribute('aria-label',resetLabel);
- el('paperName').textContent=['Porte','Akor','Karşılaştırma','Kulak çalışması','Yaylı üçlüsü','Ezgim'][step];
- el('paperMeta').textContent=step===5?'4/4 · 80 BPM':step===3?'2 akor':'Piyano';
- say([sequence.length===3?'Üçünü de buldun.':'Önce '+spoken[task[sequence.length]??0]+' tuşuna bas.',chosen.length===3?'Do majör':'Do, Mi ve Sol’u seç.',flat?'Do minör':'Mi’nin solundaki siyah tuşu bul.','Önce dinle, sonra seç.',(position+1)+' / 7 · '+steps[position],melody.length+' / 4 vuruş'][step]);
+ el('paperName').textContent=['Seslerin yeri','Birlikte','Karşılaştırma','Kulak çalışması','Üç çalgı','Ezgim'][step];
+ el('paperMeta').textContent=step===5?'4 eşit vuruş':step===3?'2 akor':'Piyano';
+ say([firstHint(),chordHint(),flat?'Mi♭ daha kalın. Mi’ye dön.':'Mi’nin solundaki siyah tuşa bas.','Önce dinle, sonra seç.',steps[position],melodyHint()][step]);
  buttons[3].textContent=step===2?'Mi♭':'';
  explain();labelPlay();draw()
 }
-function go(d){stop();if((d===1&&step===5)||(d===-1&&step===0)){if(melody.length===4){try{localStorage.setItem("pdm.phrase", JSON.stringify(melody.map(p=>p+60)))}catch{}} location.href="../index.html"+(melody.length===4?"?ezgi="+melody.map(p=>p+60).join(","):"");return;}step=(step+d)%6;detail=false;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
+function go(d){stop();if(d===0||(d===1&&step===5)||(d===-1&&step===0)){if(melody.length===4){try{localStorage.setItem("pdm.phrase", JSON.stringify(melody.map(p=>p+60)))}catch{}} location.href="../index.html"+(melody.length===4?"?ezgi="+melody.map(p=>p+60).join(","):"");return;}step=(step+d)%6;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
+document.querySelector('header a[href="../index.html"]')?.addEventListener('click',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ event.preventDefault();go(0)
+});
 el('prev').onclick=()=>go(-1);el('next').onclick=()=>go(1);
-el('explain').onclick=()=>{if(large){chunk=(chunk+1)%4}else detail=!detail;explain()};
+el('explain').onclick=()=>{chunk++;explain()};
 el('reset').onclick=reset;el('play').onclick=play;el('up').onclick=()=>choose(true);el('down').onclick=()=>choose(false);
 function listen(which){stop();full=which;position=0;play()}
 el('trio').onclick=()=>listen(false);el('tutti').onclick=()=>listen(true);
@@ -233,4 +279,4 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 show();
 const unit=document.createElement('div');unit.id='unit';document.body.append(unit);
-new ResizeObserver(()=>{const big=unit.clientWidth>=22;if(big!==large){large=big;chunk=0;detail=false;document.body.classList.toggle('large',large);explain()}}).observe(unit);
+new ResizeObserver(()=>{const big=unit.clientWidth>=20;if(big!==large){large=big;chunk=0;document.body.classList.toggle('large',large);explain()}}).observe(unit);

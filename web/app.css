@@ -243,3 +243,29 @@ dialog{padding:11px 15px;width:min(530px,96vw)}.dialogBody{gap:6px;margin:6px 0}
 .large-type .instrumentTabs button,.large-type .foot button,.large-type .foot a,.large-type .topline button,.large-type .topline span,.large-type .actions button,.large-type .tools button,.large-type .channel,.large-type #cursor,.large-type .row button,.large-type .paper button,.large-type .key,.large-type #studio select,.large-type #hint,.large-type .empty,.large-type nav button{font-size:clamp(12px,1.76vw,16px)}
 .large-type dialog p,.large-type dialog .small{font-size:16px}
 }
+
+.visuallyHidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:clip;white-space:nowrap}
+#app main .term{display:inline;min-height:0;line-height:inherit;margin:0;padding:0;background:none;border:none;color:inherit;font:inherit;border-radius:2px;text-decoration:underline dotted var(--orange);text-underline-offset:4px}
+#app main .term:hover,#app main .term:focus-visible{color:var(--orange);text-decoration-style:solid}
+.guideNav,.listenPair{display:flex;gap:9px;align-items:center}
+.listenPair button{flex:1;justify-content:flex-start}
+.listenPair svg{color:var(--orange)}
+.guideNav button:last-child{margin-left:auto}
+.guideNav span{white-space:nowrap}
+.guideNav .plain{padding-inline:9px}
+#popTitle:focus{outline:0}
+#studio .barNav .studioGuide{font-size:.87rem;background:transparent;border:0;color:#8b3516;text-decoration:underline;text-underline-offset:3px;padding-inline:3px;white-space:nowrap}
+#studio .barNav .studioGuide:hover{background:#f2e3ce}
+@media(max-width:430px),(orientation:landscape) and (max-width:820px){
+  .barNav,.barNav .row{gap:3px}
+  #studio .barNav .studioGuide{font-size:.78rem}
+  #studio [data-action=jump]{padding-inline:6px;white-space:nowrap}
+  .guideNav,.listenPair{gap:5px}
+  .guideNav .plain{padding-inline:2px}
+  .guideNav button:last-child,.listenPair button{padding-inline:7px;gap:4px}
+  .guideNav .small{font-size:.87rem}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .dialogBody:has([data-action=replayQuiz]){grid-template-columns:1fr 1fr}
+ .dialogBody:has([data-action=replayQuiz]) p{grid-column:1/-1}
+}

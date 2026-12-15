@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.3.0'
+const VERSION='0.4.0'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -47,9 +47,10 @@ function toast(message){
 }
 const dialog=$('dialog')
 function pop(title,body,footer=''){
- if(!dialog.open)halt()
+ halt()
  dialog.innerHTML='<div class="spread"><h2 id="popTitle">'+esc(title)+'</h2>'+square('close','Kapat','close','plain')+'</div><div class="dialogBody">'+body+'</div>'+footer
  if(!dialog.open)dialog.showModal()
+ else $('dialog button')?.focus({preventScroll:true})
 }
 function changeMode(mode){
  halt()
@@ -59,21 +60,16 @@ function changeMode(mode){
  state.octave=mode==='instrument'?defaultOctave(inst()):mode==='studio'?octaveForTrack():lessonOctave()
  render()
 }
-const intro={
- unit:'İlk beste',title:'İlk dört vuruşun',
- notes:[67,64,62,60],bpm:92,
- body:'Her tuş bir ses çıkarır. Önce örneği dinle. Ardından istediğin dört tuşa basarak kendi ezgini yaz.',
- detail:'Vuruş, müziğin düzenli nabzıdır. Burada her tuş bir vuruş sürer. Ses inceldikçe notası yukarı çıkar. Beş çizgiye porte denir.',
- task:'Bir tuşa iki kez basarsan ne olur?',choices:['Aynı ses tekrarlanır','Ses incelir','Ses kesilir'],answer:0,
- why:'Aynı tuş aynı perdeyi verir. Bir ezgide sesleri tekrar edebilirsin.'
-}
+const intro=Teaching.intro
 const list=[intro,...lessons]
 const instruments=Sound.instruments
 const getInstrument=id=>instruments.find(i=>i.id===id)||instruments[0]
 const state={mode:'learn',lesson:Math.max(0,Math.min(list.length-1,+read('lesson',0)||0)),complete:new Set(read('done',[])),
  instrument:'piano',topic:0,octave:4,track:0,bar:0,at:0,duration:1,chord:false,repeat:false,velocity:.8}
 let phrase=read('phrase',[])
-const fromWorkshop=new URLSearchParams(location.search).get('ezgi')
+const params=new URLSearchParams(location.search)
+if(params.get('ders')==='0')state.lesson=0
+const fromWorkshop=params.get('ezgi')
 if(fromWorkshop&&/^(6[0-9]|7[0-2])(,(6[0-9]|7[0-2])){3}$/.test(fromWorkshop)){
  phrase=fromWorkshop.split(',').map(Number)
  state.lesson=0
@@ -142,7 +138,7 @@ let playing=false,clock=0,lightTime=0
 function startLabel(){
  if(state.mode==='studio')return 'Çal'
  if(state.mode==='instrument'||state.lesson)return 'Dinle'
- return state.lesson===0&&phrase.length?'Ezgimi dinle':'Örneği dinle'
+ return Teaching.first(phrase).play
 }
 function playerLabel(){
  const p=$('[data-action=play]')
@@ -167,13 +163,16 @@ function paintSample(active=-1){
  if(pageStart>=events.length)pageStart=0
  const displayed=events.slice(pageStart,pageStart+size)
  const hideNames=chords&&small
- score.innerHTML=Notation.staff(displayed,active-pageStart,small?440:644,hideNames)
+ score.innerHTML=Notation.staff(displayed,active-pageStart,small?440:644,hideNames,events)
  const more=$('[data-action=pageScore]')
  more.hidden=pages<2
  more.innerHTML=(Math.floor(pageStart/size)+1)+' / '+pages+ico('next')
  more.onclick=()=>{halt();pageStart=(pageStart+size)%events.length;if(pageStart<size)pageStart=0;paintSample()}
  const hint=$('#hint')
- if(hideNames)hint.textContent=(active>=0?[events[active]]:displayed).map(e=>e.ps.map(p=>Notation.name(p)).join('·')||'Sus').join('  /  ')
+ if(state.mode==='learn'&&!state.lesson&&active>=0){
+  const pitch=events[active].ps[0]
+  hint.textContent=(active+1)+'. ses · '+keyName(pitch)
+ }else if(hideNames)hint.textContent=(active>=0?[events[active]]:displayed).map(e=>e.ps.map(p=>Notation.name(p)).join('·')||'Sus').join('  /  ')
  else hint.textContent=hint.dataset.text
  keysMark(displayed.flatMap(n=>n.ps),events[active]?.ps||[])
 }
@@ -235,30 +234,44 @@ function render(){
  })
  if(state.mode==='studio'){studioUI();return}
  const learn=state.mode==='learn',l=current(),i=inst()
+ const first=learn&&!state.lesson?Teaching.first(phrase):null
  const header=learn?btn('catalog',esc(state.lesson?l.unit:'Dersler'),'plain','menu')+'<span>'+(state.lesson?state.lesson+' / '+lessons.length:'Başlangıç')+'</span>':
- btn('instruments','Çalgı seç','plain','menu')+'<span>'+esc(i.family)+'</span>'
+ btn('instruments','Çalgı seç','plain','menu')+btn('guide','Nasıl çalarım?','plain accent')
  const units=state.lesson?list.filter(a=>a.unit===l.unit):Array(4).fill(null)
  const rail=learn?'<div class="rail">'+units.map((a,j)=>'<i class="'+((state.lesson?j<=units.indexOf(l):j<phrase.length)?'on':'')+'"></i>').join('')+'</div>':''
- const explanation=learn?l.body:i[['info','technique','parts','role'][state.topic]]
- const actions=learn?btn('detail','Açıkla','plain accent','info')+btn('quiz',state.complete.has(state.lesson)?'Tekrar sına':'Kendini sına','plain','help'):
+ const title=first?first.title:learn?l.title:i.name
+ const explanation=first?first.body:learn?l.body:i[['info','technique','parts','role'][state.topic]]
+ const actions=learn?btn('detail','Adım adım','plain accent','info')+btn('quiz',state.complete.has(state.lesson)?'Tekrar sına':'Kendini sına','plain','help'):
  topicNames.map((name,index)=>btn('topic:'+index,name,'','','aria-pressed="'+(index===state.topic)+'"')).join('')
- const reminder=learn?'<div class="reminder"><b>Dinle ve dene</b>'+esc(l.detail)+'</div>':
- '<div class="reminder"><b>Ses aralığı</b>'+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)+'<br>Çalgının duyulan seslerini klavyede dene.</div>'
+ const reminder=learn?'<div class="reminder"><b>Dinle ve dene</b>'+explainWords(first?first.detail:l.detail)+'</div>':
+ '<div class="reminder"><b>'+esc(i.family)+'</b>'+explainWords('Ses aralığı')+' · '+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)+'<br>Dinle’ye bas ve sonra yanan tuşları sırayla dene.</div>'
  const material=learn?(state.lesson?btn('before','Geri','','left'):'<a class="button" href="giris/index.html">Sesli atölye</a>')+btn('after',state.lesson===lessons.length?'Bitir':'Devam '+ico('right'),'primary'):
- (btn('model','3B metalofon','','box'))+btn('use','Parti ekle','primary','add')
- const hint=learn?(state.lesson?'Örnekteki sesleri sırayla dene.':phrase.length?phrase.length+' / 4 vuruş · '+(phrase.length===4?'Ezgin hazır.':'Bir ses daha seç.'):'İlk sesini seç.'):
- 'Ses aralığı · '+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)
- const showUndo=learn&&!state.lesson&&phrase.length
+ btn('model','3B metalofon','','box')+btn('use','Çalgı ekle','primary','add')
+ const hint=first?first.hint:learn?nextPrompt():'Ses aralığı · '+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)
  const buttons=btn('play',startLabel(),'white','play')+
- ((!learn||state.lesson)?select('practiceOctave','Klavyenin ilk notası',Array.from({length:9},(_,oct)=>[oct,'Do'+oct]),state.octave):'')+
- (showUndo?square('backNote','Son sesi geri al','undo','plain'):'')+
- btn('send','Sandbox'+ico('right'),'plain right accent')
+ ((!learn||state.lesson>1)?select('practiceOctave','Klavyenin ilk notası',Array.from({length:9},(_,oct)=>[oct,'Do'+oct]),state.octave):'')+
+ (first&&phrase.length?square('backNote','Son sesi geri al','undo','plain'):'')+
+ btn('send',(first?'Düzenle':'Sandbox')+ico('right'),'plain right accent','','title="Sandbox’ta aç ve çalgı ekle"')
+ const meta=learn?(l.title==='Motiften topluluğa'?'Yaylı üçlüsü':'Piyano'):'Çalma örneği'
+ const subtitle=learn&&state.lesson<6?meta:meta+' · '+practice().bpm+' BPM'
  main.innerHTML='<aside class="panel"><div><div class="topline">'+header+'</div>'+rail+'</div>'+
- '<section><h1 class="titleline">'+esc(learn?l.title:i.name)+'</h1><p class="copy">'+esc(explanation)+'</p><div class="'+(learn?'actions':'instrumentTabs actions')+'">'+actions+'</div></section>'+reminder+'</aside>'+
- '<section class="stage"><div class="paper"><div class="spread"><b>'+esc(learn?(state.lesson?'Nota örneği':phrase.length?'Benim ezgim':'Sol · Mi · Re · Do'):i.name)+'</b><span>'+esc(learn?(l.title==='Motiften topluluğa'?'Yaylı üçlüsü':'Piyano'):'Çalma örneği')+' · '+practice().bpm+' BPM</span></div>'+
+ '<section><h1 class="titleline">'+esc(title)+'</h1><p class="copy">'+explainWords(explanation)+'</p><div class="'+(learn?'actions':'instrumentTabs actions')+'">'+actions+'</div></section>'+reminder+'</aside>'+
+ '<section class="stage"><div class="paper"><div class="spread"><b>'+esc(first?first.label:learn?'Nota örneği':i.name)+'</b><span>'+esc(subtitle)+'</span></div>'+
  '<div id="score"></div><div class="caption"><span id="hint" role="status" data-text="'+esc(hint)+'">'+esc(hint)+'</span>'+btn('pageScore','','','','aria-label="Sonraki nota grubu" hidden')+'</div></div><div class="tools">'+buttons+'</div>'+keyboard()+'</section><div class="foot">'+material+'</div>'
  paintSample()
- document.title=(learn?l.title:i.name)+' · Please Don’t Stop the Music'
+ document.title=title+' · Please Don’t Stop the Music'
+}
+function keyName(p){
+ const offset=p-12*(state.octave+1)
+ return offset===12?'sağdaki Do':offset===0?'soldaki Do':Notation.name(p).replace('♯',' diyez').replace('♭',' bemol')
+}
+function nextPrompt(){
+ const notes=Notation.events(current().notes).flatMap(e=>e.ps)
+ const p=notes[practiceIndex%notes.length]
+ if(p==null)return 'Dinle ve sessizlikleri takip et.'
+ const base=(state.octave+1)*12
+ if(p<base||p>base+12)return 'Do'+(Math.floor(p/12)-1)+' seç, sonra '+Notation.name(p)+' çal.'
+ return (practiceIndex?'Sırada ':'İlk tuş · ')+keyName(p)
 }
 function chooseLesson(idx){
  state.lesson=idx;save('lesson',idx)
@@ -289,7 +302,7 @@ function lessonCatalog(){
 }
 function quiz(){
  const l=current()
- pop('Kendini sına','<p>'+esc(l.task)+'</p>'+l.choices.map((s,n)=>btn('answer:'+n,esc(s),'item')).join(''))
+ pop('Kendini sına','<p>'+esc(l.task)+'</p>'+btn('replayQuiz','Örneği dinle','plain','play')+l.choices.map((s,n)=>btn('answer:'+n,esc(s),'item')).join(''))
 }
 function answer(n){
  const l=current(),right=n===l.answer
@@ -299,7 +312,7 @@ function answer(n){
 function chooseInstrument(add=false){
  function load(type){
   const matches=instruments.filter(i=>i.family===type)
-  pop(add?'Yeni parti':'Enstrümanlar',select('family','Çalgı ailesi',[...new Set(instruments.map(i=>i.family))].map(v=>[v,v]),type)+
+  pop(add?'Çalgı ekle':'Enstrümanlar',select('family','Çalgı ailesi',[...new Set(instruments.map(i=>i.family))].map(v=>[v,v]),type)+
    select('instrument','Çalgı',matches.map(i=>[i.id,i.name]),state.instrument)+'<p id="preview"></p>'+
    '<div class="spread">'+btn('hear','Dinle','plain','volume')+btn(add?'append':'pick',add?'Ekle':'İncele','primary')+'</div>')
   $('#family').onchange=e=>load(e.target.value)
@@ -314,10 +327,16 @@ function press(pitch){
  const learn=state.mode==='learn'
  Sound.preview(learn?'piano':state.instrument,pitch)
  if(learn&&!state.lesson){
-   if(phrase.length>=4)phrase.pop()
+   const previous=phrase.length===4?phrase.pop():null
    phrase.push(pitch);save('phrase',phrase)
    const focused=$('[data-note="'+pitch+'"]')===document.activeElement
    render()
+   if(previous!==null){
+    const delta=pitch-previous
+    const msg=delta===0?'Yine aynı son sesi seçtin.':delta>0?'Bitişi incelttin.':'Bitişi kalınlaştırdın.'
+    $('.copy').innerHTML=explainWords(msg+' İlk üç ses aynı kaldı. Ezgimi dinle’ye bas. Yeni bitişi mırıldanıp bir öncekiyle karşılaştır.')
+   }
+   $('#announce').textContent=$('.copy').textContent
    if(focused)$('[data-note="'+pitch+'"]').focus({preventScroll:true})
  }else{
    paintSample()
@@ -328,13 +347,13 @@ function press(pitch){
      paintSample(expected.i)
      if(pitch===expected.p){
        practiceIndex=(practiceIndex+1)%tones.length
-       $('#hint').textContent=practiceIndex?'Doğru · Sırada '+Notation.name(tones[practiceIndex].p,true):'Tüm sesleri sırayla çaldın.'
+       $('#hint').textContent=practiceIndex?nextPrompt():'Tüm sesleri sırayla çaldın.'
      }else{
-       const nextOct=Math.floor(expected.p/12)-1
-       const outside=pitch!==expected.p&&(expected.p<(state.octave+1)*12||expected.p>(state.octave+2)*12)
-       $('#hint').textContent=(outside?'Do'+nextOct+' seç · ':'')+Notation.name(expected.p,true)+' sesini dene.'
+       const base=(state.octave+1)*12
+       const dir=expected.p>pitch?'sağda':'solda'
+       $('#hint').textContent=expected.p<base||expected.p>base+12?nextPrompt():keyName(expected.p)+' tuşunu '+dir+' ara.'
      }
-   }else $('#hint').textContent=Notation.name(pitch,true)+(outside?' · Aralık dışında.':' · '+Math.round(440*2**((pitch-69)/12))+' Hz')
+   }else $('#hint').textContent=Notation.name(pitch,true)+(outside?' · Aralık dışında.':' · '+(pitch<60?'Orta Do’dan kalın':pitch===60?'Orta Do':'Orta Do’dan ince'))
  }
  const key=$('[data-note="'+pitch+'"]')
  key?.classList.add('lit');setTimeout(()=>key?.classList.remove('lit'),280)
@@ -393,7 +412,7 @@ function studioUI(){
  '<p class="small">Bir vuruş seç, sonra tuşa bas. Akor modunda aynı vuruşa birden fazla ses ekleyebilirsin.</p></div>'
  const foot=btn('files','Proje','','menu')+btn('analyze','İncele','plain')+btn('export','İndir','primary','download')
  const head=btn('settings',project.bpm+' BPM · '+project.meter+'/4','plain','settings')+btn('history','Düzenle','plain accent')
- const barNav='<div class="spread barNav"><div class="row">'+square('barBack','Önceki ölçü','prev')+btn('jump','Ölçü 1')+square('barNext','Sonraki ölçü','next')+'</div>'+square('moreBar','Ölçü ekle','add')+'</div>'
+ const barNav='<div class="spread barNav"><div class="row">'+square('barBack','Önceki ölçü','prev')+btn('jump','Ölçü 1')+square('barNext','Sonraki ölçü','next')+'</div>'+btn('guide','Adım adım','studioGuide')+square('moreBar','Ölçü ekle','add')+'</div>'
  const edit='<div class="paper editor">'+barNav+'<div id="score"></div><div class="beats"></div></div>'
  const at=select('duration','Nota süresi (vuruş)',[[.25,'¼ vuruş'],[.5,'½ vuruş'],[1,'1 vuruş'],[2,'2 vuruş'],[3,'3 vuruş'],[4,'4 vuruş']],state.duration)
  const oct=select('octave','Oktav',Array.from({length:9},(_,i)=>[i,'Do'+i]),state.octave)
@@ -413,7 +432,7 @@ function drawEditor(){
  })
  const active=starts.indexOf(state.at)
  const slice=starts.length>8?Math.max(0,starts.findLastIndex(at=>at<=state.at)-6):0
- $('#score').innerHTML=notes.length?Notation.staff(notes.slice(slice,slice+8),active-slice):'<div class="empty">Piyanodan bir ses seç.</div>'
+ $('#score').innerHTML=notes.length?Notation.staff(notes.slice(slice,slice+8),active-slice):'<div class="empty">Bir tuşa bas. Sesini buraya yazalım.</div>'
  $('.beats').innerHTML=Array.from({length:project.meter},(_,i)=>{
    const at=base+i,filled=piece.some(n=>Math.floor(n.at)===at)
    return btn('beat:'+at,i+1, (at===Math.floor(state.at)?'selected ':'')+(filled?'filled':''),'','data-beat="'+at+'" aria-label="'+(i+1)+'. vuruş"')
@@ -452,7 +471,7 @@ function insert(pitch){
 function saveUI(){persist();changeMode('studio')}
 function mix(){
  const t=track()
- pop('Parti ayarları',select('changeId','Enstrüman',instruments.map(i=>[i.id,i.name]),t.instrument)+
+ pop('Çalgı ayarları',select('changeId','Enstrüman',instruments.map(i=>[i.id,i.name]),t.instrument)+
   '<div class="row">'+toggler('mute','Sustur',t.mute)+toggler('solo','Solo',t.solo)+btn('deleteTrack','Kaldır','danger','',''+(project.tracks.length===1?'disabled':''))+'</div>'+
   range('level','Ses seviyesi',t.volume,0,1,.05)+range('pan','Sol / sağ',t.pan,-1,1,.05)+btn('saveMix','Uygula','primary'))
 }
@@ -531,8 +550,109 @@ $('#upload').onchange=async e=>{
 }
 
 
-function dictionary(){
- const first=Glossary.findIndex(g=>g.lesson===state.lesson)
+// Match whole words (including common Turkish endings) rather than guessing
+// from arbitrary substrings such as "mi" in "müzik" or "sol" in "sol el".
+const byTerm=new Map(Glossary.map((g,i)=>[g.term.toLocaleLowerCase('tr'),i]))
+const wordSuffix=/^(?:ı|i|u|ü|a|e|da|de|ta|te|dan|den|tan|ten|ın|in|un|ün|la|le|ya|ye|yı|yi|nı|ni|dir|dır|dur|dür|tir|tır|tur|tür|ları|leri|lar|ler|nin|nın|larıyla|leriyle|larıma|iniz|ini|ını|unun|ıyla|iyle|arak|si|sı|lerimiz)?$/u
+function explainWords(text){
+ const tokens=String(text).split(/(\p{L}+(?:[–-]\p{L}+)*)/u)
+ const used=new Set()
+ let html=''
+ for(let j=0;j<tokens.length;j++){
+  const word=tokens[j]
+  if(j%2===0||used.size>=3){html+=esc(word);continue}
+  let matched
+  for(const size of [5,3,1]){
+   if(j+size>tokens.length)continue
+   const part=tokens.slice(j,j+size).join('')
+   const lower=part.toLocaleLowerCase('tr')
+   if(size===1&&['do','re','mi','fa','sol','la','si','ses'].includes(lower))continue
+   let idx=byTerm.get(lower)
+   if(idx===undefined){
+    for(let k=lower.length-1;k>=Math.max(4,lower.length-5);k--){
+     if(wordSuffix.test(lower.slice(k))&&byTerm.has(lower.slice(0,k))){
+      idx=byTerm.get(lower.slice(0,k))
+      break
+     }
+    }
+   }
+   if(idx===undefined||used.has(idx)||['Sol','Piano','Do','Re','Mi','Fa','La','Si','Ses'].includes(Glossary[idx].term))continue
+   if(Glossary[idx].term==='Bas' && !/^(?:bas sesi|bas çizgisi|bas partisi)/iu.test(tokens.slice(j,j+3).join('')) && !/bas denir/iu.test(tokens.slice(j,j+3).join('')))continue
+   matched={part,idx,size}
+   break
+  }
+  if(!matched){html+=esc(word);continue}
+  const {part,idx,size}=matched
+  used.add(idx)
+  html+=btn('term:'+idx,esc(part),'term','','aria-label="'+esc(part)+' sözcüğünü açıkla"')
+  j+=size-1
+ }
+ return html
+}
+function listenPair(pair){
+ for(const id of ['a','b']){
+  const el=$('dialog [data-action="hear-'+id+'"]')
+  el.onclick=()=>{
+   const already=el.getAttribute('aria-pressed')==='true'
+   const reset=()=>{
+    for(const key of ['a','b']){
+      const b=dialog.querySelector('[data-action="hear-'+key+'"]')
+      if(!b)continue
+      b.setAttribute('aria-pressed','false')
+      b.innerHTML=ico('play')+esc(pair[key].name)
+    }
+   }
+   Sound.stop();reset()
+   if(already)return
+   el.setAttribute('aria-pressed','true')
+   el.innerHTML=ico('stop')+esc(pair[id].name)
+   try{Sound.play(Teaching.piece(pair[id]),undefined,reset)}
+   catch(err){reset();pop('Ses açılamadı','<p>'+esc(err.message)+'</p>')}
+  }
+ }
+}
+function pairButtons(pair){
+ return '<div class="listenPair">'+['a','b'].map(id=>btn('hear-'+id,esc(pair[id].name),'','play','aria-pressed="false"')).join('')+'</div>'
+}
+function lessonGuide(){
+ const lesson=current(),base=Teaching.compare(lesson)
+ const cards=[{title:'Farkı dinle',...base}]
+ if(!state.lesson){
+  const [a,b]=Teaching.contrast
+  cards.push({title:'Ezgi ve akor',tip:'Do, Mi, Sol’ü sırayla dinleyip mırıldan. Bu kısa bir ezgi. Aynı üç sesi birden çalınca bir akor duyarsın.',a,b})
+  cards.push({title:'Nota ve porte',tip:'Duyduğumuz sesi yazmak için nota kullanırız. Beş çizginin adı porte. Notaları soldan sağa okursun. İşaret yukarı çıktıkça ses incelir.',...takePair('Porteyi okumak')})
+  cards.push({title:'Vuruşu bul',tip:'Düzenli aralıklarla el çırp. Her çırpış bir vuruştur. İki örnekte de dört vuruş var. İkincisinde daha hızlı çırpman gerekir.',...takePair('Vuruş ve tempo')})
+ }
+ function takePair(title){
+  const {a,b}=Teaching.compare({title})
+  return {a,b}
+ }
+ cards.push({title:'Sıra sende',tip:state.lesson?lesson.detail:'Dört tuşa sırayla bas. İstersen bir tuşu tekrarla. Dinle ve mırıldan. Son sesi değiştirmek için başka bir tuşa dokun.'})
+ pageGuide(cards)
+}
+function guide(){pageGuide(Teaching.guides[state.mode].map(([title,tip])=>({title,tip})))}
+function pageGuide(cards){
+ let index=0
+ function show(){
+  const card=cards[index]
+  const last=index===cards.length-1
+  pop(card.title,'<p class="guideText">'+esc(card.tip)+'</p>'+(card.a?pairButtons(card):''),
+   '<div class="guideNav">'+square('goBack','Önceki adım','prev')+'<span class="small">'+(index+1)+' / '+cards.length+'</span>'+
+   btn('dictionary','Sözlük','plain')+btn('goNext',last?'Dene':'İleri','primary',last?'':'next')+'</div>')
+  if(card.a)listenPair(card)
+  const back=$('[data-action=goBack]'),next=$('[data-action=goNext]')
+  back.disabled=index===0
+  back.onclick=()=>{index--;show()}
+  next.onclick=()=>{if(last){dialog.close();return}index++;show()}
+  $('#popTitle').tabIndex=-1
+  $('#popTitle').focus({preventScroll:true})
+ }
+ show()
+}
+
+function dictionary(term){
+ const match=term||(state.mode==='studio'?'Parti':state.mode==='instrument'?inst().name:!state.lesson?'Ezgi':null)
+ const first=Glossary.findIndex(g=>match?g.term===match:g.lesson===state.lesson)
  pop('Müzik sözlüğü','<div class="row"><input id="termQuery" aria-label="Terim ara" placeholder="Terim ara" type="search" autocomplete="off">'+
  select('terms','Terim',Glossary.map((g,i)=>[i,g.term]),Math.max(first,0))+'</div><p id="definition" aria-live="polite"></p>',
  '<div class="spread">'+square('priorTerm','Önceki terim','prev')+btn('related','Derse git','primary')+square('nextTerm','Sonraki terim','next')+'</div>')
@@ -541,9 +661,10 @@ function dictionary(){
  function show(){
    const entry=Glossary[terms.value]
    $('#definition').textContent=entry?entry.text:'Eşleşme yok. Terimin ilk birkaç harfini yaz.'
-   link.textContent=entry?entry.lesson+'. derse git':'Derse git'
+   const target=entry?.term==='Ezgi'||entry?.term==='Melodi'?0:entry?.lesson
+   link.textContent=entry?(target?target+'. derse git':'İlk adıma git'):'Derse git'
    link.disabled=!entry
-   link.onclick=()=>chooseLesson(entry.lesson)
+   link.onclick=()=>chooseLesson(target)
    back.disabled=terms.selectedIndex<=0
    next.disabled=terms.selectedIndex+1>=terms.length
  }
@@ -560,14 +681,14 @@ function dictionary(){
 function help(){
  pop('Müzik okulu · '+VERSION,'<p class="small">Bilgisayarda A S D F G H J K beyaz tuşları, W E T Y U siyah tuşları çalar. Boşluk ile dinle. İlerlemen ve son besten bu cihazda saklanır.</p>'+
  '<a href="giris/index.html" class="button">Sesli atölye</a>'+
- btn('dictionary','Müzik sözlüğü · 115 terim')+
+ btn('dictionary','Müzik sözlüğü · '+Glossary.length+' terim')+
  '<p class="micro">Noto · Google OFL 1.1 · Dinleme kaydı TimGM6mb, Tim Brechbill ve David Bolton · FluidSynth</p>')
 }
 const actions={
- help,dictionary,close:()=>dialog.close(),play,quiz,answer,catalog:lessonCatalog,lesson:chooseLesson,
+ help,dictionary,guide,term:n=>dictionary(Glossary[n].term),close:()=>dialog.close(),play,quiz,answer,replayQuiz:()=>Sound.play(arrangement(current())),catalog:lessonCatalog,lesson:chooseLesson,
  before:()=>chooseLesson(state.lesson-1),
  after:()=>state.lesson===list.length-1?pop('Derslerin sonu','<p>Son parçayı kendi düzenlemene dönüştür. Viyolanın girişini bir vuruş kaydırıp etkisini dinle.</p>'+btn('send','Sandbox’ta aç','primary')):chooseLesson(state.lesson+1),
- detail:()=>pop(current().title,'<p>'+esc(current().detail)+'</p>'+'<div class="row">'+btn('dictionary','Sözlük')+btn('close','Deneyeceğim','primary')+'</div>'),
+ detail:()=>lessonGuide(),
  backNote:()=>{halt();phrase.pop();save('phrase',phrase);render()},
  instruments:()=>chooseInstrument(),topic:n=>{state.topic=n;render()},
  pick:()=>{state.instrument=$('#instrument').value;state.topic=0;changeMode('instrument')},
@@ -580,7 +701,7 @@ const actions={
  },
  deleteTrack:()=>pop('Partiyi kaldır','<p>Seçili parti ve notaları kaldırılsın mı?</p>'+btn('remove','Kaldır','danger')),
  remove:()=>{if(project.tracks.length<2)return;remember();project.tracks.splice(state.track,1);state.track=0;saveUI()},
- chord:()=>{state.chord=!state.chord;halt();render();toast(state.chord?'Akor açık. Aynı vuruşa ses ekle.':'Her tuştan sonra sonraki vuruşa geçilir.')},
+ chord:()=>{state.chord=!state.chord;halt();render();toast(state.chord?'Akor için şimdi Do, Mi ve Sol’e bas. Üçü aynı anda çalacak.':'Her tuştan sonra sonraki vuruşa geçilir.')},
  repeat:()=>{state.repeat=!state.repeat;historyMenu()},
  rest:()=>insert(null),stepBack:()=>seek(state.at-.25),stepNext:()=>seek(state.at+.25),
  beat:n=>seek(n),barBack:()=>seek((state.bar-1)*project.meter),barNext:()=>seek((state.bar+1)*project.meter),
@@ -627,7 +748,7 @@ document.addEventListener('keydown',e=>{
  const index='awsedftgyhujk'.indexOf(e.key.toLowerCase())
  if(e.key.length===1&&index>=0)press(12*(state.octave+1)+index)
 })
-dialog.addEventListener('close',()=>{if(!playing)Sound.stop()})
+dialog.addEventListener('close',()=>{if(!playing&&!dialog.open)Sound.stop()})
 new ResizeObserver(()=>{fitType();if(state.mode!=='studio'&&!playing&&!$('#app').hidden)paintSample()}).observe($('#app'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
 if(state.lesson)state.octave=lessonOctave()

@@ -1,12 +1,21 @@
 # Please Don’t Stop the Music
 
-İlk notanı duy, beş çizgi üzerindeki yerini gör, dört vuruşluk kendi ezgini yaz. Sandbox’a aktararak ikinci bir parti ekle ve iki çalgının birlikte nasıl duyulduğunu dinle.
+[Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
 
-- **Müzik eğitimi** bölümünde Başlangıç ve 50 ders var. Dersler menüsünden ünite seçebilir veya Sesli atölye ile altı adımda başlayabilirsin. Her derste dinleme, açıklama, soru ve nedenini anlatan bir cevap var. Örneğin seslerini sırayla çalarken uygulama bir sonraki notayı gösterir. Açıkla → Sözlük üzerinden 115 terim içinde arama yapıp ilgili derse gidebilirsin.
-- **Enstrümanlar** bölümünde 20 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. Tuşlardaki sesler cihazda sentezlenir. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
-- **Sandbox** bölümünde 48 partiye ve 128 ölçüye kadar çalışabilirsin. Bir vuruş seç ve klavyeden ses ekle. Akor açıkken aynı vuruşa başka notalar ekleyebilirsin. Çalgı yanındaki + düğmesi yeni parti oluşturur. Proje menüsünde üç hazır beste de var.
+Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluşturduğu müzik cümlesine **ezgi** denir.
 
-**Çevrimdışı kullanım** için web paketini bir klasöre çıkar ve `index.html` dosyasını aç. Kaynak depoda aynı dosya `web/index.html` altında. Bir tarayıcı yerel depolamayı sınırlandırabilir. Kalıcı bir kopya için Sandbox → Proje → Projeyi indir ile JSON dosyanı sakla. Proje dosyası aç ile geri yükle. İndir menüsünde MP3, WAV, MIDI ve MusicXML ile yazdırma ve PDF seçenekleri var. PDF için sistem yazıcısında PDF kaydını seç.
+1. **Örneği dinle** düğmesine dokun. Bir ses duyduğunda hangi tuşun yandığına bak.
+2. **Adım adım** bölümünde önce **Tek ses**, sonra **Bir ezgi** düğmesini dene. İleri’ye dokunup aynı üç sesi önce sırayla, sonra birlikte dinle.
+3. Ekrandaki piyanoda istediğin dört tuşa sırayla dokun. Her sesle birlikte yeni bir açıklama göreceksin. **Ezgimi dinle** ile dört sesi dinle ve “la la la la” diye mırıldan.
+4. Başka bir tuşa dokunarak son sesi değiştir. Bitiş nasıl değişti? **Düzenle** ile çaldıklarını Sandbox’a taşı.
+
+## Üç bölüm
+
+- **Müzik eğitimi** bölümünde başlangıçtan sonra 50 ders var. Her derste iki sesli örneği karşılaştırabilir, örneği kendin çalabilir ve cevabının nedenini öğrenebilirsin. Noktalı çizgiyle işaretlenmiş bir sözcüğe dokunarak anlamını öğrenebilirsin. **Adım adım → Sözlük** bölümünde 250 terim içinde arama yapıp ilgili derse geçebilirsin.
+- **Enstrümanlar → Nasıl çalarım?** bölümünde çalgıların neden farklı duyulduğunu keşfedebilirsin. Enstrümanlar bölümünde 20 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. Tuşlardaki sesler cihazda sentezlenir. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
+- **Sandbox → Adım adım** ilk çalgını seçip yanına yenisini eklemeyi gösterir. Her çalgının çaldığı bölüme parti denir. 48 partiye ve 128 ölçüye kadar çalışabilirsin. Bir vuruş seç ve klavyeden ses ekle. Akor açıkken aynı vuruşa başka notalar ekleyebilirsin. Çalgı yanındaki + düğmesi yeni parti oluşturur. Proje menüsünde üç hazır beste de var.
+
+**Çevrimdışı kullanım** için sürüm sayfasından yalnızca `index.html` dosyasını indir ve tarayıcıda aç. Alternatif olarak web ZIP dosyasını bir klasöre çıkar ve içindeki `index.html` dosyasını aç. Kaynak depoda aynı dosya `web/index.html` altında. Bir tarayıcı yerel depolamayı sınırlandırabilir. Kalıcı bir kopya için Sandbox → Proje → Projeyi indir ile JSON dosyanı sakla. Proje dosyası aç ile geri yükle. İndir menüsünde MP3, WAV, MIDI ve MusicXML ile yazdırma ve PDF seçenekleri var. PDF için sistem yazıcısında PDF kaydını seç.
 
 ## İndirilebilir uygulamalar
 
@@ -25,10 +34,13 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.1.0** ile ilk dört vuruş, dinleme kaydı ve kulak alıştırması geldi.
 - **v0.2.0** ile Batı müziğinden orkestrasyona giden 50 ders, 20 çalgı ve çok partili Sandbox eklendi.
 - **v0.3.0** ile sözlük, örneği çalarken geri bildirim, 3B metalofon, MP3, yazdırma, üç işletim sistemi paketi ve büyük yazı düzeni geldi.
+- **v0.4.0** ilk dört sesi tek tek açıklar. Başlangıç ve 50 ders için sesli karşılaştırmalar, genişletilmiş sözlük, çalgı ve Sandbox rehberleri ile tek dosyalı çevrimdışı sürüm eklendi.
 
 Bu sürümde 3B inceleme metalofonla sınırlı. Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri ve çeyrek vuruş adımlarını destekler. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
 
 ## Test ve yayın
+
+**Tek dosyalı sürüm** için Python 3 ile `python3 scripts/standalone.py` çalıştır. Uygulama, çevrimdışı sesler, yazı tipleri, atölye, lisanslar ve MP3 kodlayıcısı `dist/index.html` içinde bir araya gelir.
 
 **Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
 

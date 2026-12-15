@@ -101,8 +101,32 @@ async function run(browser, {width,height,mobile}) {
       };
     });
 
+    assert.equal(await locator('main h1').innerText(),'Ezgi nedir?');
+    assert.match(await locator('.copy').innerText(),/mırıldan/);
+    await press(locator('.copy .term').filter({hasText:/^ezgi$/i}));
+    assert.equal(await locator('#terms option:checked').innerText(),'Ezgi');
+    assert.match(await locator('#definition').innerText(),/mırıldan/);
+    await close();
+    await act('detail');
+    for (const id of ['a','b']) {
+      await act('hear-'+id,'dialog');
+      assert.equal(await locator('dialog [data-action="hear-'+id+'"]').getAttribute('aria-pressed'),'true');
+    }
+    assert.equal(await locator('dialog [data-action="hear-a"]').getAttribute('aria-pressed'),'false');
+    await act('goNext','dialog');
+    assert.equal(await locator('#popTitle').innerText(),'Ezgi ve akor');
+    await fits('Karşılaştır');
+    await close();
+
     const melody = [60,64,67,72];
-    for (const pitch of melody) await key(pitch);
+    for (const [i,pitch] of melody.entries()) {
+      await key(pitch);
+      assert.match(await locator('.copy').innerText(),[/nota/i,/porte/i,/vuruş/i,/ezgi/i][i]);
+      await fits('İlk dört ses '+(i+1));
+    }
+    await page.reload({waitUntil:'load'});
+    assert.match(await locator('.copy').innerText(),/mırıldan/);
+    assert.equal(await locator('[data-action="play"]').innerText(),'Ezgimi dinle');
     assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
     assert.match(await locator('#hint').innerText(),/4\s*\/\s*4/);
     await act('quiz');
@@ -117,6 +141,9 @@ async function run(browser, {width,height,mobile}) {
     await locator('main#studio').waitFor();
     assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
     await fits('Sandbox');
+    await act('guide');
+    assert.equal(await locator('#popTitle').innerText(),'Sandbox nedir?');
+    await close();
 
     await act('add');
     await locator('#family').selectOption('Telli çalgılar');
@@ -205,6 +232,9 @@ async function run(browser, {width,height,mobile}) {
     await press(locator('nav [data-mode="instrument"]'));
     await locator('main#instrument').waitFor();
     await fits('Enstrümanlar');
+    await act('guide');
+    assert.equal(await locator('#popTitle').innerText(),'Çalgı nedir?');
+    await close();
     if (features.model) {
       await act('model');
       await press(locator('[data-mm="split"]'));

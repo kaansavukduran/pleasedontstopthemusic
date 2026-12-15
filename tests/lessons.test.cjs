@@ -42,7 +42,8 @@ test('Üçlü örnek iki ölçü sürer, iki aksak kalıp yedi dörtlük süreye
   const triple = lessons.find(l => l.title.includes('Üçlü ölçü'));
   const irregular = lessons.find(l => l.title.includes('Aksak'));
   assert.equal(triple.meter, 3);
-  assert.equal(triple.notes.reduce((sum, note) => sum + (note.d ?? 1), 0), 6);
+  assert.deepEqual(Array.from(triple.notes, event => event.d ?? 1), [1, 1, 1, 3],
+    'İlk ölçü üç dörtlük, ikinci ölçü tek noktalı ikilik olmalı');
   assert.equal(irregular.meter, 7);
   assert.equal(irregular.notes.length, 14);
   assert.ok(irregular.notes.every(event => event.d === 0.5));
@@ -58,7 +59,7 @@ test('Dinleme örnekleri çalınabilir nota, akor ve suslarla 1–8 vuruş süre
     let audible = false;
     for (const event of notes) {
       const {n, d} = typeof event === 'number' || Array.isArray(event) ? {n: event, d: 1} : event;
-      assert.ok([0.5, 1, 2].includes(d), title);
+      assert.ok([0.5, 1, 2, 3].includes(d), title);
       beats += d;
       if (n === 0) continue;
       const pitches = Array.isArray(n) ? n : [n];
@@ -68,6 +69,18 @@ test('Dinleme örnekleri çalınabilir nota, akor ve suslarla 1–8 vuruş süre
     }
     assert.ok(audible && beats >= 1 && beats <= 8, title);
   }
+});
+
+test('Sekans sorusunun yanıtı örnekte duyulan küçük üçlülerle eşleşir', () => {
+  const {notes, choices, answer} = lessons.find(l => l.title === 'Sekans');
+  const names = {60: 'Do', 62: 'Re', 64: 'Mi', 65: 'Fa', 67: 'Sol', 69: 'La'};
+  const minor = [];
+  for (let i = 0; i < notes.length; i += 2) {
+    const [low, high] = notes.slice(i, i + 2);
+    if (high - low === 3) minor.push(names[low] + '–' + names[high]);
+  }
+  assert.deepEqual(minor, ['Re–Fa', 'Mi–Sol']);
+  assert.equal(choices[answer], minor.join(' ve '));
 });
 
 test('Heksatonik döngüde her geçiş tek bir sesi yarım ses kaydırır ve ilk akora döner', () => {

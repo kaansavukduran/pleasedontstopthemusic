@@ -3,9 +3,39 @@ on:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      web_tag:
+        description: Yalnızca web sürümü olan eski etiket (normal paketlemede boş bırak)
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
+  archive:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.web_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: İlk web sürümlerinin arşivini yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.web_tag }}
+        run: |
+          [[ "$TAG" == v0.1.0 || "$TAG" == v0.2.0 ]]
+          version=$(git show "refs/tags/$TAG:VERSION")
+          [[ "$TAG" == "v$version" ]]
+          archive="pleasedontstopthemusic-$version.zip"
+          git archive -o "$archive" "refs/tags/$TAG:web"
+          unzip -t "$archive"
+          gh release create "$TAG" --verify-tag --prerelease \
+            --title "Please Don’t Stop the Music $TAG" \
+            --notes "Web arşivini indir, klasöre çıkar ve index.html dosyasını tarayıcıda aç. Daha yeni dersler için https://kaansavukduran.github.io/pleasedontstopthemusic/ adresini kullan." "$archive"
   bundle:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -31,6 +61,7 @@ jobs:
       - name: Web paketi
         run: |
           mkdir artifacts
+          python3 scripts/standalone.py artifacts/index.html
           git archive -o "artifacts/pleasedontstopthemusic-$PDM_VERSION.zip" HEAD:web
       - name: Linux AppImage ve taşınabilir Windows
         working-directory: desktop
@@ -47,7 +78,7 @@ jobs:
           cp android/out/*-debug.apk artifacts/
       - name: Dosya özetleri
         working-directory: artifacts
-        run: sha256sum *.zip *.AppImage *.exe *.apk > SHA256SUMS
+        run: sha256sum index.html *.zip *.AppImage *.exe *.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: packages
@@ -70,5 +101,7 @@ jobs:
           sha256sum --check SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
             --title "Please Don’t Stop the Music $GITHUB_REF_NAME" \
-            --notes "Web ZIP, Linux AppImage ve Windows taşınabilir EXE tüm içeriği içerir. EXE imzasızdır. Android APK her derlemede yeni bir deneme anahtarıyla imzalanır. Farklı imzalı sürüme geçmeden önce bestenizi proje olarak indirin." \
-            SHA256SUMS *.zip *.AppImage *.exe *.apk
+            --notes "Dersler https://kaansavukduran.github.io/pleasedontstopthemusic/ adresinde. Çevrimdışı kullanım için yalnızca index.html dosyasını indirip tarayıcıda açabilirsin.
+
+          Linux için AppImage dosyasına çalıştırma izni ver. Windows için imzasız taşınabilir EXE dosyasını aç. Android 8 ve üzeri için APK her derlemede yeni bir deneme anahtarıyla imzalanır. Eski uygulamayı kaldırmadan önce Sandbox → Proje → Projeyi indir ile her besteni yedekle. ZIP dosyasını kullanıyorsan arşivi bir klasöre çıkarıp index.html dosyasını aç." \
+            SHA256SUMS index.html *.zip *.AppImage *.exe *.apk
