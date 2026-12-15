@@ -218,7 +218,7 @@ function show(){
  buttons[3].textContent=step===2?'Mi♭':'';
  explain();labelPlay();draw()
 }
-function go(d){stop();if((d===1&&step===5)||(d===-1&&step===0)){if(melody.length===4){try{localStorage.setItem("pdm.phrase", JSON.stringify(melody.map(p=>p+60)))}catch{}} location.href="../index.html";return;}step=(step+d)%6;detail=false;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
+function go(d){stop();if((d===1&&step===5)||(d===-1&&step===0)){if(melody.length===4){try{localStorage.setItem("pdm.phrase", JSON.stringify(melody.map(p=>p+60)))}catch{}} location.href="../index.html"+(melody.length===4?"?ezgi="+melody.map(p=>p+60).join(","):"");return;}step=(step+d)%6;detail=false;chunk=0;position=0;if(step===3)heard=answered=false;show();el('title').focus({preventScroll:true})}
 el('prev').onclick=()=>go(-1);el('next').onclick=()=>go(1);
 el('explain').onclick=()=>{if(large){chunk=(chunk+1)%4}else detail=!detail;explain()};
 el('reset').onclick=reset;el('play').onclick=play;el('up').onclick=()=>choose(true);el('down').onclick=()=>choose(false);

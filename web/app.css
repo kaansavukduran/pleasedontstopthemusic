@@ -199,3 +199,47 @@ dialog{padding:11px 15px;width:min(530px,96vw)}.dialogBody{gap:6px;margin:6px 0}
 .caption button{color:#913409;background:#ffedd6;border-color:#ddbb95;font-size:.8rem;min-height:32px;padding:1px 5px;gap:2px;white-space:nowrap}
 .caption button svg{width:16px}
 .caption button:hover:not(:disabled){background:#f4d9bb}
+#termQuery{flex:1}#terms{width:60%}
+@media(max-width:420px){.dialogBody .row:has(#terms){flex-wrap:wrap}#terms{width:100%}.foot a.button{font-size:.84rem;padding-inline:10px}}
+@media(orientation:landscape) and (max-width:725px){.foot a.button{font-size:.74rem;padding-inline:6px}.foot{gap:4px}}
+/* A larger preferred font needs room for the explanation and the instrument together. */
+.large-type .reminder,.large-type .channel .small{display:none}
+.large-type .panel{gap:8px;padding-top:6px}
+.large-type .brand{font-size:min(1.1rem,1.6vw)}
+.large-type nav button{font-size:min(.95rem,1.65vw)}
+.large-type h1{font-size:min(1.65rem,2.4vw)}
+.large-type .copy{font-size:min(1.05rem,1.65vw);line-height:1.35;margin-top:6px}
+.large-type .topline,.large-type .topline button,.large-type .foot button,.large-type .foot a,.large-type .actions button,.large-type .tools button,.large-type .channel,.large-type #cursor,.large-type .row button,.large-type .paper button,.large-type .key,.large-type #studio select,.large-type .paper .spread,.large-type #hint,.large-type .empty{font-size:min(.9rem,1.4vw)}
+.large-type .instrumentTabs{display:grid;grid-template-columns:1fr 1fr}
+.large-type dialog{padding:12px 15px}
+.large-type dialog h2{font-size:min(1.4rem,27px)}
+.large-type dialog .dialogBody{margin-block:9px;gap:8px}
+.large-type dialog p,.large-type dialog .small{font-size:min(1rem,21px)}
+.large-type dialog button,.large-type dialog .button,.large-type dialog select,.large-type dialog input,.large-type dialog label,.large-type dialog .micro{font-size:min(.95rem,18px)}
+@media(max-width:920px) and (orientation:portrait){
+ .large-type .brand,.large-type .rail,.large-type .paper:not(.editor) .spread{display:none}
+ .large-type .paper:not(.editor){grid-template-rows:minmax(0,1fr) auto}
+ .large-type .panel{padding-top:2px;gap:3px}
+ .large-type .stage{padding-block:4px 10px}
+ .large-type header{padding-inline:4px}
+ .large-type nav button{font-size:min(.86rem,3.8vw);padding-inline:3px}
+ .large-type .copy{font-size:min(1rem,5vw,3dvh);line-height:1.35}
+ .large-type h1{font-size:min(1.4rem,6.4vw)}
+ .large-type .topline,.large-type .topline button,.large-type .foot button,.large-type .foot a,.large-type .actions button,.large-type .tools button,.large-type .channel,.large-type #cursor,.large-type .row button,.large-type .paper button,.large-type .key,.large-type #studio select,.large-type #hint,.large-type .empty{font-size:min(.9rem,4vw)}
+ .large-type .actions{gap:4px;flex-wrap:nowrap}
+ .large-type .instrumentTabs{display:flex}
+ .large-type .instrumentTabs button{font-size:min(.86rem,3.7vw);padding-inline:6px}
+ .large-type #studio .tools [data-action=play]{font-size:0;gap:0;width:var(--tap)}
+ .large-type dialog button,.large-type dialog .button,.large-type dialog select,.large-type dialog input,.large-type dialog label,.large-type dialog .micro{font-size:min(.95rem,4.4vw,20px)}
+}
+#practiceOctave{width:80px;font-size:.9rem}
+.large-type #studio h1{font-size:min(1.45rem,2.25vw);line-height:1.45}
+@media(max-width:420px),(orientation:landscape) and (max-width:725px){
+#practiceOctave{width:66px;font-size:.84rem;padding-inline:4px}
+}
+@media(orientation:landscape) and (max-width:920px){
+.large-type .copy{font-size:clamp(13px,1.96vw,18px)}
+.large-type h1{font-size:clamp(16px,2.55vw,23px)}
+.large-type .instrumentTabs button,.large-type .foot button,.large-type .foot a,.large-type .topline button,.large-type .topline span,.large-type .actions button,.large-type .tools button,.large-type .channel,.large-type #cursor,.large-type .row button,.large-type .paper button,.large-type .key,.large-type #studio select,.large-type #hint,.large-type .empty,.large-type nav button{font-size:clamp(12px,1.76vw,16px)}
+.large-type dialog p,.large-type dialog .small{font-size:16px}
+}

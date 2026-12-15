@@ -19,10 +19,35 @@ async function run(browser, {width,height,mobile}) {
     acceptDownloads:true, reducedMotion:'reduce', locale:'tr-TR'
   });
   const page = await context.newPage();
+  if (process.env.PDM_OFFLINE_WEB) {
+    // A mock server exposes only the files extracted from the ZIP, including
+    // lazy-loaded scripts. The browser cannot fall back to a network service.
+    const path = require('node:path');
+    const root = path.resolve(process.env.PDM_OFFLINE_WEB);
+    const base = new URL('.',url);
+    await context.setOffline(true);
+    await context.route('**/*',async route=>{
+      const request = new URL(route.request().url());
+      if (request.origin!==base.origin || !request.pathname.startsWith(base.pathname)) {
+        return route.abort();
+      }
+      const relative = decodeURIComponent(request.pathname.slice(base.pathname.length));
+      const asset = path.resolve(root,relative || 'index.html');
+      if (!asset.startsWith(root+path.sep) || !existsSync(asset)) {
+        return route.fulfill({status:404});
+      }
+      return route.fulfill({path:asset});
+    });
+  }
   page.setDefaultTimeout(6000);
   const errors = [];
   const optional = [];
   page.on('pageerror', e => errors.push(e.message));
+  page.on('response', response => {
+    if (response.status() >= 400 && ['script','stylesheet','font'].includes(response.request().resourceType())) {
+      errors.push(response.status()+' '+response.url());
+    }
+  });
   const locator = selector => page.locator(selector);
   const press = item => mobile ? item.tap() : item.click();
   const act = (action, scope='') => press(locator(scope+' [data-action="'+action+'"]'));
@@ -67,11 +92,14 @@ async function run(browser, {width,height,mobile}) {
     await page.evaluate(() => document.fonts.ready);
     await locator('main#learn .key').first().waitFor();
     await fits('Ders');
-    const features = await page.evaluate(() => ({
-      mp3:typeof window.Exports?.mp3==='function',
-      glossary:!!window.Glossary,
-      model:typeof window.openInstrumentModel==='function'
-    }));
+    const features = await page.evaluate(() => {
+      const linked = file => Array.from(document.scripts).some(s => s.src && new URL(s.src).pathname.endsWith('/'+file));
+      return {
+        mp3:linked('exports.js') || typeof window.Exports?.mp3==='function',
+        glossary:linked('glossary.js') || !!window.Glossary,
+        model:linked('model/model.js') || typeof window.openInstrumentModel==='function'
+      };
+    });
 
     const melody = [60,64,67,72];
     for (const pitch of melody) await key(pitch);
@@ -129,6 +157,7 @@ async function run(browser, {width,height,mobile}) {
     await act('confirm','dialog');
     assert.equal(await locator('main h1').innerText(),title);
     assert.deepEqual(JSON.parse((await download('json')).buffer.toString()),project);
+    await fits('Yüklenen beste');
 
     const midi = (await download('midi')).buffer;
     assert.equal(midi.toString('ascii',0,4),'MThd');
@@ -156,7 +185,22 @@ async function run(browser, {width,height,mobile}) {
       assert.match(await locator('#popTitle').innerText(),/sözlük|sözlüğü/i);
       assert.ok((await locator('dialog .dialogBody').innerText()).length>10);
       await close();
-      optional.push('sözlük');
+      await press(locator('nav [data-mode="learn"]'));
+      await act('after');
+      for (const pitch of [60,67,60]) await key(pitch);
+      assert.match(await locator('#hint').innerText(),/Tüm sesleri/);
+      await act('detail');
+      await act('dictionary','dialog');
+      await locator('#termQuery').fill('heksatonik');
+      assert.equal(await locator('#terms option').count(),1);
+      await act('related','dialog');
+      assert.match(await locator('main h1').innerText(),/Heksatonik/);
+      await act('after');
+      await act('send');
+      await act('confirm','dialog');
+      assert.equal(await locator('#part option').count(),3);
+      await fits('Yaylı üçlüsü');
+      optional.push('sözlük, pratik, yaylı üçlüsü');
     }
     await press(locator('nav [data-mode="instrument"]'));
     await locator('main#instrument').waitFor();

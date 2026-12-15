@@ -1,0 +1,25 @@
+{
+  "name": "pleasedontstopthemusic",
+  "private": true,
+  "version": "0.3.0",
+  "desktopName": "pleasedontstopthemusic.desktop",
+  "repository": "github:kaansavukduran/pleasedontstopthemusic",
+  "description": "Müzik teorisi, enstrümanlar ve beste atölyesi",
+  "main": "main.cjs",
+  "author": "kaansavukduran",
+  "homepage": "https://github.com/kaansavukduran/pleasedontstopthemusic",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test policy.test.cjs",
+    "verify": "node verify.cjs",
+    "dist": "electron-builder --config electron-builder.cjs --linux AppImage --win portable --x64 --publish never",
+    "dist:linux": "electron-builder --config electron-builder.cjs --linux AppImage --x64 --publish never",
+    "dist:win": "electron-builder --config electron-builder.cjs --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,74 @@
+name: Uygulama paketleri
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Sürümü denetle ve testleri çalıştır
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "v$version" ]]
+          echo "PDM_VERSION=$version" >> "$GITHUB_ENV"
+          node --test tests/*.test.cjs desktop/policy.test.cjs android/tests/downloads.cjs
+          node web/model/check.cjs
+      - name: Web paketi
+        run: |
+          mkdir artifacts
+          git archive -o "artifacts/pleasedontstopthemusic-$PDM_VERSION.zip" HEAD:web
+      - name: Linux AppImage ve taşınabilir Windows
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run dist
+          npm run verify
+          cp dist/*.AppImage dist/*.exe ../artifacts/
+      - name: Android deneme paketi
+        run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          PDM_VERSION_CODE="$GITHUB_RUN_NUMBER" ./android/build.sh debug
+          cp android/out/*-debug.apk artifacts/
+      - name: Dosya özetleri
+        working-directory: artifacts
+        run: sha256sum *.zip *.AppImage *.exe *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/
+          if-no-files-found: error
+  release:
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - name: GitHub ön sürümünü oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "Please Don’t Stop the Music $GITHUB_REF_NAME" \
+            --notes "Web ZIP, Linux AppImage ve Windows taşınabilir EXE tüm içeriği içerir. EXE imzasızdır. Android APK her derlemede yeni bir deneme anahtarıyla imzalanır. Farklı imzalı sürüme geçmeden önce bestenizi proje olarak indirin." \
+            SHA256SUMS *.zip *.AppImage *.exe *.apk

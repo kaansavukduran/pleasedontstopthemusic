@@ -1,0 +1,6 @@
+/out/
+/build/
+/.debug/
+*.keystore
+*.jks
+*.p12

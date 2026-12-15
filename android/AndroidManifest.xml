@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.kaansavukduran.pleasedontstopthemusic">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:label="Please Don’t Stop the Music"
+                 android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar"
+                 android:allowBackup="false" android:usesCleartextTraffic="false"
+                 android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false">
+        <activity android:name="com.kaansavukduran.pleasedontstopthemusic.MusicActivity"
+                  android:exported="true" android:windowSoftInputMode="adjustResize"
+                  android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode|screenLayout">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

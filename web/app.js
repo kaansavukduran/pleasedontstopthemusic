@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.2.0'
+const VERSION='0.3.0'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -55,6 +55,7 @@ function changeMode(mode){
  halt()
  dialog.close()
  state.mode=mode
+ practiceIndex=0
  state.octave=mode==='instrument'?defaultOctave(inst()):mode==='studio'?octaveForTrack():lessonOctave()
  render()
 }
@@ -72,6 +73,14 @@ const getInstrument=id=>instruments.find(i=>i.id===id)||instruments[0]
 const state={mode:'learn',lesson:Math.max(0,Math.min(list.length-1,+read('lesson',0)||0)),complete:new Set(read('done',[])),
  instrument:'piano',topic:0,octave:4,track:0,bar:0,at:0,duration:1,chord:false,repeat:false,velocity:.8}
 let phrase=read('phrase',[])
+const fromWorkshop=new URLSearchParams(location.search).get('ezgi')
+if(fromWorkshop&&/^(6[0-9]|7[0-2])(,(6[0-9]|7[0-2])){3}$/.test(fromWorkshop)){
+ phrase=fromWorkshop.split(',').map(Number)
+ state.lesson=0
+ save('lesson',0);save('phrase',phrase)
+ try{history.replaceState(null,'',location.pathname)}catch{}
+}
+let practiceIndex=0
 if(!Array.isArray(phrase)||phrase.length>4||!phrase.every(n=>Number.isInteger(n)&&n>=12&&n<=119))phrase=[]
 let project
 try{project=Score.validate(read('project',Score.create()),instruments)}catch{project=Score.create()}
@@ -132,7 +141,7 @@ function keysMark(target=[],active=[]){
 let playing=false,clock=0,lightTime=0
 function startLabel(){
  if(state.mode==='studio')return 'Çal'
- if(state.mode==='instrument')return 'Dinle'
+ if(state.mode==='instrument'||state.lesson)return 'Dinle'
  return state.lesson===0&&phrase.length?'Ezgimi dinle':'Örneği dinle'
 }
 function playerLabel(){
@@ -154,6 +163,7 @@ function paintSample(active=-1){
  const size=chords?(small?2:4):small?4:8
  const pages=Math.ceil(events.length/size)
  if(active>=0)pageStart=Math.floor(active/size)*size
+ pageStart=Math.floor(pageStart/size)*size
  if(pageStart>=events.length)pageStart=0
  const displayed=events.slice(pageStart,pageStart+size)
  const hideNames=chords&&small
@@ -167,11 +177,16 @@ function paintSample(active=-1){
  else hint.textContent=hint.dataset.text
  keysMark(displayed.flatMap(n=>n.ps),events[active]?.ps||[])
 }
+function audible(p){
+ const solo=p.tracks.some(t=>t.solo)
+ return p.tracks.some(t=>!t.mute&&t.volume>0&&(!solo||t.solo)&&t.notes.some(n=>n.velocity>0))
+}
 function play(){
  if(playing){halt();if(state.mode!=='studio')paintSample();return}
+ practiceIndex=0
  const studio=state.mode==='studio'
  const p=studio?project:sample()
- if(!p.tracks.some(t=>!t.mute&&t.notes.length&&(!p.tracks.some(k=>k.solo)||t.solo))){
+ if(!audible(p)){
   toast('Dinlemek için açık bir partiye nota ekle.');return
  }
  playing=true
@@ -206,7 +221,11 @@ function play(){
    }
  }catch(e){halt();toast(e.message)}
 }
+function fitType(){
+ $('#app').classList.toggle('large-type',parseFloat(getComputedStyle(document.documentElement).fontSize)>19)
+}
 function render(){
+ fitType()
  pageStart=0
  const main=$('main')
  main.id=state.mode
@@ -225,17 +244,18 @@ function render(){
  topicNames.map((name,index)=>btn('topic:'+index,name,'','','aria-pressed="'+(index===state.topic)+'"')).join('')
  const reminder=learn?'<div class="reminder"><b>Dinle ve dene</b>'+esc(l.detail)+'</div>':
  '<div class="reminder"><b>Ses aralığı</b>'+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)+'<br>Çalgının duyulan seslerini klavyede dene.</div>'
- const material=learn?btn('before','Geri','','left',state.lesson===0?'disabled':'')+btn('after',state.lesson===lessons.length?'Bitir':'Devam '+ico('right'),'primary'):
- (typeof openInstrumentModel==='function'?btn('model','3B model','','box'):btn('instruments','Çalgılar','','menu'))+btn('use','Parti ekle','primary','add')
- const hint=learn?(state.lesson?'Tuşlara basarak örneği dene.':phrase.length?phrase.length+' / 4 vuruş · '+(phrase.length===4?'Ezgin hazır.':'Bir ses daha seç.'):'İlk sesini seç.'):
+ const material=learn?(state.lesson?btn('before','Geri','','left'):'<a class="button" href="giris/index.html">Sesli atölye</a>')+btn('after',state.lesson===lessons.length?'Bitir':'Devam '+ico('right'),'primary'):
+ (btn('model','3B metalofon','','box'))+btn('use','Parti ekle','primary','add')
+ const hint=learn?(state.lesson?'Örnekteki sesleri sırayla dene.':phrase.length?phrase.length+' / 4 vuruş · '+(phrase.length===4?'Ezgin hazır.':'Bir ses daha seç.'):'İlk sesini seç.'):
  'Ses aralığı · '+Notation.name(i.low,true)+' – '+Notation.name(i.high,true)
  const showUndo=learn&&!state.lesson&&phrase.length
  const buttons=btn('play',startLabel(),'white','play')+
+ ((!learn||state.lesson)?select('practiceOctave','Klavyenin ilk notası',Array.from({length:9},(_,oct)=>[oct,'Do'+oct]),state.octave):'')+
  (showUndo?square('backNote','Son sesi geri al','undo','plain'):'')+
  btn('send','Sandbox'+ico('right'),'plain right accent')
  main.innerHTML='<aside class="panel"><div><div class="topline">'+header+'</div>'+rail+'</div>'+
  '<section><h1 class="titleline">'+esc(learn?l.title:i.name)+'</h1><p class="copy">'+esc(explanation)+'</p><div class="'+(learn?'actions':'instrumentTabs actions')+'">'+actions+'</div></section>'+reminder+'</aside>'+
- '<section class="stage"><div class="paper"><div class="spread"><b>'+esc(learn?(state.lesson?'Nota örneği':phrase.length?'Benim ezgim':'Sol · Mi · Re · Do'):i.name)+'</b><span>'+esc(learn?'Piyano':'Çalma örneği')+' · '+practice().bpm+' BPM</span></div>'+
+ '<section class="stage"><div class="paper"><div class="spread"><b>'+esc(learn?(state.lesson?'Nota örneği':phrase.length?'Benim ezgim':'Sol · Mi · Re · Do'):i.name)+'</b><span>'+esc(learn?(l.title==='Motiften topluluğa'?'Yaylı üçlüsü':'Piyano'):'Çalma örneği')+' · '+practice().bpm+' BPM</span></div>'+
  '<div id="score"></div><div class="caption"><span id="hint" role="status" data-text="'+esc(hint)+'">'+esc(hint)+'</span>'+btn('pageScore','','','','aria-label="Sonraki nota grubu" hidden')+'</div></div><div class="tools">'+buttons+'</div>'+keyboard()+'</section><div class="foot">'+material+'</div>'
  paintSample()
  document.title=(learn?l.title:i.name)+' · Please Don’t Stop the Music'
@@ -247,7 +267,7 @@ function chooseLesson(idx){
 function lessonCatalog(){
  const groups=[...new Set(list.map(l=>l.unit))]
  const unit=current().unit
- function load(u){
+ function load(u,last=false){
    const entries=list.map((l,n)=>[n,l]).filter(([,l])=>l.unit===u)
    const size=innerHeight<500?2:4
    function page(j){
@@ -256,16 +276,16 @@ function lessonCatalog(){
        (u===intro.unit?'<a class="button" href="giris/index.html">Sesli atölye · 6 adım</a>':'')
      pop('Dersler',html,'<div class="spread">'+square('prevList','Önceki sayfa','prev')+'<span class="small">'+state.complete.size+' soru doğru</span>'+square('nextList','Sonraki sayfa','next')+'</div>')
      $('#unit').onchange=e=>load(e.target.value)
-     pageControls(j,entries.length,size,page)
+     const prev=$('[data-action=prevList]'),next=$('[data-action=nextList]'),index=groups.indexOf(u)
+     prev.disabled=j===0&&index===0
+     next.disabled=j+size>=entries.length&&index===groups.length-1
+     prev.onclick=()=>j>0?page(j-size):load(groups[index-1],true)
+     next.onclick=()=>j+size<entries.length?page(j+size):load(groups[index+1])
    }
-   page(0)
+   const start=last?entries.length-1:Math.max(0,entries.findIndex(([n])=>n===state.lesson))
+   page(Math.floor(start/size)*size)
  }
  load(unit)
-}
-function pageControls(j,n,size,page){
- const prev=$('[data-action=prevList]'),next=$('[data-action=nextList]')
- prev.disabled=j===0;next.disabled=j+size>=n
- prev.onclick=()=>page(j-size);next.onclick=()=>page(j+size)
 }
 function quiz(){
  const l=current()
@@ -302,7 +322,19 @@ function press(pitch){
  }else{
    paintSample()
    const outside=!learn&&(pitch<inst().low||pitch>inst().high)
-   $('#hint').textContent=Notation.name(pitch,true)+(outside?' · Çalgının olağan ses alanı dışında.':' · '+Math.round(440*2**((pitch-69)/12))+' Hz')
+   const tones=Notation.events(practice().notes).flatMap((e,i)=>e.ps.map(p=>({p,i})))
+   if(learn&&tones.length){
+     const expected=tones[practiceIndex%tones.length]
+     paintSample(expected.i)
+     if(pitch===expected.p){
+       practiceIndex=(practiceIndex+1)%tones.length
+       $('#hint').textContent=practiceIndex?'Doğru · Sırada '+Notation.name(tones[practiceIndex].p,true):'Tüm sesleri sırayla çaldın.'
+     }else{
+       const nextOct=Math.floor(expected.p/12)-1
+       const outside=pitch!==expected.p&&(expected.p<(state.octave+1)*12||expected.p>(state.octave+2)*12)
+       $('#hint').textContent=(outside?'Do'+nextOct+' seç · ':'')+Notation.name(expected.p,true)+' sesini dene.'
+     }
+   }else $('#hint').textContent=Notation.name(pitch,true)+(outside?' · Aralık dışında.':' · '+Math.round(440*2**((pitch-69)/12))+' Hz')
  }
  const key=$('[data-note="'+pitch+'"]')
  key?.classList.add('lit');setTimeout(()=>key?.classList.remove('lit'),280)
@@ -469,15 +501,15 @@ function analysis(i=0){
 }
 function exportMenu(){
  const kinds=[['wav','WAV'],['midi','MIDI'],['musicxml','MusicXML'],['json','Proje dosyası']]
- if(window.Exports)kinds.unshift(['mp3','MP3'],['print','Yazdır / PDF'])
+ kinds.unshift(['mp3','MP3'],['print','Yazdır / PDF'])
  pop('İndir',select('fileKind','Dosya türü',kinds,kinds[0][0])+'<p class="small">Proje dosyası tüm partileri ve ayarları korur. Sesi, MIDI’yi ve MusicXML’i dinlediğin partilerden oluştururuz.</p>'+
- btn('saveFile','Hazırla','primary','download')+(window.Exports?'<div class="micro">MP3 · LAME / lamejs · LGPL 3.0</div>':''))
+ btn('saveFile','Hazırla','primary','download')+'<div class="micro">MP3 · LAME / lamejs · LGPL 3.0</div>')
 }
 async function download(kind){
  try{
-   if(kind==='print'){dialog.close();Exports.print(project);return}
    const p=Score.validate(project,instruments)
-   if(!p.tracks.some(t=>t.notes.length)&&kind!=='json')throw Error('Önce bir nota ekle.')
+   if(kind!=='json'&&!audible(p))throw Error('Çıktı almak için sesi açık bir partiye nota ekle.')
+   if(kind==='print'){dialog.close();Exports.print(p);return}
    pop('Hazırlanıyor','<p>'+esc(p.title)+'</p>')
    const file=kind==='json'?new Blob([JSON.stringify(p)],{type:'application/json'}):
     kind==='mp3'?await Exports.mp3(p):await Sound[kind](p)
@@ -499,17 +531,43 @@ $('#upload').onchange=async e=>{
 }
 
 
+function dictionary(){
+ const first=Glossary.findIndex(g=>g.lesson===state.lesson)
+ pop('Müzik sözlüğü','<div class="row"><input id="termQuery" aria-label="Terim ara" placeholder="Terim ara" type="search" autocomplete="off">'+
+ select('terms','Terim',Glossary.map((g,i)=>[i,g.term]),Math.max(first,0))+'</div><p id="definition" aria-live="polite"></p>',
+ '<div class="spread">'+square('priorTerm','Önceki terim','prev')+btn('related','Derse git','primary')+square('nextTerm','Sonraki terim','next')+'</div>')
+ const query=$('#termQuery'),terms=$('#terms'),link=$('[data-action=related]')
+ const back=$('[data-action=priorTerm]'),next=$('[data-action=nextTerm]')
+ function show(){
+   const entry=Glossary[terms.value]
+   $('#definition').textContent=entry?entry.text:'Eşleşme yok. Terimin ilk birkaç harfini yaz.'
+   link.textContent=entry?entry.lesson+'. derse git':'Derse git'
+   link.disabled=!entry
+   link.onclick=()=>chooseLesson(entry.lesson)
+   back.disabled=terms.selectedIndex<=0
+   next.disabled=terms.selectedIndex+1>=terms.length
+ }
+ back.onclick=()=>{terms.selectedIndex--;show()}
+ next.onclick=()=>{terms.selectedIndex++;show()}
+ const normalize=str=>str.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
+ query.oninput=()=>{
+  const q=normalize(query.value.trim())
+  const matches=Glossary.map((g,i)=>[i,g.term]).filter(([,name])=>normalize(name).includes(q))
+  terms.innerHTML=options(matches,matches[0]?.[0]);show()
+ }
+ terms.onchange=show;show()
+}
 function help(){
  pop('Müzik okulu · '+VERSION,'<p class="small">Bilgisayarda A S D F G H J K beyaz tuşları, W E T Y U siyah tuşları çalar. Boşluk ile dinle. İlerlemen ve son besten bu cihazda saklanır.</p>'+
  '<a href="giris/index.html" class="button">Sesli atölye</a>'+
- (window.Glossary?btn('dictionary','Müzik sözlüğü'):'')+
+ btn('dictionary','Müzik sözlüğü · 115 terim')+
  '<p class="micro">Noto · Google OFL 1.1 · Dinleme kaydı TimGM6mb, Tim Brechbill ve David Bolton · FluidSynth</p>')
 }
 const actions={
- help,close:()=>dialog.close(),play,quiz,answer,catalog:lessonCatalog,lesson:chooseLesson,
+ help,dictionary,close:()=>dialog.close(),play,quiz,answer,catalog:lessonCatalog,lesson:chooseLesson,
  before:()=>chooseLesson(state.lesson-1),
  after:()=>state.lesson===list.length-1?pop('Derslerin sonu','<p>Son parçayı kendi düzenlemene dönüştür. Viyolanın girişini bir vuruş kaydırıp etkisini dinle.</p>'+btn('send','Sandbox’ta aç','primary')):chooseLesson(state.lesson+1),
- detail:()=>pop(current().title,'<p>'+esc(current().detail)+'</p>'+btn('close','Deneyeceğim','primary')),
+ detail:()=>pop(current().title,'<p>'+esc(current().detail)+'</p>'+'<div class="row">'+btn('dictionary','Sözlük')+btn('close','Deneyeceğim','primary')+'</div>'),
  backNote:()=>{halt();phrase.pop();save('phrase',phrase);render()},
  instruments:()=>chooseInstrument(),topic:n=>{state.topic=n;render()},
  pick:()=>{state.instrument=$('#instrument').value;state.topic=0;changeMode('instrument')},
@@ -558,7 +616,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const id=e.target.id,val=+e.target.value
  if(id==='part'){state.track=val;state.at=state.bar*project.meter;changeMode('studio')}
- if(id==='octave'){halt();state.octave=val;render()}
+ if(id==='octave'||id==='practiceOctave'){halt();state.octave=val;render()}
  if(id==='duration'){state.duration=val}
  if(id==='volume'){remember();track().volume=val;persist();drawEditor()}
 })
@@ -570,8 +628,12 @@ document.addEventListener('keydown',e=>{
  if(e.key.length===1&&index>=0)press(12*(state.octave+1)+index)
 })
 dialog.addEventListener('close',()=>{if(!playing)Sound.stop()})
-new ResizeObserver(()=>{if(state.mode!=='studio'&&!playing&&!$('#app').hidden)paintSample()}).observe($('#app'))
+new ResizeObserver(()=>{fitType();if(state.mode!=='studio'&&!playing&&!$('#app').hidden)paintSample()}).observe($('#app'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
 if(state.lesson)state.octave=lessonOctave()
+const typeSize=document.createElement('div')
+typeSize.style.cssText='width:1rem;position:absolute;pointer-events:none;visibility:hidden;top:0'
+document.body.append(typeSize)
+new ResizeObserver(fitType).observe(typeSize)
 $('.help').innerHTML=ico('help')
 render()
