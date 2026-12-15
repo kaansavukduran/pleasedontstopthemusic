@@ -22,6 +22,7 @@ jobs:
       - run: node --test tests/*.test.cjs
       - name: Yeni derslerle aynı sürümdeki kod ve stilleri yükle
         run: |
+          cp -R docs/ornekler web/
           sed -Ei "s/((src|href)=\"[^\"]+\.(js|css))\"/\1?v=$GITHUB_SHA\"/g" web/index.html web/giris/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

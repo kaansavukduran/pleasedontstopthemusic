@@ -4,6 +4,12 @@
 
 Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluşturduğu müzik cümlesine **ezgi** denir.
 
+[7,5 saniyelik piyano örneğini dinle](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/tek-ses-ezgi-akor.mp3). Önce tek bir ses duyacaksın. Ardından Do, Mi ve Sol sırayla çalacak. Bu kısa bir ezgi. Sonunda aynı üç sesi birlikte duyacaksın. Buna **akor** denir.
+
+## İlk ders
+
+[Telefondaki görünüm](docs/ornekler/telefon.png) · [Bilgisayardaki görünüm](docs/ornekler/bilgisayar.png)
+
 1. **Örneği dinle** düğmesine dokun. Bir ses duyduğunda hangi tuşun yandığına bak.
 2. **Adım adım** bölümünde önce **Tek ses**, sonra **Bir ezgi** düğmesini dene. İleri’ye dokunup aynı üç sesi önce sırayla, sonra birlikte dinle.
 3. Ekrandaki piyanoda istediğin dört tuşa sırayla dokun. Her sesle birlikte yeni bir açıklama göreceksin. **Ezgimi dinle** ile dört sesi dinle ve “la la la la” diye mırıldan.
@@ -35,6 +41,7 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.2.0** ile Batı müziğinden orkestrasyona giden 50 ders, 20 çalgı ve çok partili Sandbox eklendi.
 - **v0.3.0** ile sözlük, örneği çalarken geri bildirim, 3B metalofon, MP3, yazdırma, üç işletim sistemi paketi ve büyük yazı düzeni geldi.
 - **v0.4.0** ilk dört sesi tek tek açıklar. Başlangıç ve 50 ders için sesli karşılaştırmalar, genişletilmiş sözlük, çalgı ve Sandbox rehberleri ile tek dosyalı çevrimdışı sürüm eklendi.
+- **v0.4.1** kaydettiğin dört sesle derse döndüğünde “ezgin” sözcüğüne dokunarak tanımı tekrar açmanı sağlar.
 
 Bu sürümde 3B inceleme metalofonla sınırlı. Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri ve çeyrek vuruş adımlarını destekler. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
 

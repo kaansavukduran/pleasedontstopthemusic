@@ -7,10 +7,10 @@ Masaüstü kabuğu, aynı sürümdeki `web/` dizinini Electron'un yerel uygulama
 Windows'ta taşınabilir EXE'yi çift tıklayın. Linux'ta AppImage dosyasını çalıştırılabilir yapın ve açın. FUSE bulunmayan sistemlerde AppImage'ın kendi çıkarma seçeneğiyle de açabilirsiniz.
 
 ```sh
-chmod +x pleasedontstopthemusic-0.4.0-linux-x86_64.AppImage
-./pleasedontstopthemusic-0.4.0-linux-x86_64.AppImage
+chmod +x pleasedontstopthemusic-0.4.1-linux-x86_64.AppImage
+./pleasedontstopthemusic-0.4.1-linux-x86_64.AppImage
 # FUSE olmayan sistemler
-./pleasedontstopthemusic-0.4.0-linux-x86_64.AppImage --appimage-extract-and-run
+./pleasedontstopthemusic-0.4.1-linux-x86_64.AppImage --appimage-extract-and-run
 ```
 
 Otomatik kayıtlar bilgisayardaki kullanıcı profilinde tutulur. Başka bir bilgisayara geçmeden önce projenizi uygulamanın dosya indirme özelliğiyle yedekleyin. İndirmeler sistemin kayıt penceresini kullanır. PDF çıktısı için yazdırma penceresinde işletim sisteminin PDF yazıcısını seçin.
@@ -27,7 +27,7 @@ Depo kökünde şunları çalıştırın.
 cd desktop
 npm ci --ignore-scripts
 npm test
-export PDM_VERSION=0.4.0
+export PDM_VERSION=0.4.1
 npm run dist
 npm run verify
 sha256sum dist/*.AppImage dist/*.exe
@@ -43,7 +43,7 @@ npm run dist:win && npm run verify -- win
 Windows PowerShell’de sürümü bu şekilde ayarlayın.
 
 ```powershell
-$env:PDM_VERSION = "0.4.0"
+$env:PDM_VERSION = "0.4.1"
 npm run dist:win
 npm run verify -- win
 ```

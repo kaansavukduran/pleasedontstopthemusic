@@ -22,7 +22,7 @@ globalThis.Teaching=(()=>{
     'Notaları soldan sağa okuruz. Aynı çizgiye rastlayan iki notadan birinin yanında ek işaret varsa sesleri farklı olabilir.', 'Üçüncü sesi seç.'],
    ['Bir, iki, üç, dört','Düzenli aralıklarla el çırp. Her çırpış bir vuruş. Burada her ses bir vuruş sürüyor. Dördüncü ses için bir tuş seç.',
     'Tuşlara istediğin hızda dokun. Dinlerken uygulama seslerini eşit aralıklarla çalacak. Her sesle birlikte bir kez el çırp.', 'Son sesi seç.'],
-   ['Kendi ezgini dinle','“Ezgimi dinle”ye dokun. Dört sesi sırayla “la la la la” diye mırıldan. Mırıldandığın bu kısa müzik parçası senin ezgin.',
+   ['Kendi ezgini dinle','Dört sesi dinle ve “la la la la” diye mırıldan. Mırıldandığın bölüm senin ezgin. Son sesi değiştirmek için başka bir tuş seç.',
     'Bir tuşa daha basınca yalnız son ses değişir. Yeniden dinle. Başlangıç aynı kaldığı hâlde bitiş nasıl değişti? Sandbox’ta başka çalgılar ekleyebilirsin.',direction]
   ]
   const [title,body,detail,hint]=stages[n]

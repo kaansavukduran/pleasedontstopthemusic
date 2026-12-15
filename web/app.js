@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.4.0'
+const VERSION='0.4.1'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -553,7 +553,7 @@ $('#upload').onchange=async e=>{
 // Match whole words (including common Turkish endings) rather than guessing
 // from arbitrary substrings such as "mi" in "müzik" or "sol" in "sol el".
 const byTerm=new Map(Glossary.map((g,i)=>[g.term.toLocaleLowerCase('tr'),i]))
-const wordSuffix=/^(?:ı|i|u|ü|a|e|da|de|ta|te|dan|den|tan|ten|ın|in|un|ün|la|le|ya|ye|yı|yi|nı|ni|dir|dır|dur|dür|tir|tır|tur|tür|ları|leri|lar|ler|nin|nın|larıyla|leriyle|larıma|iniz|ini|ını|unun|ıyla|iyle|arak|si|sı|lerimiz)?$/u
+const wordSuffix=/^(?:ı|i|u|ü|a|e|da|de|ta|te|dan|den|tan|ten|ın|in|un|ün|la|le|ya|ye|yı|yi|nı|ni|dir|dır|dur|dür|tir|tır|tur|tür|ları|leri|lar|ler|nin|nın|larıyla|leriyle|iniz|ini|ını|unun|ıyla|iyle|arak|si|sı|lerimiz|n|m|mi|mı|sini|sını|ne|na)?$/u
 function explainWords(text){
  const tokens=String(text).split(/(\p{L}+(?:[–-]\p{L}+)*)/u)
  const used=new Set()
@@ -566,7 +566,7 @@ function explainWords(text){
    if(j+size>tokens.length)continue
    const part=tokens.slice(j,j+size).join('')
    const lower=part.toLocaleLowerCase('tr')
-   if(size===1&&['do','re','mi','fa','sol','la','si','ses'].includes(lower))continue
+   if(size===1&&['do','re','mi','fa','sol','la','si','ses','dokun'].includes(lower))continue
    let idx=byTerm.get(lower)
    if(idx===undefined){
     for(let k=lower.length-1;k>=Math.max(4,lower.length-5);k--){

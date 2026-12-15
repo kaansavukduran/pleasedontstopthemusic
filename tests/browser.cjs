@@ -103,6 +103,7 @@ async function run(browser, {width,height,mobile}) {
 
     assert.equal(await locator('main h1').innerText(),'Ezgi nedir?');
     assert.match(await locator('.copy').innerText(),/mırıldan/);
+    assert.deepEqual(await locator('.copy .term').allTextContents(),['ezgi']);
     await press(locator('.copy .term').filter({hasText:/^ezgi$/i}));
     assert.equal(await locator('#terms option:checked').innerText(),'Ezgi');
     assert.match(await locator('#definition').innerText(),/mırıldan/);
@@ -126,6 +127,9 @@ async function run(browser, {width,height,mobile}) {
     }
     await page.reload({waitUntil:'load'});
     assert.match(await locator('.copy').innerText(),/mırıldan/);
+    await press(locator('.copy .term').filter({hasText:/^ezgin$/i}));
+    assert.equal(await locator('#terms option:checked').innerText(),'Ezgi');
+    await close();
     assert.equal(await locator('[data-action="play"]').innerText(),'Ezgimi dinle');
     assert.deepEqual(await staff(),['Do','Mi','Sol','Do']);
     assert.match(await locator('#hint').innerText(),/4\s*\/\s*4/);
