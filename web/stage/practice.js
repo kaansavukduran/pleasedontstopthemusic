@@ -13,6 +13,11 @@
       sound:'Tuşa basınca boruya hava girer. Hava akışı sürdükçe ses devam eder. Aynı tipteki kısa borular daha ince ses verir.',
       hands:'Yazıldığı yükseklikte çalan 8 ayaklık bir boru sırası seç. Sol, La, Si, Sol için sağ elinde baş, işaret, orta, baş kullan. Geçişte önceki tuşu bırak.'
     },
+    accordion: {
+      start:67,
+      sound:'Akordeonun ortasındaki katlı bölümü, yani körüğü, açıp kapatınca hava hareket eder. Bastığın tuşa bağlı metal dil titreşir.',
+      hands:'Piyano tipi akordeonda sağ elinle üç siyah tuşu bul. İlk ikisinin arasındaki beyaz tuş Sol. Körüğü açarken Sol, La, Si, Sol çal.'
+    },
     violin: {
       start:55,
       sound:'Yay, telin üzerinde ilerlerken teli titreştirir. Parmakla bastığın yer köprüye, yani telleri taşıyan parçaya yaklaştıkça ses incelir.',
@@ -38,6 +43,16 @@
       sound:'Teli çekip bırakınca gövde de titreşir. Sap üzerindeki metal şeritlere perde denir. Gövdeye yaklaştıkça titreşen tel kısalır ve ses incelir.',
       hands:'Standart akortta inceden üçüncü tel Sol. Önce boş çal. Sonra 2. ve 4. perdenin hemen gerisine sırayla basıp teli çek. Boş telle bitir.'
     },
+    electricguitar: {
+      start:55, written:12,
+      sound:'Tellerin altındaki manyetik telin hareketini elektrik sinyaline çevirir. Temiz gitar sesinde penanın ilk vuruşunu ve telin çınlamasını dinle.',
+      hands:'Standart akortta inceden üçüncü tel Sol. Teli penayla boş çal. Sonra 2. perdede La, 4. perdede Si çal. Parmağını kaldırıp boş tele dön.'
+    },
+    ukulele: {
+      start:67,
+      sound:'İnce Sol akordunda dördüncü tel, üçüncü telden daha ince ses verir. Telleri çalarken en kalın sesin nerede olduğunu dinleyerek bul.',
+      hands:'İnce Sol akordunda dördüncü teli boş çal. Birinci teli boş çalarsan La, 2. perdeden çalarsan Si duyarsın. Dördüncü tele dön.'
+    },
     electricbass: {
       start:43, written:12,
       sound:'Manyetik denen parça telin titreşimini elektrik sinyaline çevirir. Titreşen kısmı kısaltınca ses incelir. Tele hafifçe dokunarak sesi durdur.',
@@ -52,6 +67,11 @@
       start:67,
       sound:'Dudaklarından çıkan ince hava akışı üfleme deliğinin kenarına çarpar. Borudaki hava titreşir. Delikleri açınca ses çoğu zaman incelir.',
       hands:'İlk Sol’de sol elinin işaret, orta ve yüzük parmakları kapalı. La için yüzüğü, Si için ortayı kaldır. Sol’e dön. Sağ serçe parmağın yerinde kalsın.'
+    },
+    recorder: {
+      start:79, written:-12,
+      sound:'Soprano blok flütte hava, ağızlığın içindeki kanaldan geçip bir kenara çarpar. Delikleri açtıkça ilk seslerinin nasıl inceldiğini dinle.',
+      hands:'Sol başparmağınla arka deliği, diğerleriyle öndeki ilk üç deliği kapat. Sol çal. La için yüzük, Si için orta parmağını kaldır. İndirip Sol çal.'
     },
     clarinet: {
       start:55, written:2, variant:'Si bemol klarnet',
@@ -87,6 +107,16 @@
       start:55,
       sound:'Dudak titreşimi sesi başlatır. Sürgü denen hareketli boruyu uzatınca aynı dudak ayarında ses kalınlaşır. Hava vererek sesi sürdürebilirsin.',
       hands:'Tenor trombonda sürgünün en yakın konumu 1. Sol, La, Si, Sol için 4, 2, 4, 4 konumlarını dene. Si’den Sol’e dudak titreşimiyle in.'
+    },
+    tuba: {
+      start:43,
+      sound:'Tubanın uzun borusundaki havayı dudaklarının titreşimiyle harekete geçirirsin. Bu kalın seslerin nasıl başlayıp güçlendiğine dikkat et.',
+      hands:'Dört valfli Si bemol tubada Sol, La, Si, Sol için 1+2, 2, 1+2, 1+2 valflerini dene. Son iki seste basışı koruyup dudak titreşimini değiştir.'
+    },
+    marimba: {
+      start:67,
+      sound:'Tokmak ahşap çubuğa vurur. Altındaki boruda hava da titreşir. Tokmağı kaldırdıktan sonra sesin nasıl yavaşça söndüğünü dinle.',
+      hands:'Ön sırada Sol, La ve Si çubuklarını bul. Sol elinle Sol, sağ elinle La ve Si, tekrar sol elinle Sol çal. Her vuruşta tokmağı geri kaldır.'
     },
     xylophone: {
       start:67, written:-12,

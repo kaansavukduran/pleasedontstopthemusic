@@ -246,6 +246,7 @@
   }
   function files(){
    api.pop('Bestem','<div class="ezChoices">'+
+    (api.project.tracks.some(t=>t.notes.length)?choice('harmony','Ses uyumu','Akoru ve her çalgının sesini ayrı dinle.','note'):'')+
     choice('settings','Ad ve hız',esc(api.project.title)+' · Dakikada '+api.project.bpm+' vuruş','settings')+
     choice('files','Projelerim','Yeni beste, dosya açma ve yedekleme.','menu')+
     choice('guide','Nasıl beste yaparım?','Tuşlar, ritim ve çalgılar.','help')+'</div>')
@@ -254,7 +255,9 @@
    api.halt()
    const p=api.project
    const list=p.tracks.length===1?'':'<label>Çaldığım çalgı'+select('ezTrack','Çaldığım çalgı',p.tracks.map((t,i)=>[i,labelTrack(t,i)]),index)+'</label>'
-   api.pop('Çalgılar',list+'<div class="ezChoices">'+choice('changeSound','Çalgıyı değiştir',esc(inst.name)+' yerine başka bir çalgı seç.','piano')+
+   api.pop('Çalgılar',list+'<div class="ezChoices">'+
+    choice('player','Ne çalsın?',drums?'Vuruşları ve hızlarını seç.':'Nota, ezgi veya akor yaz.','note')+
+    choice('changeSound','Çalgıyı değiştir',esc(inst.name)+' yerine başka bir çalgı seç.','piano')+
     choice('add','Çalgı ekle','Yeni sesler için ayrı bir çalgı kullan.','add')+'</div>')
    const el=$('#ezTrack')
    if(el)el.onchange=()=>{

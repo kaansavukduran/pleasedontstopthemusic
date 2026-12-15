@@ -45,12 +45,12 @@
   main.classList.add('inRoom')
   main.innerHTML='<div class="roomTop">'+cmd('leaveStage','Geri','plain','left')+
    '<h1>Orkestra <span id="headcount"></span></h1>'+cmd('add','Çalgı ekle','primary','add')+'</div>'+
-   '<div class="roomScene"><canvas tabindex="0" aria-label="Orkestra sahnesi. Çalgı seç ve sürükle. Yön tuşlarıyla da taşıyabilirsin."></canvas>'+
+   '<div class="roomScene"><canvas tabindex="0" aria-label="Orkestra sahnesi. Çalgıya dokunarak nota yaz. Sürükleyerek veya yön tuşlarıyla taşı."></canvas>'+
    '<div class="stands"></div><div class="roomToolbar">'+local('example','Beşli örneği','note')+
    '<div>'+local('less','−','','Uzaklaştır')+local('more','+','','Yakınlaştır')+local('home','','undo','Kamerayı sıfırla')+'</div></div>'+
    '<div class="roomHint"></div></div>'+
    '<div class="roomControls"><div class="roomTransport">'+cmd('play','Çal','white','play')+
-   '<select id="part" aria-label="Müzisyeni seç"></select>'+cmd('program','Programla','primary')+'</div>'+
+   '<select id="part" aria-label="Müzisyeni seç"></select>'+cmd('player','Ne çalsın?','primary')+'</div>'+
    '<div class="roomTools">'+cmd('multiply','Çoğalt','plain','add')+local('parts','Parçalar','box')+cmd('stagePractice','Dene','plain','note')+
    cmd('mix','Ayarlar','plain','settings')+local('other','Diğer','menu')+'</div></div>'+
    '<div class="partTools" hidden>'+local('back','Sahne','left')+local('explode','Ayır')+local('color','Renk')+
@@ -172,7 +172,9 @@
     tag.title=label(i)
     tag.setAttribute('aria-label',label(i))
     tag.innerHTML='<span>'+esc(label(i))+'</span>'
-    tag.onclick=()=>{if(!finger)api.select(i)}
+    // Pointer gestures finish on the captured scene. Keyboard activation
+    // has no pointerup and should open exactly the same editor.
+    tag.onclick=e=>{if(!e.detail&&!dialog.open){api.select(i);api.edit()}}
     stands.append(tag)
     return {...obj,holder,border,tag,sounding:false}
    })
@@ -252,7 +254,7 @@
   }
   function message(){
    hint.textContent=renderer?(api.project.tracks.every(t=>!t.notes.length)?
-    'Geri ile nota yaz veya Beşli örneği ile başla.':'Çalgıyı sürükle. Sağa taşırsan sesi de sağa kayar.'):'WebGL 2 kapalı. Sahneyi çalgı adlarından düzenleyebilirsin.'
+    'Çalgıya dokun ve ne çalacağını seç.':'Nota yazmak için çalgıya dokun. Yerini değiştirmek için sürükle.'):'WebGL 2 kapalı. Sahneyi çalgı adlarından düzenleyebilirsin.'
   }
   function resize(){
    const r=view.getBoundingClientRect()
@@ -339,6 +341,7 @@
    const f=finger;finger=null
    if(cancel){if(!inspector)position();return}
    if(inspector&&!f.moved){const i=pick(e);if(i>=0)selectPart(i)}
+   if(!inspector&&!f.moved){api.edit();return}
    if(!inspector&&f.moved&&f.seat){
     move(f.index,f.seat)
     if(api.playing)api.toast('Sol ve sağ dengesi bir sonraki çalışta değişir.')
@@ -476,6 +479,7 @@
    }
    if(e.target!==canvas&&!e.target.matches('.seat'))return
    const arrow={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
+   if(!inspector&&e.target===canvas&&e.key==='Enter'){e.preventDefault();api.edit();return}
    if(arrow){
     e.preventDefault()
     const [x,z]=arrow

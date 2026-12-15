@@ -113,6 +113,10 @@
    controls()
   }
   function hint(){
+   if(api.study&&mode==='tracks'&&!loop&&!recording){
+    tip.innerHTML=btn('review','Görevi aç ve karşılaştır','plain accent','note')
+    return
+   }
    tip.textContent=recording?'Kayıt açık. Soldaki ses adlarına ritimle dokun.':loop?
     'Döngü · '+(loopStart+1)+'–'+loopEnd+'. ölçü · '+safe(E.seconds((loopEnd-loopStart)*api.project.meter,api.project.bpm))+' sn':
     mode==='mix'?'Solo ile bir çalgıyı tek başına dinle.':
@@ -363,12 +367,12 @@
   function menu(){
    pause()
    const pick=modal('Stüdyo araçları','<div class="dkGroups">'+
-    group('Beste',btn('files','Proje dosyaları')+button('how','Nasıl kullanırım?'))+
+    group('Beste',btn('files','Proje dosyaları')+button('how','Nasıl kullanırım?')+(api.study?btn('review','Görevi aç')+btn('harmony','Ses uyumu'):''))+
     group('Notalar',btn('advancedNotes','Notalar ve akorlar')+button('events','Nota listesi')+
      button('program','Programla')+btn('analyze','Besteyi incele'))+
     group(instrument().name,btn('mix','Çalgı ayarları')+btn('changeSound','Çalgıyı değiştir')+
      btn('multiply','Çalgıyı çoğalt')+btn('divide','Akoru dağıt')+
-     (t().instrument==='bass'?button('pluck',t().pizzicato?'Yayla çal':'Teli çekerek çal'):''))+'</div>')
+     (instrument().family==='Yaylılar'?button('pluck',t().pizzicato?'Yayla çal':'Teli çekerek çal'):''))+'</div>')
    pick('events',eventList)
    pick('program',api.program)
    pick('how',()=>pageGuide([
@@ -378,7 +382,7 @@
     {title:'Bir ölçü kaydet',tip:'Kırmızı kayıt düğmesine, ardından Başlat’a bas. Soldaki ses adlarına ritimle dokun. Ölçü bitince kayıt durur.'},
     {title:'Döngü ve mikser',tip:'İki oklu düğmeden tekrarlanacak ölçüleri seç. Mikser’de Solo ile bir kanalı tek başına dinle. Diğerlerini ekleyerek seslerini dengele.'}
    ]))
-   if(t().instrument==='bass')pick('pluck',()=>modify(next=>{
+   if(instrument().family==='Yaylılar')pick('pluck',()=>modify(next=>{
     const part=next.tracks[api.index]
     if(part.pizzicato)delete part.pizzicato
     else part.pizzicato=true

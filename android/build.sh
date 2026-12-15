@@ -7,7 +7,7 @@ TOOLS="$SDK/build-tools/35.0.0"
 PLATFORM="$SDK/platforms/android-35/android.jar"
 WEB="${WEB_DIR:-../web}"
 VERSION="${PDM_VERSION:-$(cat ../VERSION)}"
-CODE="${PDM_VERSION_CODE:-9}"
+CODE="${PDM_VERSION_CODE:-10}"
 TYPE="${1:-debug}"
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $CODE =~ ^[1-9][0-9]*$ ]] || { echo "Sürüm bilgileri geçersiz." >&2; exit 1; }
 [[ -f "$PLATFORM" && -x "$TOOLS/aapt2" ]] || { echo "ANDROID_SDK_ROOT altında Android SDK 35 ve Build Tools 35.0.0 gerekli." >&2; exit 1; }

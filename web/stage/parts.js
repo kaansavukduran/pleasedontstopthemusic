@@ -3,6 +3,10 @@
 ;(function(){
   'use strict'
   const wind = {
+    recFoot:['recorder foot joint','Alt parça, gövdedeki en alt çift deliğin hemen altına oturur. Biraz döndürünce küçük parmak deliklere daha rahat yetişir.','Gövdenin alt ucundaki bağlantı çapı blok flütün boyuna göre değişir.','recBody'],
+    recBody:['recorder middle joint','Orta bölüm başlık ile ayak arasındaki hava sütununu taşır. Arka delik sol başparmağın altına gelir.','Deliklerin sırası ve çapı parmak sistemine göre değişir.','recHead'],
+    recHead:['recorder head joint','Gövdeye bağlanan başlıktaki dar kanal havayı pencereye taşır.','Soprano boyunda ve gövdeye uygun bir başlık gerekir.','recBody'],
+    recBlock:['windway block','Blok, başlığın üst bölümüne tam oturur ve üzerinde ince bir hava geçidi bırakır.','Blok ve kanalın uyumunu bir blok flüt yapımcısı kontrol eder.','recHead'],
     // English trade name, connection in the model, compatibility, neighbour.
     stand:['instrument stand','Sehpanın ayakları zemine basar. Destek, çalgının ağırlığını taşır.','Taşıma kapasitesi ve destek yüzeyi çalgıya uygun olmalı.'],
     body:['body','Ana boruyu sehpa üzerinde izle. Tuşların altında hava yoluna açılan delikler vardır.','Deliklerin yeri, boru çapı ve bağlantı uçları modele göre değişir.','keys'],
@@ -41,7 +45,7 @@
     'Köprü':['bridge','Köprünün ayakları ses tahtasına oturur. Tellerin aşağı yönlü kuvveti köprüyü yerinde tutar.','Ayakları üst kapağa göre bir çalgı yapımcısı biçimlendirir.','Gövde'],
     'Teller':['string set','Teller burgulardan köprünün üzerinden geçerek kuyruğa uzanır.','Çalgının boyuna ve tel boyuna uygun bir takım seç.','Köprü'],
     'Yay':['bow','Yayın kılları tele sürtünür. Yay, çalgıdan ayrıdır ve elinle hareket eder.','Boy ve ağırlık dengesini öğretmeninle dene.','Teller'],
-    'Manyetikler':['bass pickups','Tellerin altındaki manyetikler gövdeye bağlıdır. Tel titreşimini elektrik sinyaline dönüştürür.','Tel aralığı, gövde yuvası ve devre uyumunu kontrol ettir.','Gövde'],
+    'Manyetikler':['pickups','Tellerin altındaki manyetikler gövdeye bağlıdır. Tel titreşimini elektrik sinyaline dönüştürür.','Tel aralığı, gövde yuvası ve devre uyumunu kontrol ettir.','Gövde'],
     'Kaide ve pedallar':['pedal base','Kaide, ses kutusu ile sütunu alttan birleştirir. Pedalların hareketi sütunun içinden yukarı taşınır.','Pedal sistemi arpın modeline göre değişir.','Sütun'],
     'Ses kutusu':['soundbox','Eğik ses kutusu kaide ile boyun arasında durur. Tel uçlarından gelen titreşimleri havaya yayar.','Ses tahtası tel gerilimini taşıyacak biçimde yapılmalı.','Kaide ve pedallar'],
     'Sütun':['pillar','Sütun, kaide ile boynun uçlarını birbirinden ayırır. Böylece teller çerçeveyi kapatamaz.','Sütun, kaide ve boyun aynı gövde için tasarlanır.','Kaide ve pedallar'],
@@ -53,6 +57,12 @@
     'Klavye':['piano keyboard','Tuşlar ön bölümdeki yatakta hareket eder. Her tuş bir mekanizma yoluyla çekici tellere gönderir.','Tuş boyu ve mekanizma aralıkları modele özgüdür.','Gövde ve ayaklar'],
     'Kapak ve dayanak':['lid and prop','Kapak menteşelerle gövdenin uzun kenarına bağlıdır. Açık kapağı dayanak taşır.','Dayanağın uzunluğu ve yuvası kapağa uygun olmalı.','Gövde ve ayaklar'],
     'Pedallar':['pedal lyre','Alt bölümdeki kollar pedal hareketini içerideki mekanizmaya iletir.','Bağlantı çubuklarının boyu ve pedal düzeni önemlidir.','Gövde ve ayaklar'],
+    'Tiz gövde':['treble casing','Körüğün sağ el tarafında ses ızgarasını ve piyano tuşlarını taşıyan bölümdür.','Körük çevresi ve tuş sayısı modele uygun olmalı.','Körük'],
+    'Piyano tuşları':['treble keyboard','Tuşlar sağ el tarafındaki gövdeye oturur. Her biri bir hava kapağını açar.','Bu örnekte 37 tuş var. Tuşların eni ve hareket mesafesi modele bağlıdır.','Tiz gövde'],
+    'Ses ızgarası':['treble grille','Izgara, sağ elin kullandığı tuşların yanında gövdeye bağlıdır.','Boy, bağlantılar ve hava açıklıkları modelle eşleşmeli.','Tiz gövde'],
+    'Körük':['bellows','Katlar iki gövde arasında açılıp kapanır. İki uçtaki bağlantıların hava kaçırmaması gerekir.','Körüğün iki çerçevesi de gövdelerin boyutlarına uymalı.','Bas gövde'],
+    'Bas gövde':['bass casing','Körüğün sol el tarafına bağlı olan bu bölüm bas seslerini üreten dilcikleri de taşır.','Düğme sayısı ile gövdenin eni ve kayışın konumu birbirine bağlıdır.','Körük'],
+    'Bas düğmeleri':['bass buttons','Bu akordeonda altı sıra halinde 96 düğme var. Her düğme bas gövde içindeki bir veya birkaç kapağı açar.','Düğme dizilimi ve iç kolların bağlantıları farklılaşabilir.','Bas gövde'],
     'Ahşap gövde':['organ case','Gövde, boru sıralarını ve hava dağıtım sistemini taşır.','Gövde, borulara ve çalgının bulunduğu yere göre tasarlanır.','Hava sandığı'],
     'Hava sandığı':['windchest','Boruların ayakları sandığın üstüne oturur. Sandıktaki kapakçıklar hava akışını yönetir.','Boru dizilimi ve hava basıncı uyumlu olmalı.','Ahşap gövde'],
     'Borular':['organ pipes','Her borunun ayağı, hava sandığındaki kendi yuvasına oturur.','Boru boyu, çapı ve ağız biçimi sese göre değişir.','Hava sandığı'],
@@ -89,9 +99,12 @@
       if(p.id==='valves'&&id==='horn')return ['rotary valves','Her valfin içindeki döner parça havayı ek boruya yönlendirebilir.','Kanalların çapı ve kol bağlantıları eşleşmeli.','coils']
       return wind[p.id]
     }
-    if(id==='guitar'||id==='electricbass'){
+    if(inst.family==='Telli çalgılar'&&id!=='harp'){
+      const acoustic=id==='guitar'||id==='ukulele'
+      if(p.name==='Teller'&&id==='ukulele')return ['ukulele strings','Dört tel, eşikten geçerek burgulara ulaşır. Burada Sol teli Do telinden daha incedir.','Bu model yüksek Sol düzenindeki soprano ukulele tellerini gösterir.','Köprü']
+      if(p.name==='Teller'&&id==='electricguitar')return ['electric guitar strings','Altı metal tel köprüyle burgular arasındadır. Her birinin altında manyetiklerin algıladığı bir titreşim oluşur.','Tel kalınlığını ve köprü tipini elektro gitara göre seç.','Köprü']
       if(p.name==='Teller')return ['string set','Her tel burgudan başlayıp sap boyunca uzanır. Köprüdeki bağlantı telin diğer ucunu tutar.',id==='guitar'?'Klasik gitar için uygun naylon tel takımı seç.':'Bas gitarda tel boyunu ve kalınlığını kontrol et.','Köprü']
-      if(p.name==='Köprü')return ['bridge',id==='guitar'?'Köprü, gövdenin ince üst kapağına yapışıktır. Tel titreşimlerini kapağa iletir.':'Köprü masif gövdeye sabitlenir. Her tel kendi küçük desteğinin üstünden geçer.','Köprüdeki tel aralıkları sapla uyumlu olmalı.','Gövde']
+      if(p.name==='Köprü')return ['bridge',acoustic?'Köprü, gövdenin ince üst kapağına yapışıktır. Tel titreşimlerini kapağa iletir.':'Köprü masif gövdeye sabitlenir. Her tel kendi küçük desteğinin üstünden geçer.','Köprüdeki tel aralıkları sapla uyumlu olmalı.','Gövde']
       if(p.name==='Burgular')return ['tuning machines',...other.Burgular.slice(1)]
     }
     return other[p.name]
@@ -103,6 +116,7 @@
     bassoon:{bell:'bass',keys:'wing',reed:'bocal'},
     sax:{mouth:'neck',keys:'body',bell:'bow'},
     trumpet:{tuning:'pipe',bell:'valves'},
+    tuba:{bell:'coils',coils:'valves',valves:'pipe'},
     horn:{mouth:'coils',bell:'coils'},
     trombone:{mouth:'slide',tuning:'body',bell:'body'}
   }
@@ -114,7 +128,9 @@
       const record=info(instrument,p)
       if(!record)throw new Error('Bilinmeyen model parçası · '+id+' / '+p.name)
       const [en,joins,spec,link]=record
-      const [seller,reason,caution]=suppliers[instrument.family]
+      const [seller,reason,caution]=id==='accordion'?
+        ['Akordeon atölyesi','Körük, dilcikler ve hava kapakları birlikte çalışır.','Körüğü zorlayarak açma. İç düzeneği akordeon ustasına bırak.']:
+        suppliers[instrument.family]
       const target=windLinks[id]?.[p.id]||link
       const neighbour=target?parts.findIndex(q=>q.id===target||q.name===target):-1
       const displayStand=['Çalgı sehpası','Sehpa'].includes(p.name)
@@ -122,7 +138,7 @@
       const source={names:[p.name,en],where:[id==='organ'?'Boru orgu atölyesi':id==='harp'?'Arp atölyesi':displayStand?'Çalgı aksesuarları mağazası':seller],
         spec,search:[instrument.name+' '+p.name.toLocaleLowerCase('tr')]}
       const make={
-        mode:'buy',difficulty:accessory?1:4,qty:['Bagetler','Tokmaklar'].includes(p.name)?'1 çift':collection.test(p.name)?'1 takım':'1 adet',
+        mode:'buy',difficulty:accessory?1:4,qty:p.name==='Tokmaklar'&&id==='marimba'?'2 çift':['Bagetler','Tokmaklar'].includes(p.name)?'1 çift':collection.test(p.name)?'1 takım':'1 adet',
         why:accessory?'Ağırlık ve dengesi çalmayı kolaylaştırır.':id==='organ'?'Her orgun boruları ve hava yolları birlikte tasarlanır.':reason,
         joins,connects:neighbour>=0?[ids[neighbour]]:[],source,
         safety:id==='organ'||p.name==='Titreşim motoru'?'Elektrikli parçaları ve hareketli mekanizmaları yalnızca yetkili servis açmalı.':

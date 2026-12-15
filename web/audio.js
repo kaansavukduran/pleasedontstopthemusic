@@ -102,7 +102,38 @@
       'Boru orgunda bir tuşa basınca hava borulara yönelir. Orgcu tuşu basılı tuttuğu sürece ses devam eder.',
       'Orgcu bir tuşu bırakırken hemen diğerine basarak iki sesi araya boşluk girmeden birbirine bağlar.',
       'Orgcu elleriyle ezgiyi ve eşliği çalarken ayaklarıyla da kalın sesler ekleyebilir.',
-      'El klavyelerinin altında ayakla çalınan bir klavye vardır. Düğmeler hangi boruların ses vereceğini seçer.']
+      'El klavyelerinin altında ayakla çalınan bir klavye vardır. Düğmeler hangi boruların ses vereceğini seçer.'],
+    ['electricguitar','Elektro gitar','Telli çalgılar',40,88,27,
+      'Metal telin titreşimini manyetik denen parça elektrik sinyaline çevirir. Bu sinyali yükseltip hoparlörden duyarsın.',
+      'Teli pena denen küçük parçayla çekip bırak. Avucunun kenarını köprüye yakın bir yerde tellere değdirerek sesi kısalt.',
+      'Grupta kısa akorlarla ritme katılabilir veya tek seslerle ezgiyi çalabilir. Burada temiz bir gitar sesi duyarsın.',
+      'Sapta perde demirleri, gövdede tellerin altında manyetikler bulunur. Köprü tellerin bir ucunu gövdeye bağlar.'],
+    // General MIDI has no ukulele program. Use nylon guitar only for score interchange.
+    ['ukulele','Ukulele','Telli çalgılar',60,81,24,
+      'Dört telli küçük bir çalgı. Burada ince Sol akordu kullanıyoruz. Teller üstten alta Sol, Do, Mi, La. En kalın ses Do.',
+      'Parmağının ucuyla dört teli sırayla çek. Sol telinden Do teline geçtiğinde sesin kalınlaştığını duy.',
+      'Kısa, parlak akorlar şarkı söylerken ritmi korumaya yardım eder. Her vuruşta parmağını tellerin üzerinden geçir.',
+      'Burgular telleri gerer veya gevşetir. Telin titreşimi köprüden gövdenin önündeki ince tahtaya geçer.'],
+    ['accordion','Akordeon','Tuşlular',53,89,21,
+      'İki elin arasındaki katlı bölüme körük denir. Körüğü hareket ettirip bir tuşa basınca hava metal dilleri titreştirir.',
+      'Bir tuşu basılı tut. Körüğü yavaşça aç, sonra hava akışını artır. Sesin nasıl güçlendiğini dinle.',
+      'Sağ el ezgiyi çalarken sol el kalın sesler ve akorlarla eşlik edebilir. Burada sağ elin seslerini deniyorsun.',
+      'Piyano tipi akordeonda sağda tuşlar, solda düğmeler vardır. Ortadaki körük havayı içeri çekip dışarı iter.'],
+    ['recorder','Blok flüt','Tahta üflemeliler',72,98,74,
+      'Ağızlıktaki dar kanal nefesini keskin bir kenara yönlendirir. İçerideki hava titreşir. Soprano blok flütü dinle.',
+      'Üstteki delikleri sol elinle kapat. İnce bir hava akışıyla “dü” der gibi üfle. Parmaklarını tek tek kaldır.',
+      'Soprano blok flüt ince sesiyle ezgiyi duyurur. Cümle aralarında kısa boşluklar bırak ki çalgıcı nefes alabilsin.',
+      'Ağızlıktaki blok hava kanalını oluşturur. Gövdenin arkasında başparmak deliği, önünde yedi parmak yeri vardır.'],
+    ['tuba','Tuba','Bakır üflemeliler',28,58,58,
+      'Dudaklarını ağızlıkta titreştirdiğinde tubanın uzun, kıvrımlı borusundaki hava da titreşir. Kalın bir ses duyarsın.',
+      'Bir ses için düzenli hava ver. Çalgının düğmelerine basınca hava yolu uzar. Dudaklarını da ayarlayarak notayı değiştir.',
+      'Tuba orkestrada akorların kalın seslerini güçlendirir. Kısa notalarla davul ritmine de eşlik edebilir.',
+      'Ağızlık sesi başlatmaya yardım eder. Valfler havayı ek borulara yöneltir. Ses, kalak denen geniş uçtan yayılır.'],
+    ['marimba','Marimba','Vurmalılar',45,96,12,
+      'Tokmakla ahşap çubuğa vurunca çubuk titreşir. Altındaki boruda bulunan hava da titreşir ve sesi güçlendirir.',
+      'İki tokmağı sırayla kullan. Vurunca tokmağı geri kaldır ki çubuk serbestçe titreşsin. Aynı sesi hızla tekrarlamayı dene.',
+      'Kalın çubuklar yumuşak seslerle eşlik eder. İnce çubuklarla ezgi çalabilirsin. Burada iki tokmakla çalmayı dene.',
+      'İki sıra çubuk piyanonun beyaz ve siyah tuşları gibi dizilir. Altlarında rezonatör denen borular bulunur.']
   ].map(([id,name,family,low,high,gm,info,technique,role,parts]) =>
     ({id,name,family,low,high,gm,info,technique,role,parts}));
   const catalogue = new Map(instruments.map(i => [i.id,i]));
@@ -130,7 +161,7 @@
         notes.push({ start,end,pitch:Math.round(clamp(n.pitch,0,127,60)),velocity:level(n.velocity) });
       }
       notes.sort((a,b) => a.start-b.start || b.end-a.end || a.pitch-b.pitch);
-      const pizzicato = instrument.id==='bass' && t.pizzicato===true;
+      const pizzicato = t.pizzicato===true && Object.hasOwn(plucked,instrument.id);
       return { instrument, pizzicato, pan:clamp(t.pan,-1,1), volume:level(t.volume), notes };
     });
     return { title:String(p.title || 'Beste'), bpm, meter, bars, ticks, tracks };
@@ -151,7 +182,10 @@
     horn:    [[1,.88,.60,.40,.25,.18,.12,.07,.042,.03,.018], .061,3,.021,750],
     trombone:[[1,.96,.91,.68,.59,.46,.39,.29,.22,.16,.13,.11,.08,.045,.03], .039,4,.024,1070],
     sax:     [[1,.52,.73,.67,.46,.29,.28,.19,.15,.17,.08,.075,.06,.05], .036,13,.038,1500],
-    organ:   [[1,.54,.21,.27,.066,.084,.017,.052,.013,.017,.009,.012], .015,0,.003,0]
+    organ:   [[1,.54,.21,.27,.066,.084,.017,.052,.013,.017,.009,.012], .015,0,.003,0],
+    accordion:[[1,.49,.36,.33,.41,.26,.24,.18,.08,.15,.087,.15,.08,.057], .033,0,.012,2340],
+    recorder:[[1,.072,.18,.038,.047,.012,.022,.008], .019,2,.044,2150],
+    tuba:    [[.72,1,.84,.51,.30,.21,.134,.073,.042,.035,.025,.018], .09,2,.014,290]
   };
   const TABLE = 2048;
   const mask = TABLE-1;
@@ -195,6 +229,8 @@
     const vibrato = cents*Math.LN2/1200;
     const rate = (5.1+random()*.38)*TABLE/RATE;
     const phaseStep = f*TABLE/RATE;
+    // Two slightly detuned reeds beat against each other on the accordion.
+    const reedOffset = id==='accordion' ? phaseStep*(2**(7/1200)-1) : 0;
     const delay = .16*RATE;
     const attack = (rise*(1.18-.35*velocity))*RATE;
     let phase = random()*0.5*TABLE+TABLE, lfo = 0, breath = 0, low = 0, slow = 0;
@@ -216,7 +252,13 @@
         lfo += rate;
         const p = phase | 0, q = (p+1)&mask, d = phase-p;
         const bright = (.50+.54*velocity)*(.54+.46*a) + v*l*.037;
-        const tone = core[p] + d*(core[q]-core[p]) + (upper[p]+d*(upper[q]-upper[p]))*bright;
+        let tone = core[p] + d*(core[q]-core[p]) + (upper[p]+d*(upper[q]-upper[p]))*bright;
+        if (reedOffset) {
+          const second = (phase + (frame+1)*reedOffset) % TABLE;
+          const r = second | 0, s = (r+1)&mask, a2 = second-r;
+          const reed = core[r] + a2*(core[s]-core[r]) + (upper[r]+a2*(upper[s]-upper[r]))*bright;
+          tone = .76*tone + .37*reed;
+        }
         const airSound = (breath-low)*air*(1+3.8*(1-a));
         buf[i] = (gain*tone + airSound)*a*(2-a)*(1+mod*4);
       }
@@ -229,9 +271,19 @@
     piano:       [[1,.58,.34,.28,.19,.12,.17,.07,.045,.052,.04,.023],1.63,.00019,.0028],
     harp:        [[1,.49,.25,.16,.12,.09,.06,.07,.04,.03,.017],2.05,.000052,.0035],
     guitar:      [[1,.65,.37,.12,.044,.17,.14,.087,.022,.017,.055,.031],1.18,.000039,.0022],
+    electricguitar:[[1,.84,.51,.20,.053,.23,.155,.023,.07,.08,.11,.063,.038],2.28,.000018,.0014],
+    ukulele:     [[1,.42,.29,.19,.095,.052,.146,.08,.051,.03],.54,.000076,.0018],
     electricbass:[[1,.85,.53,.13,.09,.14,.073,.045,.031,.021],1.45,.000025,.0042]
   };
-  function resonators(id,pitch,f,velocity,random,age) {
+  // A finger releases the string once. Each body adds a short low resonance
+  // (last column, Hz). The bass uses these modes only without a matching sample.
+  const plucked = {
+    violin:[[1,.68,.50,.31,.18,.06,.11,.09,.06,.042],.34,.000041,.0018,278],
+    viola: [[1,.58,.36,.15,.07,.17,.14,.08,.03,.02],.39,.000052,.0021,224],
+    cello: [[1,.92,.50,.23,.10,.12,.07,.04,.032],.47,.000064,.0028,98],
+    bass:  [[1,1.08,.68,.34,.15,.08,.042,.02],.52,.000083,.0036,63]
+  };
+  function resonators(id,pitch,f,velocity,random,age,pizzicato) {
     const modes = [];
     let rise = .002, hiss = 0, noiseTime = .014, bandwidth = .52, wobble = false;
     const add = (hz,gain,seconds) => {
@@ -244,8 +296,9 @@
       modes.push({k:2*Math.cos(angle)*decay, k2:decay*decay,
         x:Math.sin(angle*age)*amplitude, y:Math.sin(angle*(age-1))*amplitude/decay});
     };
-    if (strings[id]) {
-      const [amps,lifetime,stiffness,start] = strings[id];
+    const string = pizzicato ? plucked[id] : strings[id];
+    if (string) {
+      const [amps,lifetime,stiffness,start,body] = string;
       rise = start;
       const length = lifetime * clamp((235/f)**.32,.3,1.75);
       amps.forEach((amp,index) => {
@@ -259,7 +312,20 @@
           add(hz*1.00093,g*.38,fall*1.08);
         } else add(hz,g,fall);
       });
-      if (id==='piano') {
+      if (pizzicato) {
+        add(body,.12,.057);
+        hiss = .095*velocity;
+        noiseTime = .009;
+      } else if (id==='electricguitar') {
+        // Bright pick transient and long sustain through a clean pickup.
+        add(2840,.043,.018);
+        hiss = .105*velocity;
+        noiseTime = .005;
+      } else if (id==='ukulele') {
+        add(432,.12,.052);
+        add(746,.07,.033);
+        hiss = .09*velocity;
+      } else if (id==='piano') {
         add(f*1.005,.132,.076);
         add(1850,.029,.012);
         hiss = .065*velocity;
@@ -267,6 +333,16 @@
         add(f*2.02,.066,.048);
         hiss = id==='guitar' ? .078 : .035;
       }
+    } else if (id==='marimba') {
+      // A yarn mallet excites the tuned bar modes (roughly 1:4:10).
+      const dur = .95*clamp((300/f)**.65,.18,1.7);
+      add(f,.58,dur);
+      add(f*4,.13*velocity,dur*.23);
+      add(f*10,.07*velocity,dur*.08);
+      add(f*1.014,.10,.070);
+      rise = .0025;
+      hiss = .037*velocity;
+      noiseTime = .007;
     } else if (id==='xylophone' || id==='vibes') {
       wobble = id==='vibes';
       const dur = (wobble ? 2.3 : .27)*clamp((520/f)**.4,.45,1.5);
@@ -364,7 +440,7 @@
       for (const n of notes) {
         const start = frame(n.start);
         const off = frame(n.end);
-        const release = id==='drums' ? .18 : strings[id] || id==='vibes' ? .17 : .082;
+        const release = id==='drums' ? .18 : strings[id] || id==='vibes' || id==='marimba' ? .17 : .082;
         const naturalEnd = off + Math.round(release*RATE);
         // Preserve exact measure lengths for loops and rendered files.
         if (ringOut) frames = Math.max(frames,naturalEnd);
@@ -411,14 +487,15 @@
         const f = frequency(pitch);
         const age = Math.max(0,-start);
         const pcm = id==='drums' ? globalThis.StudioKit?.get(pitch) :
-          voice.pizzicato ? globalThis.StudioBass?.get(pitch) : null;
+          id==='bass' && voice.pizzicato ? globalThis.StudioBass?.get(pitch) : null;
         // Use the same recorded attack and release for audition, the live
         // transport and export. A seek into a note starts at its current age.
         voice.fill = pcm ? (buf,len,elapsed)=>{
           const count=Math.max(0,Math.min(len,pcm.length-elapsed));
           if (count) buf.set(pcm.subarray(elapsed,elapsed+count));
           buf.fill(0,count,len);
-        } : sustained[id] ? blownOrBowed(id,f,velocity,random,age) : resonators(id,pitch,f,velocity,random,age);
+        } : sustained[id] && !voice.pizzicato ? blownOrBowed(id,f,velocity,random,age)
+          : resonators(id,pitch,f,velocity,random,age,voice.pizzicato);
         live.add(voice);
       }
       for (const v of live) {
@@ -664,9 +741,9 @@
     stop();
     if (notes.length) audition = run(previewPiece(instrument,notes,bpm,pizzicato),noop,noop);
   }
-  function preview(instrumentId,pitches,durationSec=.65) {
+  function preview(instrumentId,pitches,durationSec=.65,pizzicato=false) {
     const values = Array.isArray(pitches) ? pitches : [pitches];
-    previewChord(instrumentId,values.map(pitch=>({pitch,duration:durationSec,velocity:.84})),60);
+    previewChord(instrumentId,values.map(pitch=>({pitch,duration:durationSec,velocity:.84})),60,pizzicato);
   }
 
   async function wav(project) {
@@ -845,7 +922,7 @@
         '<volume>'+Math.round(t.volume*100)+'</volume><pan>'+Math.round(t.pan*90)+'</pan></midi-instrument>';
       head+='</score-part>';
       const clef = drum ? ['percussion',2] : inst.id==='viola' ? ['C',3] :
-        ['cello','bass','bassoon','trombone','electricbass'].includes(inst.id) ? ['F',4] : ['G',2];
+        ['cello','bass','bassoon','trombone','electricbass','tuba'].includes(inst.id) ? ['F',4] : ['G',2];
       body+='<part id="'+id+'">';
       const lines = groupVoices(t.notes).map(events=>({events,cursor:0}));
       for (let bar=0;bar<p.bars;bar++) {
@@ -855,6 +932,7 @@
           body+='<attributes><divisions>'+PPQ+'</divisions><time><beats>'+p.meter+
             '</beats><beat-type>4</beat-type></time><clef><sign>'+clef[0]+'</sign><line>'+clef[1]+'</line></clef></attributes>';
           if (!index) body+='<sound tempo="'+p.bpm+'"/>';
+          if (t.pizzicato) body+='<direction><direction-type><words>pizz.</words></direction-type><sound pizzicato="yes"/></direction>';
         }
         lines.forEach((line,v) => {
           if (v) body+='<backup><duration>'+measure+'</duration></backup>';

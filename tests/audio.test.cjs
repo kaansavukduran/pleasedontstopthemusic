@@ -7,11 +7,19 @@ const part = (instrument = 'piano', notes = [note(60)], attrs = {}) =>
   ({ instrument, volume: 0.8, pan: 0, mute: false, solo: false, notes, ...attrs });
 const score = (...tracks) => ({ title: 'A&B <İlk>', bpm: 120, meter: 4, bars: 1, tracks });
 const bytes = async blob => Buffer.from(await blob.arrayBuffer());
+const added = {
+  electricguitar:['Elektro gitar','Telli çalgılar',40,88,27],
+  ukulele:['Ukulele','Telli çalgılar',60,81,24],
+  accordion:['Akordeon','Tuşlular',53,89,21],
+  recorder:['Blok flüt','Tahta üflemeliler',72,98,74],
+  tuba:['Tuba','Bakır üflemeliler',28,58,58],
+  marimba:['Marimba','Vurmalılar',45,96,12]
+};
 
 test('Çalgılar konser sesi aralığı, kısa açıklama ve 0 tabanlı GM numarası taşır', () => {
   const ids = new Set(snd.instruments.map(i => i.id));
   assert.equal(ids.size, snd.instruments.length);
-  for (const id of 'piano violin viola cello bass flute clarinet oboe bassoon trumpet horn trombone harp guitar xylophone drums'.split(' ')) assert.ok(ids.has(id), id);
+  for (const id of 'piano violin viola cello bass flute clarinet oboe bassoon trumpet horn trombone harp guitar xylophone drums sax electricbass vibes organ'.split(' ')) assert.ok(ids.has(id), id);
   for (const i of snd.instruments) {
     assert.match(i.id, /^[a-z]+$/);
     assert.ok(0 <= i.low && i.low < i.high && i.high <= 127);
@@ -20,6 +28,66 @@ test('Çalgılar konser sesi aralığı, kısa açıklama ve 0 tabanlı GM numar
       assert.ok(i[key] && i[key].length <= 135, i.id + ' ' + key);
     }
   }
+});
+
+test('Yeni çalgıların ses sınırları, aileleri, MIDI ve MusicXML karşılıkları', async () => {
+  for (const [id,expected] of Object.entries(added)) {
+    const {name,family,low,high,gm} = snd.instruments.find(i=>i.id===id);
+    assert.deepEqual([name,family,low,high,gm],expected);
+    const piece = score(part(id,[note(low)],{pizzicato:true}));
+    const midi = await bytes(snd.midi(piece));
+    assert.ok(midi.includes(Buffer.from([192,gm])));
+    const xml = await snd.musicxml(piece).text();
+    assert.ok(xml.includes('<midi-program>'+(gm+1)+'</midi-program>'));
+    assert.ok(!xml.includes('pizz.'));
+    if (id==='tuba') assert.ok(xml.includes('<sign>F</sign><line>4</line>'));
+  }
+});
+
+test('Yeni çalgıların kalın, orta ve ince seslerinde hedef perde komşu yarım seslerden daha güçlüdür', async () => {
+  for (const id of Object.keys(added)) {
+    const {low,high} = snd.instruments.find(i=>i.id===id);
+    for (const pitch of [low,Math.floor((low+high)/2),high]) {
+      const piece = {...score(part(id,[note(pitch,0,2)])),meter:2,bpm:240};
+      const wav = await bytes(await snd.wav(piece));
+      const rate = wav.readUInt32LE(24);
+      const strength = n => {
+        const angle = 2*Math.PI*440*2**((n-69)/12)/rate;
+        let x = 0, y = 0;
+        for (let i=1200;i<14800;i++) {
+          const v = wav.readInt16LE(44+4*i);
+          x+=v*Math.cos(angle*i);
+          y+=v*Math.sin(angle*i);
+        }
+        return Math.hypot(x,y);
+      };
+      assert.ok(strength(pitch)>2*Math.max(strength(pitch-1),strength(pitch+1)),id+' '+pitch);
+    }
+  }
+});
+
+test('Dört yaylıda parmakla çalınan ses hızla söner ve icra biçimi MIDI ile MusicXML’e geçer', async () => {
+  const starts = new Set();
+  const energy = (wav,first) => {
+    let sum = 0;
+    for (let i=first;i<first+5000;i++) sum+=wav.readInt16LE(44+4*i)**2;
+    return sum;
+  };
+  for (const instrument of ['violin','viola','cello','bass']) {
+    const phrase = pizzicato => score(part(instrument,[note(60,0,4)],{pizzicato}));
+    const bowed = await bytes(await snd.wav(phrase(false)));
+    const plucked = await bytes(await snd.wav(phrase(true)));
+    starts.add(plucked.subarray(44,4096).toString('hex'));
+    assert.ok(energy(bowed,51000)>.5*energy(bowed,2000),instrument);
+    assert.ok(energy(plucked,51000)<.1*energy(plucked,2000),instrument);
+    assert.ok((await bytes(snd.midi(phrase(true)))).includes(Buffer.from([192,45])));
+    const xml = await snd.musicxml(phrase(true)).text();
+    assert.ok(xml.includes('<midi-program>46</midi-program>'));
+    assert.ok(xml.includes('<words>pizz.</words>'));
+    assert.ok(xml.includes('<sound pizzicato="yes"/>'));
+    assert.ok(!(await snd.musicxml(phrase(false)).text()).includes('pizz.'));
+  }
+  assert.equal(starts.size,4);
 });
 
 test('WAV stereo PCM, vuruş zamanlaması, pan ve solo', async () => {

@@ -58,6 +58,7 @@ async function run(browser) {
   assert.ok(moved.tracks[0].pan>moved.tracks[1].pan);
   await el('.seat').nth(2).tap();
   assert.equal(await el('#part').inputValue(),'2');
+  await el('[data-player=program]').waitFor();await act('close');
   await tool('parts');await tool('explode');await tool('color');
   assert.equal(await el('[data-room=explode]').getAttribute('aria-pressed'),'true');
   await el('.prSelect select').selectOption({index:2});
@@ -84,7 +85,7 @@ async function run(browser) {
   const split=await song();
   assert.ok(split.tracks.length>=7);
   assert.deepEqual(split.tracks[0].seat,moved.tracks[0].seat);
-  await act('program');await el('#pg-style').waitFor();await act('close');
+  await act('player');await el('[data-player=program]').click();await el('#pg-style').waitFor();await act('close');
   await act('stagePractice');await el('[data-action="exercise-back"]').waitFor();
   await act('close');await act('leaveStage');
   assert.deepEqual(failures,[]);

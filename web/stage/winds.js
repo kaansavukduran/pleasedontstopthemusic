@@ -2,7 +2,7 @@
 (() => {
   'use strict'
   const templates = new WeakMap()
-  const supported = ['flute','clarinet','oboe','bassoon','sax','trumpet','horn','trombone']
+  const supported = ['flute','clarinet','oboe','bassoon','sax','trumpet','horn','trombone','recorder','tuba']
 
   // Keep moving joints separate. Bake the fixed fittings of each part into
   // indexed meshes so a row of identical instruments can share their geometry.
@@ -217,6 +217,44 @@
       bead(low,[0,31,-2.1],.92,chrome,.17,.52)
     }
 
+    if(id==='recorder'){
+      const lower=part('recFoot','Ayak eklemi','En alttaki delikleri sağ elinin küçük parmağıyla ört. Bu parça kalın Do ve Do diyez seslerini ayırmana yardımcı olur.',[-5,0,0])
+      const body=part('recBody','Delikli gövde','Ön yüzde parmakların, arkada sol başparmağın için delikler var. Açık renkli noktalar kapatılan delikleri örnekler.',[0,2,0])
+      const head=part('recHead','Başlık ve ağızlık','Başlık havayı ince bir kanaldan pencerenin keskin kenarına yöneltir. Karşı kenarda hava akımı salınır.',[0,7,0])
+      const block=part('recBlock','Blok','Ağızlığın içindeki blok hava kanalının tabanını oluşturur. Blok flütün adı bu parçadan gelir.',[5,7,0])
+      const h=foot(0,4.4)
+      pole(stand,0,h,1.6,1.7,black)
+      turned(lower,[0,1.6,0],Y,[[0,1.7],[.4,1.73],[.75,1.58],[1.7,1.17],[4.6,1.13],[5,1.26],[5.4,1.26]],wood)
+      for(const y of [2,6.64])ring(lower,[0,y,0],y<3?1.74:1.25,.087,ivory)
+      pole(body,0,7,23,1.12,wood,0,1.31)
+      pole(body,0,22.2,23,1.43,ivory)
+      ring(body,[0,22.08,0],1.31,.075,brass)
+      turned(head,[0,23,0],Y,[[0,1.43],[.53,1.43],[.89,1.29],[1.34,1.57],[2.2,1.54],[6.9,1.4],[7.6,1.2],[8.6,1],[10.2,.86]],wood)
+      ring(head,[0,24.6,0],1.56,.087,ivory)
+      mesh(head,new T.BoxGeometry(1.22,1.44,.14),black,[0,28.96,1.49])
+      mesh(head,new T.BoxGeometry(1.2,1.35,.12),cane,[0,27.97,1.55]).rotation.x=.19
+      // The beak is flattened. The visible thin slot sits above the block.
+      const beak=group(head,[0,33.2,0])
+      pole(beak,0,0,1.3,.86,wood,0,.72).scale.z=.51
+      pole(block,0,32.84,34.55,.68,cane,-.13,.63).scale.z=.33
+      mesh(head,new T.BoxGeometry(.96,.09,.1),black,[0,34.54,.16])
+      function hole(parent,index,x,y,z,r){
+        const direction=Math.sign(z)
+        rod(parent,[x,y,z-.16*direction],[x,y,z+.025*direction],r,black)
+        const contact=group(parent,[x,y,z+.05*direction])
+        contact.userData.hole=index
+        bead(contact,[0,0,0],r*1.31,ivory,r*1.31,.11)
+      }
+      hole(body,0,0,18.95,-1.27,.32)
+      for(const [i,y] of [19.92,18.02,16.14,13.06,11.12].entries()){
+        hole(body,i+1,0,y,1.12+.19*(y-7)/16,.29)
+      }
+      for(const side of [-1,1]){
+        hole(body,side<0?6:7,side*.245,8.92,1.126,.17)
+        hole(lower,side<0?8:9,.16+side*.23,5.24,1.132,.155)
+      }
+    }
+
     if(id==='flute'){
       // Horizontal head joint on the left. The keys face up and toward the audience.
       function horizontal(p) {
@@ -392,6 +430,44 @@
       ring(bell,[14,22,-.6],1.66,.22,chrome,[1,.02,.46])
     }
 
+    if(id==='tuba'){
+      const coils=part('coils','Ana boru','Geniş, kıvrımlı borudaki uzun hava sütunu tubanın kalın seslerini üretir. Boruyu aşağıdan yukarıya izle.',[0,0,0])
+      const bell=part('bell','Kalak','Genişleyen kalak yukarı bakar. Duvardan ve tavandan dönen sesler de dinleyiciye ulaşır.',[-7,24,0])
+      const valves=part('valves','Piston gövdeleri','Silindirler, pistonları ve ek boruların açıldığı kanalları bir arada tutar.',[0,0,19])
+      const pistons=part('pistons','Pistonlar','Düğmelere basınca hava yolu uzar. Dudaklarının titreşimini değiştirerek aynı tuşlarla farklı sesler çıkarabilirsin.',[0,24,19])
+      const slides=part('slides','Ek borular','Her pistonun farklı uzunlukta bir ek borusu var. En kısa ek boru sesi yaklaşık yarım ses kalınlaştırır.',[19,0,29])
+      const pipe=part('pipe','Üfleme borusu','Ağızlığın dar ucundan gelen hava bu kıvrımlı borudan piston takımına geçer.',[17,7,8])
+      const mouth=part('mouth','Ağızlık','Geniş çanak biçimli ağızlığa dudaklarını hafifçe dayayıp titreştirirsin.',[32,7,8])
+      const h=foot(0,15)
+      pole(stand,0,h,4.41,5,black)
+      curve(coils,[[-16,58,0],[-16,34,0],[-16,18,0],[-14,12,0],[-9,9,0],[0,8,0],[10,9,0],[16,13,0],[18,18,0],[18,37,0],[18,60,0]],3.65,brass)
+      curve(coils,[[18,60,0],[17,67,0],[13,71,0],[7,72,0],[1,71,0],[-5,67,0],[-6,62,0],[-6,42,0],[-6,26,0]],2.85,brass)
+      curve(coils,[[-6,26,0],[-4,21,0],[1,19,0],[6,21,0],[9,27,0],[9,47,0],[9,56,0],[6,60,0],[2,58,0],[1,54,0],[1,44,0],[4,42,2],[6,42,7]],2,brass)
+      for(const [x,y,r] of [[18,60,3.76],[-16,56,3.84],[-6,26,2.91],[9,32,2.06],[9,54,2.06]])ring(coils,[x,y,0],r,.35,gold)
+      for(const y of [28,54])for(const [a,b] of [[-16,-6],[9,18]])rod(coils,[a,y,0],[b,y,0],.51,chrome)
+      flare(bell,[-16,58,0],[-.06,1,.08],39,3.65,21,brass,gold,bronze)
+      cup(mouth,[22,58,7],X,1.95)
+      curve(pipe,[[22,58,7],[15,58,7],[12,56,7],[11,51,7],[9,48,10],[3,47,11],[-4,47,11],[-4,47,7]],1.1,brass)
+      rod(pipe,[19,58,7],[22,58,7],1.37,chrome)
+      rod(pipe,[18,58,7],[18,58,3],.53,gold)
+      rod(valves,[-6,43,7],[8,43,7],1.31,brass)
+      for(let i=0;i<3;i++){
+        const x=5*i-4
+        pole(valves,x,35,52,1.97,brass,7)
+        for(const y of [35.2,36.5,50.6,51.7])ring(valves,[x,y,7],2.01,.21,chrome)
+        const stem=group(pistons,[x,52,7])
+        stem.userData.piston=i
+        pole(stem,0,-14,0,1.64,chrome)
+        for(const y of [-12,-8,-4])rod(stem,[0,y,1.36],[0,y,1.7],.83,black)
+        pole(stem,0,0,3.97,.64,chrome)
+        pole(stem,0,3.97,4.57,1.71,gold)
+        pole(stem,0,4.57,4.76,1.41,ivory)
+        const end=[20,26,15][i]
+        curve(slides,[[x-.7,40,8.8],[x-1.31,37,11],[x-1.31,end,11],[x,end-1.44,11],[x+1.31,end,11],[x+1.31,37,11],[x+.7,40,8.8]],1.04,brass)
+        for(const off of [-1,1])ring(slides,[x+off*1.31,end+5,11],1.09,.18,chrome)
+      }
+    }
+
     if(id==='trombone'){
       const body=part('body','Gövde','Destek çubukları boruların arasındaki uzaklığı korur. Sabit iç borular sürgüye kılavuzluk eder.',[0,0,0])
       const mouth=part('mouth','Ağızlık','Tromboncu dudaklarını geniş kenara dayar. Titreşen dudaklar borudaki havayı harekete geçirir.',[-12,0,0])
@@ -442,9 +518,15 @@
   const partials={
     trumpet:[46,53,58,62,65,70,72,74,75,77,79,80,82],
     horn:[29,36,41,45,48,53,55,57,60,62,65,67,69,72,74,77],
-    trombone:[34,41,46,50,53,58,60,62,65,67,70,72]
+    trombone:[34,41,46,50,53,58,60,62,65,67,70,72],
+    tuba:[34,41,46,50,53,58]
   }
   const valveMasks=[0,2,1,3,6,5,7]
+  // Schematic hole coverage for soprano recorder. 0 denotes the thumb
+  // vent, 6–7 and 8–9 the two pairs of holes for the last two fingers.
+  const recorderHoles=['0123456789','012345678','01234567','0123456','012345','012346789',
+    '0123567','0123','0124567','012','013','01','02','12','2','23456789','12345',
+    '12346789','123567','123','124','12','13','145','1245','124567','124']
   const transpose={clarinet:2,sax:9}
   const fingerDepth=[6,5,5,4,4,3,3,2,2,1,1,0]
   ;(globalThis.StageBuilders ||= []).push(function winds(T,id) {
@@ -466,7 +548,7 @@
           m.material=palette.get(m.material)
           m.castShadow=m.receiveShadow=true
         }
-        if(m.userData.key||m.userData.piston!=null||m.userData.rotor!=null||m.userData.lever!=null)actions.push(m)
+        if(m.userData.hole!=null||m.userData.key||m.userData.piston!=null||m.userData.rotor!=null||m.userData.lever!=null)actions.push(m)
       })
     }
     const slide=parts.find(p=>p.id==='slide')?.node.children[0]
@@ -482,13 +564,18 @@
       const angle=template.yaw+(playing ? .017*Math.sin(time*4)+.012*attack : 0)
       for(const c of carriers)c.rotation.y=angle
       for(const a of actions) {
-        const {key,piston,rotor,lever}=a.userData
+        const {key,piston,rotor,lever,hole}=a.userData
+        if(hole!=null){
+          const closed=playing&&recorderHoles[pitch-72]?.includes(String(hole))
+          a.visible=!!closed
+          a.scale.setScalar(closed?1:.001)
+        }
         if(key){
           const [index,count,travel]=key
           const closed=playing&&index>=count-Math.round(depth*count/6)
           a.rotation.y=closed ? -travel : 0
         }
-        if(piston!=null)a.position.y=18.6-((mask&(1<<piston))?1.42:0)
+        if(piston!=null)a.position.y=(id==='tuba'?52:18.6)-((mask&(1<<piston))?(id==='tuba'?2.56:1.42):0)
         if(rotor!=null)a.rotation.z=(mask&(1<<rotor))?Math.PI/2:0
         if(lever!=null)a.rotation.x=(mask&(1<<lever))?-.21:0
       }

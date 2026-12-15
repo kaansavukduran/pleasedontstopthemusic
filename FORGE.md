@@ -1,6 +1,14 @@
-# Please Don’t Stop the Music · v0.6.1
+# Please Don’t Stop the Music · v0.7.0
 
-[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.6.1` · Önceki sürüm [v0.6.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.6.0) · `9a91e65`
+[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.7.0` · Önceki sürüm [v0.6.1](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.6.1) · `1a41a67`
+
+## Beste atölyesi ve çalgı düzenleyicisi
+
+- [Beste atölyesi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye) 6 ana konu, 24 alt başlık, 62 yeni çalışma ve 124 ses örneği içerir. Sözlük 296 terime çıktı. Kaynak ve uygulama notları [armoni](docs/kaynaklar-armoni.md), [algı](docs/kaynaklar-algi.md), [oyun ve film](docs/kaynaklar-ekran.md) ve [çalgılar](docs/kaynaklar-calgi.md) belgelerinde.
+- `web/lab/score.js` kısa nota dizilerini ortak proje biçimine çevirir. `lab.js` her çalışmanın doğru cevabını `pdm.labAnswers` içinde bir kez sayar. Aktarım, eski beste doluysa onay alır. Projenin isteğe bağlı `study` alanı özgün örneği yeniden üretmek için çalışma kimliğini ve A veya B seçimini taşır. Kullanıcının projesi ile ilk örnek ayrı ayrı dinlenebilir. Ders kimliklerini değiştirmeyin.
+- `web/lab/harmony.js` her yeni girişte halen süren sesleri hesaba katar. Sessiz kanallar, davul seti ve solo dışında kalan çalgılar dışarıda kalır. Akor karşılaştırması kaydı değiştirmez. Tek çalgı WAV çıktısında parçanın öncesindeki ve sonrasındaki sessizlik korunur.
+- [Sahnede](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) çalgıya dokunmak veya klavyeyle seçmek `web/stage/player.js` düzenleyicisini açar. Sürükleme yalnızca konumu değiştirir. Nota, sekiz adıma kadar ezgi, beş akor türü, yaylı çift sesi ve davul ritimleri çalgıya göre sunulur. Akor paylaşımı ve yeni müzisyenler tek adımda geri alınır. Pizzicato seçimi yaylı partisinin tamamına uygulanır.
+- Telli çalgılara elektro gitar ve ukulele, tuşlulara akordeon, tahta üflemelilere blok flüt, bakır üflemelilere tuba, vurmalılara marimba eklendi. Her birinde 3B model, alıştırma ve sentezlenmiş ses var. Çalgı sınırları ve iki sesin basılabilirliği yaklaşık eğitim modelleridir. Ukulele için MIDI ve MusicXML'de en yakın General MIDI programı naylon telli gitar.
 
 ## Kolay beste
 
@@ -22,7 +30,7 @@
 
 ## Önceki özellikler
 
-- Çalgı seçimi değiştir ve ekle olarak ayrıldı. 6 aile ve 20 çalgıya derslerden ve Sandbox’tan ulaşılır. Her çalgının beş adımlı alıştırması var.
+- Çalgı seçimi değiştir ve ekle olarak ayrıldı. 6 aile ve 26 çalgıya derslerden ve Sandbox’tan ulaşılır. Her çalgının beş adımlı alıştırması var.
 - Her yeni akor sesi kendi süresini ve sönümünü kullanır. Diğer tuşlara dokunmak mevcut sesleri yeniden başlatmaz. Sesin tamamı için ayrı bir dinleme düğmesi var.
 - `web/stage` içindeki sahne, programlama ve parça inceleme araçları çevrimdışı çalışır. Sahneye doğrudan girmek için `?sahne=1` kullanılır. Eski projelerde konum bilgisi yoksa oturma düzeni otomatik hesaplanır.
 - Aynı vuruşta birden çok nota varsa sesler ayrı müzisyenlere dağıtılabilir. Sonradan çalgıları değiştirip notaları incelemek gerekir. Dağıtım, dört sesli armoni kurallarını otomatik olarak sınamaz.
@@ -30,9 +38,10 @@
 
 ## Sınamalar
 
-- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Kolay düzenleyici dahil 130 test geçti.
+- `node tests/lab-browser.cjs` ile A ve B örnekleri, dinleme, ilerleme, görevi aktarma, karşılaştırma, ses uyumu, iptal ve WAV indirme denenir. `node tests/player-browser.cjs` viyolayı seçme, ezgi, pizzicato, akor paylaşımı, kayıt, onay, geri alma ve çift sesi sınar. Her iki testin de başına `PDM_OFFLINE_HTML=dist/index.html` eklenerek tek dosya sınanır. Tarayıcı ölçüleri fiziksel cihaz testini temsil etmez.
+- Node ile dersler, ses motoru, proje ve dosya biçimleri, programlama, çalgı alıştırmaları, masaüstü erişim politikası ve Android indirme köprüsü sınandı. Kolay düzenleyici dahil 158 test geçti.
 - `node tests/easy-browser.cjs` ve `PDM_OFFLINE_HTML=dist/index.html node tests/easy-browser.cjs` ilk dört ses, düzeltme, geri alma, ritim seçme, tekrar açma, Stüdyo’ya geçiş ve akor korumasını denetler. Ekran boyutları 320×568, 390×844, 568×320 ve 1366×768.
-- `node web/model/check.cjs` var olan metalofonu denetler. `tests/stage.test.cjs` yeni modellerde geometri, zemin, ayırma, 135 parça grubunun açıklamaları, 919 çalgı ve nota eşleşmesinde hareket ve başlangıç konumuna dönüşü sınar.
+- `node web/model/check.cjs` var olan metalofonu denetler. `tests/stage.test.cjs` yeni modellerde geometri, zemin, ayırma, 172 parça grubunun açıklamaları, 1.137 çalgı ve nota eşleşmesinde hareket ve başlangıç konumuna dönüşü sınar.
 - `node tests/browser.cjs` ile dersler, akor düzenleme, programlama ve dışa aktarmalar, `node tests/room-browser.cjs` ile açılış, sürükleme, montaj, kayıt, bölüştürme ve geri alma denetlendi. Chromium’daki ekran boyutları fiziksel cihaz denemesi değildir.
 - 3B modeller eğitsel şemalardır. `exploded-3d-q` içindeki `scripts/audit.js` ve `scripts/check.mjs` kaynakları alınamadı. Yeni çalgılarda toplam kütle, denge payı ve tüm parçalar arası çarpışmalar bağımsız olarak doğrulanmadı.
 - `node tests/studio-browser.cjs` ve `PDM_OFFLINE_HTML=dist/index.html node tests/studio-browser.cjs` ile grup, boş hücre, döngü, ölçü kaydı, 320 pikselde sürükleme, saniyeyle uzatma, geri alma, yeniden açma, JSON ve MIDI denetlendi. Ek Chromium kontrollerinde 320×568, 390×844, 568×320, 844×390, 1024×768 ve 1366×768 boyutlarında zamanı ilerletme ve sürükleme, ayrıca 390 ve 1366 genişlikte MP3, WAV ve MusicXML indirme sınandı.
@@ -40,8 +49,8 @@
 ## Sonraki eğitim hedefleri
 
 1. Duyduğu kısa ritmi ve ezgiyi örnek görünmeden yazma. Hangi vuruşta neyin değiştiğini tek tek dinleterek geri bildirim verme.
-2. Dört vuruşluk bir fikri sekiz ölçülük soru ve cevap cümlelerine dönüştürme. Aynı temaya iki farklı eşlik yazdırma ve bitişleri karşılaştırma.
+2. Sekiz ölçülük projelerin devamında kullanıcının ses dosyasını veya görüntüsünü zaman çizelgesine alması. Oyun katmanlarını aynı anda başlayacak şekilde toplu dışa aktarma.
 3. Gerçek çalgıda duruş, nefes, parmak ve yay kullanımına yönelik kademeli çalışmalar. Çalgı uzmanıyla doğrulanmış parmak konumları, aktarımlı çalgı yazımı ve nefes araları.
 4. Kontrpuan, seslerin akorlar arasındaki hareketi, yaylı dörtlüsü ve orkestraya uyarlama projeleri. Başarıyı özgün bir beste ve dinleme sınamasıyla değerlendirme.
 
-Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.6.1) karşılaştır.
+Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.7.0) karşılaştır.

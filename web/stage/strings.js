@@ -8,17 +8,21 @@
     cello: [75.5,44.8,11.5,69,[36,43,50,57]],
     bass: [111,67,20,105,[28,33,38,43]],
     guitar: [49,37,9.7,65,[40,45,50,55,59,64]],
-    electricbass: [48,33,4.3,86.4,[28,33,38,43]]
+    electricbass: [48,33,4.3,86.4,[28,33,38,43]],
+    electricguitar: [43,32,4.2,64.8,[40,45,50,55,59,64]],
+    // Re-entrant tuning. The fourth string sounds above the third.
+    ukulele: [24,17.8,6,34.5,[67,60,64,69]]
   }
   ;(globalThis.StageBuilders ||= []).push(function (T,id) {
-    const harp=id==='harp', electric=id==='electricbass', acoustic=id==='guitar'
+    const uke=id==='ukulele', lead=id==='electricguitar'
+    const harp=id==='harp', electric=id==='electricbass'||lead, acoustic=id==='guitar'||uke
     const large=id==='cello'||id==='bass'
     const bowed=!electric&&!acoustic&&!harp
     if (!harp&&!Object.hasOwn(sizes,id)) return
     const root=new T.Group(), parts=[], wires=[]
     const [length,width,depth,scale,open] = sizes[id]||[168,84,18]
     const black=0x211b19, brass=0xe6ad4a, silver=0xc2c7c6, bone=0xffebc0, walnut=0x642e1b
-    const varnish={violin:0xd86a19,viola:0xb44e1a,cello:0xc76324,bass:0x8e4423,guitar:0xe6a04d,electricbass:0x136367}
+    const varnish={violin:0xd86a19,viola:0xb44e1a,cello:0xc76324,bass:0x8e4423,guitar:0xe6a04d,electricbass:0x136367,electricguitar:0xc43232,ukulele:0xc87830}
     const V=(...p)=>new T.Vector3(...p)
     const axis=V(0,1,0)
     const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.13})
@@ -128,8 +132,9 @@
         s.moveTo(0,foot)
         const c=(a,b,k,l,m,n)=>s.bezierCurveTo(a*w,y(b),k*w,y(l),m*w,y(n))
         c(-1,.01,-1.26,.26,-.85,.53)
-        c(-.55,.72,-.96,.87,-.67,1.14)
-        c(-.36,1.38,-.65,.85,-.1,.91)
+        if(lead)c(-.64,.73,-.99,.88,-.65,.98)
+        else c(-.55,.72,-.96,.87,-.67,1.14)
+        c(-.36,lead?1.12:1.38,-.65,.85,-.1,.91)
         c(.28,.90,.26,.66,.61,.91)
         c(1.05,1.13,.55,.68,.82,.49)
         c(1.22,.21,1.05,0,0,0)
@@ -169,10 +174,11 @@
         plate(body,acoustic?bone:0x542e18,trim,d,.035*u)
         if(acoustic){
           const a=new T.Path()
-          a.absarc(0,y(.626),4.4,0,2*Math.PI,true)
+          const rosette=uke?.54:1
+          a.absarc(0,y(.626),4.4*rosette,0,2*Math.PI,true)
           face.holes.push(a)
-          for(const [r,c] of [[4.55,walnut],[4.85,brass],[5.08,black],[5.39,bone],[5.62,walnut]])ring(body,c,0,y(.626),d,r,.13)
-          stick(body,black,[0,y(.626),-d+.24],[0,y(.626),-d+.28],6,6,32)
+          for(const [r,c] of [[4.55,walnut],[4.85,brass],[5.08,black],[5.39,bone],[5.62,walnut]])ring(body,c,0,y(.626),d,r*rosette,.13*rosette)
+          stick(body,black,[0,y(.626),-d+.24],[0,y(.626),-d+.28],6*rosette,6*rosette,32)
         } else {
           for(const side of [-1,1]) {
             const p=new T.Path(), X=k=>w*(.42+k)*side, Y=k=>y(.47+k)
@@ -186,17 +192,18 @@
         }
         plate(lacquer,varnish[id],face,d-.205*u,.205*u)
       }
-      const bridgeY=y(bowed?.46:electric?.196:.337), nutY=bridgeY+scale
-      const height=bowed?u*3.04:electric?1.65:1.23, bridgeZ=d+height
-      const nutZ=d+(bowed?u*1.18:electric?1.37:1.0)
+      const bridgeY=y(bowed?.46:lead?.227:electric?.196:.337), nutY=bridgeY+scale
+      const height=bowed?u*3.04:electric?1.65:uke?.86:1.23, bridgeZ=d+height
+      const nutZ=d+(bowed?u*1.18:electric?1.37:uke?.74:1.0)
       const surf=v=>bridgeZ+(nutZ-bridgeZ)*(v-bridgeY)/scale
-      const nutWidth=bowed?(large?1.94:2.52)*u:electric?4.28:5.32
-      const spread=bowed?3.16*u:electric?5.75:5.88, neckEnd=bowed?y(.587):electric?y(.777):y(.77)
+      const nutWidth=bowed?(large?1.94:2.52)*u:electric?4.28:uke?3.55:5.32
+      const spread=bowed?3.16*u:lead?5.28:electric?5.75:uke?4.05:5.88
+      const neckEnd=bowed?y(.587):lead?y(.595):electric?y(.777):uke?y(.897):y(.77)
       const neck=part('Sap ve tuşe','Parmağınla teli tuşeye bastırınca titreşen bölüm kısalır ve ses incelir.',[0,h*.24,h*.16])
       const fingerEnd=nutWidth*1.35
       const nw=nutWidth/2
       const start=y(electric?.88:.978)
-      const neckDepth=bowed?1.46*u:2.12
+      const neckDepth=bowed?1.46*u:uke?1.54:2.12
       stick(neck,walnut,[0,start,d-neckDepth*.55],[0,nutY,nutZ-neckDepth*.72],neckDepth*.79,neckDepth*.68,12)
       const gap=bowed?.30*u:.34
       const s=surf(neckEnd)-gap
@@ -208,21 +215,21 @@
       add(neck,fingerboard.rotateX(tilt),black,0,neckEnd,s-gap*1.72)
       block(neck,bone,0,nutY-.107*u,nutZ-.12*u,nutWidth,.22*u,.26*u)
       if (!bowed) {
-        for(let i=1;i<=(electric?21:19);i++){
+        for(let i=1;i<=(lead?24:electric?21:uke?15:19);i++){
           const v=bridgeY+scale*2**(-i/12)
           if(v<neckEnd)break
           const frac=(nutY-v)/(nutY-neckEnd)
           const z=surf(v)-frac*gap
           block(neck,silver,0,v,z,nutWidth+(fingerEnd-nutWidth)*frac,.11,.065)
-          if(electric&&[3,5,7,9,12,15,17,19,21].includes(i)){
+          if(electric&&[3,5,7,9,12,15,17,19,21,24].includes(i)){
             const mid=v+(v-bridgeY)*.029
-            for(const x of i===12?[-1,1]:[0]) stick(neck,bone,[x,mid,z-.05],[x,mid,z+.04],.30)
+            for(const x of i%12===0?[-1,1]:[0]) stick(neck,bone,[x,mid,z-.05],[x,mid,z+.04],.30)
           }
         }
       }
       const tuners=part('Burgular','Burguyu çevirdiğinde telin gerginliği değişir. Daha gergin bir tel daha ince ses verir.',[h*.36,h*.15,0])
-      const headH=bowed?u*(large?9.7:8.57):electric?19:17.7
-      const hw=nw*(bowed?1.07:electric?1.53:1.14)
+      const headH=bowed?u*(large?9.7:8.57):uke?9.6:lead?16.5:electric?19:17.7
+      const hw=nw*(bowed?1.07:lead?1.31:electric?1.53:1.14)
       const pegZ=nutZ-.53*u
       plate(neck,bowed?0xa5481f:electric?0xd79548:walnut,[
         [-nw,nutY],[-hw,nutY+.25*headH],[-hw,nutY+.85*headH],
@@ -241,13 +248,13 @@
         }
         block(neck,black,0,nutY+.36*headH,pegZ-.006*u,1.48*hw,.646*headH,.1*u)
       }
-      if(acoustic){
+      if(id==='guitar'){
         for(const side of [-1,1])block(neck,black,side*1.54,nutY+headH*.497,pegZ,.88,13.1,.09)
       }
       const nuts=[]
       for (let i=0;i<open.length;i++) {
         const side=i<open.length/2?-1:1, index=Math.min(i,open.length-1-i)
-        const a=nutY+headH*(bowed?.122+[0,2,3,1][i]*.157:acoustic?.196+index*.289:.161+i*.208)
+        const a=nutY+headH*(bowed?.122+[0,2,3,1][i]*.157:uke?.30+index*.39:acoustic||lead?.196+index*.289:.161+i*.208)
         const b=side
         const z=pegZ-(bowed?.65*u:.78)
         const knob=bowed&&!large?black:acoustic?bone:silver
@@ -283,13 +290,16 @@
           block(bridge,0xf4cd84,spread*i/12,bridgeY,bridgeZ+(offset-.14*u)/2,spread/12,.39*u,.14*u+offset)
         }
       } else {
-        block(bridge,electric?silver:walnut,0,bridgeY,d+height*.366,electric?8.12:17.5,electric?5:3.45,height*.732)
-        block(bridge,electric?black:bone,0,bridgeY,d+height*.856,7.05,.41,height*.288)
+        block(bridge,electric?silver:walnut,0,bridgeY,d+height*.366,electric?8.12:uke?9.1:17.5,lead?3.1:electric?5:uke?2:3.45,height*.732)
+        block(bridge,electric?black:bone,0,bridgeY,d+height*.856,uke?4.85:7.05,.41,height*.288)
         if(electric){
           const pickups=part('Manyetikler','Metal tellerin hareketini elektrik sinyaline dönüştürür. Düğmelerle bu sinyalin seviyesini ayarlarsın.',[-w*1.4,0,h*.22])
-          for(const fraction of [.38,.565]){
-            block(pickups,black,0,y(fraction),d+.55,8,2.84,.72)
-            for(let i=-1.5;i<=1.5;i++)stick(pickups,silver,[i*1.76,y(fraction),d+.91],[i*1.76,y(fraction),d+1.04],.24)
+          for(const fraction of lead?[.326,.434,.54]:[.38,.565]){
+            block(pickups,black,0,y(fraction),d+.55,8,lead?1.91:2.84,.72)
+            for(let i=0;i<open.length;i++){
+              const x=(i/(open.length-1)-.5)*spread
+              stick(pickups,silver,[x,y(fraction),d+.91],[x,y(fraction),d+1.04],.24)
+            }
           }
           for(const [x,q] of [[7,.20],[10,.24],[11,.32]]){
             stick(pickups,silver,[x,y(q),d],[x,y(q),d+1.05],1,1,14)
@@ -297,10 +307,10 @@
           }
         }
       }
-      stringPart=part('Teller',bowed?'Yayın kılları teli art arda tutup bırakır. Telleri parmakla çekerek de ses çıkarabilirsin.':
+      stringPart=part('Teller',uke?'Bu ukulelenin açık telleri Sol, Do, Mi, La. İlk telin Sol sesi, yanındaki Do’dan daha incedir.':bowed?'Yayın kılları teli art arda tutup bırakır. Telleri parmakla çekerek de ses çıkarabilirsin.':
         'Teli parmağınla çekip bıraktığında titreşim başlar. İnce ve kalın tellerin seslerini karşılaştır.',[0,0,h*.50])
       for(let i=0;i<open.length;i++){
-        const f=i/(open.length-1)-.5,r=(.080-.006*i)*u
+        const f=i/(open.length-1)-.5,r=(uke&&i===0?.056:.080-.006*i)*u
         const a=[spread*f,bridgeY,bridgeZ+r+crown(f)],b=[nutWidth*.82*f,nutY,nutZ+r]
         const tint=i<open.length/2?0xe6b988:0xffedcf
         wire(a,b,r,tint,open[i])
@@ -396,13 +406,33 @@
     stringGeometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     stringGeometry.setIndex(indices)
     stringPart.add(new T.Mesh(stringGeometry,metal))
-    let wasPlaying=true
+    let wasPlaying=true,lastChord,grip
     function animate(pitches,time,age,pluck=false) {
       const playing=pitches.length>0
       if(!playing&&!wasPlaying)return
       wasPlaying=playing
       const active=new Map()
-      for(const pitch of pitches){
+      // Keep the strings shown here in sync with the fingering in the editor.
+      if((uke||lead||id==='guitar')&&pitches.length>1){
+        const key=pitches.join(',')
+        if(key!==lastChord){
+          grip=globalThis.PlayerEditor?.fingering(id,pitches)
+          lastChord=key
+        }
+      }else {grip=null;lastChord=null}
+      if(grip)grip.forEach(({string},j)=>active.set(wires.length-string,pitches[j]))
+      else for(const pitch of pitches){
+        if(uke||lead){
+          // Pick the closest available open string below the target, including high G.
+          let best=-1
+          for(let k=0;k<wires.length;k++){
+            const fret=pitch-open[k]
+            if(fret<0||fret>(uke?15:24)||active.has(k))continue
+            if(best===-1||open[k]>open[best])best=k
+          }
+          if(best>=0)active.set(best,pitch)
+          continue
+        }
         let i=0
         while(i+1<wires.length&&pitch>=wires[i+1].midi)i++
         if(harp&&i+1<wires.length&&pitch-wires[i].midi>wires[i+1].midi-pitch)i++

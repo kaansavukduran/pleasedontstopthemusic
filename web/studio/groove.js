@@ -10,6 +10,14 @@
     A7:[33,55,61,64], D7:[38,57,60,66], E7:[28,56,62,64], G7:[31,55,59,65]
   }
 
+  // High-G ukulele, strum the C–E–A strings. Simply shifting the guitar's
+  // low G up an octave would collapse two different strings into one note.
+  const ukulele = {
+    Am:[60,64,69], C:[60,64,72], Dm:[62,65,69], Em:[64,67,71],
+    F:[60,65,69], G:[62,67,71], Gm:[62,67,70], Bb:[62,65,70],
+    A7:[61,67,69], D7:[60,66,69], E7:[62,68,71], G7:[62,65,71]
+  }
+
   // Each tune has two four-bar phrases. The six pitches in each bar are
   // sung to one of the two rhythms in 'lead'. Bass offsets are semitones.
   const charts = {
@@ -109,9 +117,10 @@
     if(!Object.hasOwn(charts,id))throw Error('Bir dans ritmi seç.')
     return charts[id]
   }
-  const basses=['bass','electricbass','bassoon','cello']
+  const basses=['bass','electricbass','bassoon','cello','tuba']
   const backing=['horn','trombone','viola']
-  const keys=['piano','organ','harp']
+  const keys=['piano','organ','harp','accordion']
+  const guitars=['guitar','electricguitar','ukulele']
 
   function pattern(styleId,instrumentId,meter,barIndex=0){
     const c=chartFor(styleId)
@@ -165,11 +174,12 @@
         const offset=c.bass[i][1]
         hit(step,root+octave+offset,Math.max(1,gap-1),i===0?95:offset===12?72:83)
       })
-    }else if(keys.includes(instrumentId)||instrumentId==='guitar'){
-      const guitar=instrumentId==='guitar'
+    }else if(keys.includes(instrumentId)||guitars.includes(instrumentId)){
+      const guitar=guitars.includes(instrumentId)
       line(guitar?c.guitar:c.keys,(step,i,gap)=>{
         const duration=guitar?1:Math.min(3,gap)
-        chord.forEach((pitch,j)=>hit(step,pitch,duration,(i%2?61:73)-j*3))
+        const voicing=instrumentId==='ukulele'?ukulele[symbol]:chord
+        voicing.forEach((pitch,j)=>hit(step,pitch,duration,(i%2?61:73)-j*3))
       })
     }else if(backing.includes(instrumentId)||instrumentId===c.answer){
       line(c.reply,(step,i,gap)=>{
@@ -180,7 +190,7 @@
       line(rhythm,(step,i,gap)=>{
         // Leave a breath between phrases. The xylophone speaks an octave up.
         const length=i===melody.length-1?Math.max(1,gap-1):gap
-        hit(step,melody[i]+(instrumentId==='xylophone'?12:0),length,[89,69,78,86,70,75][i])
+        hit(step,melody[i]+(['xylophone','recorder'].includes(instrumentId)?12:0),length,[89,69,78,86,70,75][i])
       })
     }
     return notes.sort((a,b)=>a.at-b.at||a.pitch-b.pitch)

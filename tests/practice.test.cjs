@@ -39,7 +39,7 @@ test('Her çalgının çalma tekniği ile dinleme örnekleri kendi ses aralığ�
 })
 
 test('Aktarımlı çalgılarda nota adı değişse de piyanoyla aynı yükseklik duyulur',()=>{
-  const offsets={clarinet:2,trumpet:2,sax:9,horn:7,guitar:12,electricbass:12,bass:12,xylophone:-12}
+  const offsets={clarinet:2,trumpet:2,sax:9,horn:7,guitar:12,electricguitar:12,electricbass:12,bass:12,xylophone:-12,recorder:-12}
   for(const [id,offset] of Object.entries(offsets)){
     const card=lesson(id)
     assert.deepEqual(card.written,pitches(card.main).map(p=>p+offset))
@@ -47,6 +47,19 @@ test('Aktarımlı çalgılarda nota adı değişse de piyanoyla aynı yükseklik
   }
   assert.deepEqual(lesson('sax').written,[64,66,68,64])
   assert.deepEqual(lesson('clarinet').written,[57,59,61,57])
+})
+
+test('Altı yeni çalgının el alıştırması duyulan Sol, La, Si, Sol ile uyuşur',()=>{
+  const starts={electricguitar:55,ukulele:67,accordion:67,recorder:79,tuba:43,marimba:67}
+  for(const [id,root] of Object.entries(starts)){
+    const card=lesson(id)
+    assert.deepEqual(pitches(card.main),[root,root+2,root+4,root])
+    assert.equal(card.phrase,'Sol · La · Si · Sol')
+    assert.match(card.hands,/Sol/)
+    assert.match(card.edit,/Si/)
+  }
+  assert.deepEqual(lesson('recorder').written,[67,69,71,67])
+  assert.match(lesson('ukulele').hands,/İnce Sol/)
 })
 
 test('Kulağını sına yalnız son vuruşu değiştirir, Sandbox özgün örneği alır',()=>{

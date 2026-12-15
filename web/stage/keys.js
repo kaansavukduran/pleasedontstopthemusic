@@ -2,7 +2,7 @@
 ;(() => {
   'use strict';
   (globalThis.StageBuilders ||= []).push(function keyboardsAndPercussion(T,id) {
-    if (!['piano','organ','drums','xylophone','vibes'].includes(id)) return;
+    if (!['piano','organ','drums','xylophone','vibes','accordion','marimba'].includes(id)) return;
     const root = new T.Group(), parts = [], motions = [];
     const pi = Math.PI, V = T.Vector3, up = new V(0,1,0);
     const group = (parent,x=0,y=0,z=0) => {
@@ -275,6 +275,69 @@
       });
     }
 
+    // Piano accordion, treble on the player's right. Only the bass end
+    // moves as the bellows open. Keep the disassembly handles stationary.
+    function accordion(){
+      const casework=part('Tiz gövde','Sağ elin çaldığı bölümde hava, tuşlarla açılan kanallardan metal dilciklere ulaşır.',base);
+      const keys=part('Piyano tuşları','Tuşa basınca bir hava yolu açılır. Ses duyabilmek için aynı anda körüğü de hareket ettirmen gerekir.',[-17,0,6]);
+      const grille=part('Ses ızgarası','Delikli kapak içerideki mekanizmayı korurken sesin dışarı yayılmasını sağlar.',[0,6,16]);
+      const folds=part('Körük','Körüğü açıp kapatınca hava metal dilcikleri titreştirir. Hava basıncını değiştirerek sesi güçlendirebilirsin.',[12,0,0]);
+      const bass=part('Bas gövde','Sol elinle bu gövdeyi hareket ettirerek körüğü çalıştırırsın. Yanındaki kayış eline destek olur.',[24,0,0]);
+      const buttons=part('Bas düğmeleri','Bu düzende bazı düğmeler tek bas sesi, bazıları tek dokunuşla bir akor verir.',[24,0,14]);
+      const red=paint(0xae282a,.25,.24), burgundy=paint(0x621b24), cream=paint(0xf1cca3);
+      const bellows=group(folds,-6), chest=group(bass), bassKeys=group(buttons);
+      for(const [end,x,w] of [[casework,-15.5,19],[chest,20,12]]){
+        box(end,red,x,22.5,0,w,43,18);
+        for(const side of [-1,1]){
+          const edge=x+side*(w/2-.43);
+          box(end,chrome,edge,22.5,0,.43,43,18.3);
+          for(const z of [-6,6])cyl(end,rubber,edge, .5,z,.88,1);
+          for(const y of [2,43])box(end,brass,x,y,0,w+.14,.39,18.25);
+        }
+      }
+      const keyboard=group(keys,-13,22.5,9.75);
+      keyboard.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(
+        new V(0,-1,0),new V(0,0,1),new V(-1,0,0)));
+      keyboard.scale.setScalar(.73);
+      box(keys,ebony,-18.6,22.5,9.1,12.4,38.7,.42);
+      manual(keyboard,53,89,0,0);
+      box(grille,ebony,-10,22.5,9.25,5.5,35,.45);
+      for(let row=0;row<24;row++){
+        const y=6.75+row*1.36;
+        box(grille,chrome,-10,y,9.56,5,.42,.38,[0,0,.16]);
+      }
+      for(const y of [8,22.5,37])ball(grille,brass,-10,y,9.92,.76,.76,.31);
+      // Folded cloth and the reinforcing edges of sixteen pleats.
+      box(bellows,burgundy,10,22.5,0,20,37.8,14.2);
+      for(let i=0;i<16;i++){
+        const x=.625+1.25*i;
+        for(const sign of [-1,1]){
+          box(bellows,ebony,x,22.5,sign*7.88,.68,40.5,1.64);
+          box(bellows,ebony,x,22.5+sign*19.5,0,.68,1.5,17.4);
+          box(bellows,cream,x,22.5,sign*8.73,.22,40.5,.15);
+          box(bellows,cream,x,22.5+sign*20.26,0,.22,.15,17.5);
+        }
+      }
+      box(bassKeys,ebony,20,22.5,9.22,10.4,36,.55);
+      for(let col=0;col<6;col++)for(let row=0;row<16;row++){
+        const x=16+col*1.6,y=22.5+(row-7.5)*1.91+(col-2.5)*.65;
+        cyl(bassKeys,ivory,x,y,9.87,.51,.8,[pi/2,0,0]);
+      }
+      box(chest,ebony,28.8,22.5,-1,1,33,6);
+      for(const y of [6.5,38.5])box(chest,ebony,27.2,y,-1,3.3,1,6);
+      let last=null, elapsed=0;
+      motions.push((pitches,time,age)=>{
+        if(!pitches.length){last=null;elapsed=0}
+        else {
+          elapsed+=last===null?Math.min(age,.2):Math.max(0,Math.min(time-last,.2));
+          last=time;
+        }
+        const span=3.5*(1-Math.cos(elapsed*2.7));
+        bellows.scale.x=1+span/20;
+        chest.position.x=bassKeys.position.x=span;
+      });
+    }
+
     function striker(parent,soft,index) {
       const stick=group(parent);
       const r=soft===null?.87:soft?2:1.48;
@@ -290,15 +353,16 @@
       };
     }
 
-    function bars(vibes) {
+    function bars() {
+      const vibes=id==='vibes', marimba=id==='marimba';
       const body=part('Taşıyıcı iskelet','Ayaklar çubukları çalabileceğin yükseklikte tutar. Askılar çubukların serbestçe titreşmesini sağlar.',base);
       const whites=part('Doğal ses çubukları',vibes?'Alt sıradaki metal çubuklar piyanodaki beyaz tuşların seslerini verir.':'Alt sıradaki ahşap çubuklar piyanodaki beyaz tuşların seslerini verir.',[0,27,12]);
       const blacks=part('Değiştirilmiş ses çubukları','Üst sıradaki çubuklar piyanodaki siyah tuşlar gibi aradaki sesleri verir.',[0,43,-10]);
       const tubes=part('Rezonatörler','Her çubuğun altındaki borunun içinde hava titreşir ve ses daha güçlü duyulur.',[0,0,53]);
-      const sticks=part('Tokmaklar',vibes?'Yumuşak iplik sarılı başlık metale vurduğunda yuvarlak bir ses çıkarır.':'Sert tokmak başı ahşap çubuktan parlak ve kısa bir ses çıkarır.',[13,70,13]);
-      const low=vibes?53:65, high=vibes?89:108, gap=vibes?5.3:4.6;
+      const sticks=part('Tokmaklar',marimba?'İplik sarılı tokmaklar ahşap çubukları titreştirir. Her elde iki tokmakla dört sesli bir akor çalabilirsin.':vibes?'Yumuşak iplik sarılı başlık metale vurduğunda yuvarlak bir ses çıkarır.':'Sert tokmak başı ahşap çubuktan parlak ve kısa bir ses çıkarır.',[13,70,13]);
+      const low=marimba?45:vibes?53:65, high=marimba?96:vibes?89:108, gap=marimba?5.7:vibes?5.3:4.6;
       const keys=scaleNotes(low,high,gap), w=keys.at(-1).x+gap/2+3;
-      const length=x=>32-12*x/w;
+      const length=x=>marimba?39-19*x/w:32-12*x/w;
       const zAt=(x,dark)=>(dark?-1:1)*(length(x)/2+1);
       const resonator=new T.CylinderGeometry(1,1,1,18,1,true);
       const gold=paint(0xd4a450,.62,.32), cart=vibes?steel:walnut;
@@ -333,21 +397,23 @@
       }
       for(const {n,x,dark} of keys){
         const l=length(x),z=zAt(x,dark),y=dark?92:87;
-        const h=6+54*Math.pow(2,-(n-low)/12), r=gap*.413;
-        fixed(tubes,resonator,vibes?gold:copper,x,83-h/2,z,r,h,r);
+        // The low A of this marimba has a roughly 78 cm quarter-wave resonator.
+        const h=marimba?78*2**(-(n-low)/12):6+54*2**(-(n-low)/12), r=gap*.413;
+        fixed(tubes,resonator,marimba?black:vibes?gold:copper,x,83-h/2,z,r,h,r);
         for(const v of [83,83-h])cyl(tubes,brass,x,v,z,r+.1,.65);
         cyl(tubes,ebony,x,83.4,z,r-.19,.1);
         const color=vibes?(dark?0xca9d58:0xedd196):n%2?0x98482c:0x763623;
         const update=(dark?altered:natural)(x,y,z,gap-.51,2.3,l,color);
         notes.push({n,update,x,y,z});
       }
-      const tools=[0,1].map(i=>striker(sticks,vibes,i));
+      const tools=(marimba?[0,1,2,3]:[0,1]).map(i=>striker(sticks,vibes||marimba,i));
       // Webbing rails carry both ranks of resonators.
       for(const side of [-1,1])rod(tubes,cart,.88,[-w,82,zAt(-w,side<0)],[w,82,zAt(w,side<0)]);
       // Rest the mallets on a felt-lined tray behind the bars.
-      box(body,cart,0,89,-38,44,2,9);
-      box(body,rubber,0,90.25,-38,44,.5,9);
-      for(const x of [-20,20])rod(body,cart,1,[x,83,-length(x)*.8-1],[x,89,-38]);
+      const tray=marimba?-55:-38, depth=marimba?18:9;
+      box(body,cart,0,89,tray,44,2,depth);
+      box(body,rubber,0,90.25,tray,44,.5,depth);
+      for(const x of [-20,20])rod(body,cart,1,[x,83,-length(x)*.8-1],[x,89,tray]);
       if(vibes){
         const pedal=part('Susturma pedalı','Pedala bastığında keçe çubuklardan ayrılır. Pedalı bırakınca keçe sesi keser.',[0,0,42]);
         box(pedal,ebony,0,3,16,9,2,28,[.09,0,0]);
@@ -376,7 +442,7 @@
           update(hit,dy);
           if(hit&&count<tools.length)tools[count++](x,y+dy+1.15,z,age,false);
         }
-        for(;count<tools.length;count++)tools[count](18,90.5,count*4.3-40,0,true);
+        for(;count<tools.length;count++)tools[count](18,90.5,tray+(count-(tools.length-1)/2)*4.3,0,true);
       });
     }
 
@@ -495,7 +561,8 @@
     if(id==='piano')grand();
     else if(id==='organ')organ();
     else if(id==='drums')drums();
-    else bars(id==='vibes');
+    else if(id==='accordion')accordion();
+    else bars();
     for (const {parent,geo,mat,matrices} of batches.values()) {
       if(matrices.length===1){
         const m=mesh(parent,geo,mat);

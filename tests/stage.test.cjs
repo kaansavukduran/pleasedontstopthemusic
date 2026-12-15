@@ -13,8 +13,8 @@ for (const script of ['audio', 'model/three.min', 'stage/keys', 'stage/strings',
 const {PdmThree: T, StageBuilders, StageParts, Sound} = browser;
 const instruments = Sound.instruments;
 
-test('Sahne çevrimdışı 20 çalgıyı tanır, bilinmeyen kimliğe model atamaz', () => {
-  assert.equal(new Set(instruments.map(i => i.id)).size, 20);
+test('Sahne çevrimdışı 26 çalgıyı tanır, bilinmeyen kimliğe model atamaz', () => {
+  assert.equal(new Set(instruments.map(i => i.id)).size, 26);
   for (const build of StageBuilders) assert.equal(build(T, 'unknown'), undefined);
 });
 

@@ -64,7 +64,7 @@
         return {at:Math.round(at*480)/480, duration:Math.round(duration*480)/480, pitch, velocity};
       });
       const clean = {instrument, volume, pan, mute, solo, notes:events};
-      if (instrument==='bass' && part.pizzicato===true) clean.pizzicato=true;
+      if (['violin','viola','cello','bass'].includes(instrument) && part.pizzicato===true) clean.pizzicato=true;
       if (instrument==='drums' && part.simpleRhythm===true) clean.simpleRhythm=true;
       if (part.seat !== undefined) {
         const seat = part.seat;
@@ -73,7 +73,11 @@
       }
       return clean;
     });
-    return {title, bpm, meter, bars, tracks:parts};
+    const clean = {title, bpm, meter, bars, tracks:parts};
+    const source = project.study;
+    if (record(source) && typeof source.id==='string' && /^[a-z0-9-]{1,60}$/.test(source.id) &&
+        (source.version==='a' || source.version==='b')) clean.study={id:source.id,version:source.version};
+    return clean;
   }
 
   const names = ['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
@@ -308,5 +312,5 @@
     return [waltz(), chamber(), groove()];
   }
 
-  globalThis.Score = {MAX_TRACKS,create, fromLesson, track, examples, validate, divide, analyze};
+  globalThis.Score = {MAX_TRACKS,create, fromLesson, track, examples, validate, divide, identify, analyze};
 })();

@@ -43,7 +43,7 @@
   }
 
   function defaults(instrument) {
-    const poly = ['piano','organ','harp','guitar','vibes'].includes(instrument.id);
+    const poly = ['piano','organ','harp','guitar','vibes','electricguitar','accordion','marimba'].includes(instrument.id);
     const style = drum(instrument)?'drums':poly?'chord':'melody';
     const octave = Math.max(Math.ceil(instrument.low/12)-1,Math.min(4,Math.floor((instrument.high-12)/12)-1));
     return {style,scale:'major',root:0,octave,order:drum(instrument)?'1323':poly?'1451':'1231',

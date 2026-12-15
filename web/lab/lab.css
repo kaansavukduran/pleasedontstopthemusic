@@ -1,0 +1,195 @@
+/* Music workshop uses the lesson's paper and the Studio's timed note rows. */
+#app main#lab {
+ width:min(100%,1150px);height:100%;justify-self:center;
+ display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+ padding:clamp(14px,3.4vh,38px) clamp(18px,4vw,54px);
+ --lab-gap:clamp(12px,2.1vh,26px)
+}
+#lab h1:focus {outline:0}
+#lab h1 {font-size:clamp(26px,2.4vw,38px);line-height:1.16}
+.lbIndex,.lbLesson {
+ align-self:center;justify-self:center;max-height:100%;min-height:0;width:100%;
+ display:grid;gap:var(--lab-gap);grid-template-columns:minmax(0,1fr)
+}
+.lbIndex {max-width:790px}
+.lbList {max-width:620px}
+.lbNav,.lbNav>div,.lbRead,.lbSwitch,.lbDo {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0
+}
+.lbNav {color:var(--muted);font-size:.91rem;font-variant-numeric:tabular-nums}
+.lbNav .plain,.lbDo .plain {padding-inline:0}
+.lbHeading {display:grid;gap:12px;justify-items:start;grid-template-columns:minmax(0,1fr);padding-block:1.1vh}
+.lbHeading>span {color:var(--muted)}
+.lbHeading .plain {padding:0;text-align:left}
+.lbTopics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:45px}
+.lbTopic {border:none;border-top:1px solid var(--line);border-radius:0;background:none;display:flex;
+ justify-content:space-between;gap:14px;padding:clamp(12px,3vh,30px) 3px;text-align:left;line-height:1.3}
+.lbTopic:hover:not(:disabled){background:#24272e}
+.lbTopic b {font-size:1.12rem;letter-spacing:-.025em}
+.lbTopic small {display:block;color:var(--muted);margin-top:6px;font-size:.89rem;font-weight:400}
+.lbCount {margin-left:auto;white-space:nowrap;color:var(--muted);font-size:.86rem;font-weight:400}
+.lbTopic svg {color:var(--orange);width:17px}
+.lbList .lbTopic {padding-block:clamp(13px,2.6vh,26px)}
+.lbList .lbTopic b {flex:1;font-size:1.02rem}
+.lbList .lbTopics {grid-template-columns:minmax(0,1fr)}
+.lbIndexNo {min-width:25px;text-align:center;color:var(--muted)}
+.lbDone .lbIndexNo {color:var(--orange)}
+.lbLesson {
+ grid-template:"head head" auto "text listen" minmax(0,1fr) "foot foot" auto / minmax(0,.9fr) minmax(0,1.25fr);
+ column-gap:clamp(22px,4vw,58px);height:min(100%,652px)
+}
+.lbLesson .lbNav {grid-area:head;border-bottom:1px solid var(--line);padding-bottom:var(--lab-gap)}
+.lbText {grid-area:text;align-self:center}
+.lbKicker {font-size:.94rem;font-weight:bold;color:var(--orange);margin-bottom:10px}
+.lbText p {color:#e6e6eb;font-size:clamp(16px,1.35vw,20px);line-height:1.56;text-wrap:pretty;margin-block:18px}
+.lbText .plain {font-size:.92rem;padding:0}
+.lbListen {grid-area:listen;display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);gap:var(--lab-gap);min-height:0;padding-block:var(--lab-gap)}
+.lbPaper {background:var(--page);color:var(--paper-ink);padding:clamp(16px,2vw,28px);border-radius:13px;
+ display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);gap:var(--lab-gap)}
+.lbPaper p {font-size:clamp(16px,1.18vw,19px);font-weight:700;line-height:1.4;letter-spacing:-.015em}
+.lbChart {--label:clamp(86px,8vw,119px);display:grid;position:relative;grid-template:repeat(var(--parts),minmax(0,1fr)) / minmax(0,1fr);align-self:center;height:min(100%,calc(122px * var(--parts)))}
+.lbTrack,.lbTrack[aria-pressed]:not(.key) {display:grid;align-items:stretch;gap:0;min-height:0;grid-template-columns:var(--label) minmax(0,1fr);
+ border:0;background:none;color:#523b30;line-height:1.1;border-radius:0;padding:0;font-size:.85rem;font-weight:700;text-align:left}
+.lbTrack span {align-self:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:5px}
+.lbTrack[aria-pressed=true]:not(.key),.lbTrack:hover:not(:disabled) {color:#862908;background:#ffe4cf}
+.lbTrack.quiet .lbLane i {background:#a9a298}
+.lbTrack:focus-visible {outline-color:#872e0c}
+.lbLane {position:relative;border-block:1px solid #e4d9ca;
+ background:linear-gradient(90deg,#af9679 1px,transparent 1px) left top/calc(100% / var(--bars)) 100%,linear-gradient(90deg,#dbcdbb 1px,transparent 1px) left top/calc(100% / var(--divisions)) 100%}
+.lbLane i {position:absolute;height:clamp(3px,13%,10px);background:#a83e0e;border-radius:2px;border-right:1px solid var(--page);min-width:2px}
+.lbTrack:nth-child(even) .lbLane i {background:#386370}
+.lbMeasure {position:absolute;inset:0 0 0 var(--label);pointer-events:none}
+.lbMeasure i {position:absolute;top:0;height:100%;width:2px;background:#472b19}
+.lbRead {font-size:.85rem;color:#655747;font-variant-numeric:tabular-nums;gap:6px}
+.lbRead b {white-space:nowrap}
+.lbSwitch button {flex:1;min-height:48px}
+.lbSwitch button:not(.plain)[aria-pressed=true]:not(.key) {background:var(--orange);color:#231911;border-color:transparent}
+.lbSwitch .plain {flex:0 0 auto;min-width:80px}
+.lbDo {grid-area:foot;border-top:1px solid var(--line);padding-top:var(--lab-gap)}
+.lbDo .primary {flex-direction:row-reverse;min-width:145px}
+@media(max-width:780px) and (orientation:portrait){
+ #app main#lab {padding:12px clamp(14px,4vw,30px) clamp(14px,3vh,26px);--lab-gap:clamp(9px,1.8vh,16px)}
+ #lab h1 {font-size:clamp(22px,5.8vw,30px)}
+ .lbIndex {max-width:490px}
+ .lbTopics {grid-template-columns:minmax(0,1fr)}
+ .lbNav,.lbHeading>span {font-size:14px}
+ .lbTopic {padding-block:clamp(11px,1.83vh,20px);gap:10px}
+ .lbTopic b {font-size:17px}
+ .lbHeading {padding:0;gap:7px}
+ .lbTopic small {font-size:14px;margin-top:4px}
+ .lbLesson {height:min(100%,950px);grid-template:"head" auto "text" auto "listen" minmax(0,1fr) "foot" auto / minmax(0,1fr)}
+ .lbLesson .lbNav {padding-bottom:0;border:0}
+ .lbNav>div {gap:4px}
+ .lbText {position:relative}
+ .lbKicker {margin-bottom:6px;font-size:14px;padding-right:44px}
+ .lbText .plain {position:absolute;right:0;top:-9px;font-size:0;min-width:40px;gap:0}
+ .lbText p {font-size:clamp(15px,4vw,18px);margin:9px 0 0;line-height:1.48}
+ .lbListen {padding:0}
+ .lbPaper {padding:16px}
+ .lbPaper p {font-size:15px}
+ .lbRead {font-size:13px}
+ .lbSwitch {gap:7px}
+ .lbSwitch button {padding-inline:6px;gap:5px}
+ .lbSwitch .plain {min-width:64px}
+ .lbTrack {font-size:13px}
+ .lbDo {padding:0;border:0}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #app main#lab {padding-block:5px 10px;--lab-gap:8px;--tap:37px}
+ #lab h1 {font-size:21px}
+ .lbHeading>span,.lbTopic small {display:none}
+ .lbTopic {padding-block:clamp(10px,2.5vh,16px)}
+ .lbKicker,.lbNav,.lbNav button {font-size:13px}
+ .lbText p,.lbPaper p {font-size:14px;line-height:1.34;margin-top:4px}
+ .lbPaper {padding:10px 12px}
+ .lbRead {font-size:12px}
+ .lbSwitch button {min-height:39px;font-size:13px}
+ .lbChart {--label:76px}
+ .lbTrack,.lbTrack[aria-pressed]:not(.key) {font-size:11px}
+ .lbDo button {font-size:13px}
+ .lbDo .primary {min-width:120px}
+}
+@media(orientation:landscape) and (max-width:900px),(max-height:550px) and (orientation:landscape){
+ #app main#lab {padding:5px 14px 8px;--lab-gap:7px;--tap:34px}
+ #lab h1 {font-size:clamp(17px,3.1vw,22px)}
+ .lbHeading {display:flex;align-items:center;justify-content:space-between;padding:0}
+ .lbHeading select {width:auto;max-width:62%}
+ .lbHeading>span,.lbTopic small,.lbKicker {display:none}
+ .lbNav,.lbNav button,.lbHeading .plain,.lbRead,.lbTopic b,.lbList .lbTopic b {font-size:13px}
+ .lbTopic,.lbList .lbTopic {padding-block:clamp(8px,2.8vh,16px);gap:6px}
+ .lbLesson {column-gap:15px;position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ .lbLesson .lbNav,.lbDo,.lbListen {padding:0;border:0}
+ .lbText p,.lbPaper p {font-size:clamp(12px,1.7vw,15px);line-height:1.32}
+ .lbText p {margin:5px 0 0}
+ .lbText .plain {position:absolute;top:0;left:43%;font-size:0;gap:0;width:36px}
+ .lbPaper {padding:7px 10px}
+ .lbRead {font-size:11px}
+ .lbSwitch {gap:5px}
+ .lbSwitch button,.lbDo button {padding:2px 4px;min-height:34px;font-size:12px;gap:4px}
+ .lbSwitch .plain {min-width:59px}
+ .lbChart {--label:65px}
+ .lbTrack,.lbTrack[aria-pressed]:not(.key) {font-size:10px}
+ .lbDo .primary {min-width:120px}
+}
+@media(max-height:390px) and (orientation:landscape){
+ .lbRead span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lbPaper {gap:4px}
+ .lbText p {font-size:12px;line-height:1.24}
+ .lbSwitch button svg {width:14px}
+ .lbLesson {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-height:460px) and (orientation:landscape) and (max-width:720px){
+ #learn .topline button[data-action=lab] svg {display:none}
+ #learn .topline button {font-size:11px;gap:2px;padding:0}
+}
+
+.hmView {display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.hmName {display:grid;gap:4px;background:var(--page);color:var(--paper-ink);border-radius:9px;padding:12px}
+.hmTitle {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.hmTitle span {font-variant-numeric:tabular-nums;font-size:.9em}
+#hmWhen {font-size:14px;padding-inline:7px}
+.hmName b {font-size:1.08rem}
+.hmView .row button:not(.square) {white-space:nowrap;flex:1}
+.hmView small {color:var(--muted)}
+.hmView select {flex:1}
+#hmOne {max-width:90px}
+@media(max-height:540px) and (orientation:landscape) {
+ .hmView {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ .hmView>*:nth-child(1),.hmView small {grid-column:1/-1}
+ .hmView .row {gap:4px}
+ .hmView button {padding-inline:5px;font-size:12px}
+ .hmName {align-content:center;padding:7px}
+ .hmView small {font-size:12px}
+ .hmView button svg {width:15px}
+ dialog:has(.ezChoices) .ezChoice small {display:none}
+ .lbRead span {font-size:11px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .lbPaper p {font-size:11.5px;line-height:1.2}
+ .lbPaper {padding-block:5px;gap:3px}
+ .lbRead {font-size:10px}
+}
+@media(max-height:640px) and (orientation:portrait){
+ .hmView {gap:9px}
+ .hmView button {padding-inline:6px}
+ .hmView .row {gap:4px}
+ .hmView select,#hmWhen {font-size:13px}
+ .hmView p {font-size:14px}
+ .hmView small {font-size:12px}
+ .lbRead {font-size:11px}
+}
+@media(min-width:721px) and (max-height:675px){
+ dialog:has(.ezChoices) .ezChoice {padding-block:7px}
+}
+
+
+.dkTip [data-action=review] {min-height:31px;gap:5px;font-size:inherit}
+.lbCompare {display:grid;gap:10px}
+.lbCompare button {text-align:left;justify-content:flex-start;gap:15px;padding:12px}
+.lbCompare small {display:block;color:var(--muted);font-weight:400;line-height:1.5;margin-top:4px}
+.lbCompare svg {color:var(--orange)}
+@media(max-height:460px) and (orientation:landscape){
+ .lbCompare {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lbCompare button {padding:7px;gap:6px}
+ .lbCompare small {font-size:11px}
+}

@@ -10,7 +10,7 @@ const {instruments}=Sound
 const {styles,band,pattern}=Groove
 
 function checkPerformance(inst,notes) {
-  const keys=['piano','organ','harp','guitar'].includes(inst.id)
+  const keys=['piano','organ','harp','guitar','electricguitar','ukulele','accordion'].includes(inst.id)
   let end=0
   const simultaneous=new Map()
   for(const note of notes){
@@ -68,7 +68,7 @@ test('Altı özgün dans düzeni ayrı ritimler, hızlar, geçiş ve bitişler i
   assert.equal(new Set(styles.map(s=>s.bpm)).size,6)
 })
 
-test('20 çalgı, 2–7 vuruş ve tüm ölçülerde kalıp kendi sınırları içinde çalınır',()=>{
+test('26 çalgı, 2–7 vuruş ve tüm ölçülerde kalıp kendi sınırları içinde çalınır',()=>{
   for(const {id,bpm} of styles){
     for(const inst of instruments){
       for(let meter=2;meter<=7;meter++){

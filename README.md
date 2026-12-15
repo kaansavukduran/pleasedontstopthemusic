@@ -1,6 +1,6 @@
 # Please Don’t Stop the Music
 
-[Kolay beste](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1) · [Stüdyo](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=ayrintili) · [Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
+[Beste atölyesi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye) · [Kolay beste](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=1) · [Stüdyo](https://kaansavukduran.github.io/pleasedontstopthemusic/?studyo=ayrintili) · [Müzik eğitimini aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?ders=0) · [3B sahneyi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) · [Çevrimdışı dosyalar](https://github.com/kaansavukduran/pleasedontstopthemusic/releases)
 
 Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluşturduğu müzik cümlesine **ezgi** denir.
 
@@ -18,6 +18,41 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 
 **Gelişmiş** menüsünde **Notalar ve akorlar**, **Stüdyo** ve **3B Sahne** aynı besteyi açar. Akorlar ve bir vuruştan uzun veya kısa notalar içeren ölçüleri kolay görünümde dinleyebilirsin. Bu ölçülerin notalarını değiştirmek için **Stüdyo’da aç** düğmesini kullan. **Kolay** ile geri dön.
 
+## Bir viyolaya ne çalacağını söyle
+
+[3B Sahne’yi aç](https://kaansavukduran.github.io/pleasedontstopthemusic/?sahne=1) veya **Sandbox → Gelişmiş → 3B Sahne** yolunu izle.
+
+1. **Çalgı ekle → Yaylılar → Viyola → Ekle** ile bir viyola yerleştir. Sahnede viyolaya dokun. Sürükleyerek yerini değiştirebilirsin.
+2. **Ne çalsın?** ekranında **Nota** tek ses, **Ezgi** sırayla çalınan sesler, **Çift ses** iki komşu tel içindir. **Akor → Do4 → Majör** ile Do, Mi ve Sol’u seç.
+3. **Sırayla · arpej** ile bir çalgıcının bu sesleri art arda çalmasını dinle. **Müzisyenlere dağıt** ile iki viyola daha ekleyip her sesi ayrı bir çalgıcıya verebilirsin.
+4. **İleri** ile çalma şeklini ve ses şiddetini ayarla. **Yayla** sesi sürdürür. **Pizzicato** teli parmakla çekip bırakmak demektir. Bu tercih o çalgıcının tüm notalarını etkiler.
+5. Bir sonraki adımda başlangıç ölçüsünü, vuruşu ve süreyi seç. Son kontrolde **Birlikte dinle → Uygula** ile kaydet. Değişecek notalar varsa önce sayısını görürsün. **Geri al** işlemi, eklenen müzisyenleri de geri alır.
+6. **Geri → beste adı → Ses uyumu** ile aynı anda çalan sesleri incele. **Minöre çevir** Mi’yi yarım ses indirir. Karşılaştırma piyanoda çalar, kendi besten korunur. **Tek** düğmesi seçtiğin çalgıyı dinletir.
+
+[Telefonda viyola](docs/ornekler/viyola.png) · [Ses uyumu](docs/ornekler/ses-uyumu.png) · [Çalgı seçimi ve kaynaklar](docs/kaynaklar-calgi.md)
+
+## Beste atölyesi
+
+**Müzik eğitimi → [Beste atölyesi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye)** ile altı konuda 24 alt başlık ve 62 çalışma açılır. Her çalışmada iki örnek vardır. Sesleri dinle, çizelgede bir çalgıya dokunup onu tek başına dinle. **Kendini sına** cevabını açıklar. İlerleme sayacı aynı çalışmayı bir kez sayar.
+
+| Konu | Çalışma | Neler deneyeceksin? |
+| --- | ---: | --- |
+| [Armoni](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=armoni) | 12 | Akor kur, akorları birbirine bağla, bir cümleyi bitir ve sekiz ölçü yaz. |
+| [Aranjörlük](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=aranje) | 12 | Eşlik yaz, bağımsız iki çizgiyi birlikte yürüt, çalgıları seç ve orkestraya dağıt. |
+| [Müzik psikolojisi](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=algi) | 14 | Tempo, ritim ve beklenmedik bir girişin duyguna etkisini dinle. [Aynı ses kutlama mı, kaçış mı?](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=mind-cue) |
+| [Oyun müziği](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=oyun) | 10 | Başa dönen bir bölüm yaz, oyuncunun yoluna göre yeni sesler ekle ve geçişi zamanla. |
+| [Film müziği](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=film) | 10 | Sahneyi yorumla, karaktere bir ezgi yaz, görüntüyle eşleştir ve konuşmalara yer bırak. |
+| [Müzik sistemleri](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=sistem) | 4 | Tarihsel kanıtları incele. Ses yüksekliği ile ezginin izlediği yolu karşılaştır. |
+
+**İlk proje için** aşağıdaki çalışmalardan birini aç. **B · Dinle → Sıra sende → Stüdyo’da aç** ile örneğin tüm çalgılarını al. Mevcut çalışmanı ayrıca saklamak için önce **İndir → Proje dosyası** ile yedekle. Bir notayı değiştir, sonra **Görevi aç ve karşılaştır** ile ilki ve kendi düzenlemen arasındaki farkı dinle.
+
+- [Kıyı feneri · Oyun](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=game-finale) · Sekizinci saniyede fırtına başlıyor. Korno ile davulu ayrı ayrı sustur. Fırtınayı hâlâ duyabiliyor musun? [16 saniyelik MP3](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/kiyi-feneri.mp3) · [Düzenlenebilir proje](docs/ornekler/kiyi-feneri.json) · [Telefon görünümü](docs/ornekler/beste-atolyesi.png)
+- [İskele · Film](https://kaansavukduran.github.io/pleasedontstopthemusic/?atolye=film-finale) · Onuncu saniyede ışık görünür, on beşinci saniyede kavuşma olur. Ezginin hangi anda tamamlanacağını değiştir. [20 saniyelik MP3](https://kaansavukduran.github.io/pleasedontstopthemusic/ornekler/iskele.mp3) · [Düzenlenebilir proje](docs/ornekler/iskele.json) · [Bilgisayar görünümü](docs/ornekler/film.png)
+
+**İndir → Tek çalgı · WAV** ile bir çalgıyı seçip **Hazırla** düğmesine dokun. İlk sesi geç başlayan çalgının başındaki sessizlik de kaydolur. Böylece dosyaları aynı anda başlattığında girişler doğru yere denk gelir. Oyuncu kararlarını ve film sahnelerini bu alıştırmalarda zaman çizelgesinde canlandırırsın. Oyunun canlı geçişlerini oyun motorunda kurman, filmle son eşlemeyi görüntü düzenleyicide yapman gerekir.
+
+[Armoni ve aranjörlük rehberi](docs/kaynaklar-armoni.md) · [Müzik psikolojisi ve tarih araştırmaları](docs/kaynaklar-algi.md) · [Oyun ve film projelerinin kaynakları](docs/kaynaklar-ekran.md)
+
 ## İlk ders
 
 [Telefondaki görünüm](docs/ornekler/telefon.png) · [Bilgisayardaki görünüm](docs/ornekler/bilgisayar.png)
@@ -29,8 +64,8 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 
 ## Üç bölüm
 
-- **Müzik eğitimi** bölümünde başlangıçtan sonra 50 ders var. Her derste iki sesli örneği karşılaştırabilir, örneği kendin çalabilir ve cevabının nedenini öğrenebilirsin. Noktalı çizgiyle işaretlenmiş bir sözcüğe dokunarak anlamını öğrenebilirsin. **Adım adım → Sözlük** bölümünde 250 terim içinde arama yapıp ilgili derse geçebilirsin.
-- **Enstrümanlar → Nasıl çalarım?** bölümünde çalgıların neden farklı duyulduğunu keşfedebilirsin. Enstrümanlar bölümünde 20 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
+- **Müzik eğitimi** bölümünde başlangıçtan sonra 50 ders var. Her derste iki sesli örneği karşılaştırabilir, örneği kendin çalabilir ve cevabının nedenini öğrenebilirsin. Noktalı çizgiyle işaretlenmiş bir sözcüğe dokunarak anlamını öğrenebilirsin. **Adım adım → Sözlük** bölümünde 296 terim içinde arama yapıp ilgili derse geçebilirsin.
+- **Enstrümanlar → Nasıl çalarım?** bölümünde çalgıların neden farklı duyulduğunu keşfedebilirsin. Enstrümanlar bölümünde 26 çalgının tınısını dinleyebilir, parçalarını ve topluluk içindeki rolünü inceleyebilirsin. 3B metalofonda çubukları dinleyebilir, çalgıyı parçalarına ayırabilir ve adım adım birleştirebilirsin.
 - **Sandbox → Piyano → Çalgı ekle** ile altı aileden bir çalgı seç. Her müzisyenin çalacağı bölüme parti denir. Bir bestede 128 parti ve 128 ölçü kullanabilirsin. **Gelişmiş → Notalar ve akorlar** bölümünde **Akor** açıkken aynı vuruşa birkaç ses ekleyebilirsin. Aynı tuşa tekrar dokunursan sadece o ses çıkar. **Akoru dinle** ile hepsini birlikte başlat.
 
 ## Davul ve kontrbasla dans müziği yap
@@ -55,7 +90,7 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 
 1. **Sandbox → Gelişmiş → 3B Sahne → Beşli örneği → Çal** ile başla. Bir çalgının çevresi aydınlandığında onu dinle. Bir çalgıyı sağa sürükle ve yeniden çal. Kulaklıkla sesin yönü değişir. Yön tuşlarıyla da taşıyabilirsin.
 2. **Çalgı ekle** yeni bir parti açar. **Çoğalt** seçili çalgıdan istediğin sayıda ekler. Aynı notalarla veya boş başlayabilirsin. Her birini ayrı seçip sesini, çalgısını ve notalarını değiştirebilirsin.
-3. **Programla** ile Do majör dizisini ve Ezgi’yi seç. Dizideki seslerin sıra numaralarına derece denir. 1, 2, 3, 1 ile Do, Re, Mi, Do duyarsın. 0 bir adım sessizlik bırakır. Adımlar bir vuruş aralıklı, her ses yarım vuruş uzunluğundaysa arada yarım vuruş sessizlik kalır. Başlangıcı geciktirebilir ve sırayı tekrarlayabilirsin. Kontrol adımında dinle ve **Besteye yaz** ile uygula.
+3. Çalgıya dokunup **Programla** ile Do majör dizisini ve Ezgi’yi seç. Dizideki seslerin sıra numaralarına derece denir. 1, 2, 3, 1 ile Do, Re, Mi, Do duyarsın. 0 bir adım sessizlik bırakır. Adımlar bir vuruş aralıklı, her ses yarım vuruş uzunluğundaysa arada yarım vuruş sessizlik kalır. Başlangıcı geciktirebilir ve sırayı tekrarlayabilirsin. Kontrol adımında dinle ve **Besteye yaz** ile uygula.
 4. **Sandbox → Gelişmiş → Notalar ve akorlar** bölümünde bir akor yaz. **Düzenle → 3B Sahne → Diğer → Akoru dağıt** ile aynı anda çalınacak sesleri ayrı müzisyenlere ver. **Ses hesabı** ile iki notanın titreşim hızlarını karşılaştır. **Bestemi incele** ile akorları ve çalgıların ses sınırlarını kontrol et.
 5. Bir çalgı seçip **Parçalar → Ayır** düğmesine dokun. Döndürmek için sürükle. Bir parçayı seçip ne işe yaradığını, nasıl bağlandığını ve hangi malzemeden yapıldığını oku. **Dene** ile o çalgının alıştırmasına geç.
 
@@ -86,18 +121,19 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.5.0** ile 20 çalgı için alıştırmalar, 135 parça grubu, hareketli orkestra, programlanabilir partiler ve bağımsız akor sesleri eklendi.
 - **v0.6.0** ile saniye ve vuruş üzerinden düzenleme, altı dans kalıbı, davul ve kontrbas kayıtları, mikser, döngü, metronom ve bir ölçülük dokunuş kaydı eklendi.
 - **v0.6.1** ile Sandbox doğrudan dört sesle başlıyor. Ritimleri dinleyerek seçebilir, ileri düzey araçları Gelişmiş menüsünden açabilirsin.
+- **v0.7.0** ile Beste atölyesi, sahnede çalgıcıya nota ve akor verme, Ses uyumu, altı yeni çalgı ve her çalgıyı ayrı WAV dosyası olarak kaydetme eklendi.
 
 ## Kapsam
 
 Dersler Batı müziğinde ilk dört sesten çok sesli düzenlemeye uzanır. Çalgının nasıl ses ürettiğini ve toplulukta nasıl kullanılacağını çalışabilirsin. İleri icra için gerçek çalgıda duruş, nefes, parmak ve yay tekniği çalışmaları ile geri bildirim gerekir.
 
-Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri destekler. Piyanolu görünümde çeyrek vuruşla, Stüdyo’da 1/480 vuruş hassasiyetle çalışabilirsin. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Türk müziği ve farklı akort sistemleri sonraki aşamaya bırakıldı.
+Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada eşsesli notalardan biri seçilir. Çıktı alınırken MusicXML daha ayrıntılı ritim ve ses ayrımı sağlar. Düzenleyici 2/4 ile 7/4 arasındaki ölçüleri destekler. Piyanolu görünümde çeyrek vuruşla, Stüdyo’da 1/480 vuruş hassasiyetle çalışabilirsin. Aksak ölçü dersinde iki 7/8 kalıbı bir 7/4 ölçüsünde duyulur. Vurmalı partilerde MIDI davul numaraları kullanılır. Müzik sistemleri çalışmaları akort ve seyir kavramlarını tanıtır. Sandbox’ta oktav 12 eşit parçaya ayrılır. Makama özgü ince perde ayarları henüz yok.
 
 ## Test ve yayın
 
 **Tek dosyalı sürüm** için Python 3 ile `python3 scripts/standalone.py` çalıştır. Uygulama, çevrimdışı sesler, yazı tipleri, atölye, lisanslar ve MP3 kodlayıcısı `dist/index.html` içinde bir araya gelir.
 
-**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
+**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/lab-browser.cjs`, `node tests/player-browser.cjs`, `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
 
 **GitHub Pages** için Settings → Pages → Source altında GitHub Actions seçilir. main dalına gelen değişikliklerde testlerden sonra web dizini yayımlanır. Tüm bağlantılar göreli olduğu için proje alt dizininden çalışır.
 

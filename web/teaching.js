@@ -110,7 +110,7 @@ globalThis.Teaching=(()=>{
    ['Ne zaman çalsın?','Ritim adımında “Kaç vuruşta bir?” için 1, ses süresi için 0,5 seç. Seslerin arasında yarım vuruş boşluk kalır. Kontrol adımında dinleyip “Besteye yaz”a bas.'],
    ['Bas ve ritim','Stüdyo → Kalıplar → Davul ve kontrbas → Dinle ile başla. Davulun tekrar eden vuruşları ritmi belirginleştirir. Kontrbasın çaldığı kalın notalara bas denir.'],
    ['Zaman çizelgesi','Stüdyo’da her satıra kanal denir. Soldan sağa ilerledikçe zaman geçer. Nota ekle ile bir sesin kaçıncı saniyede başlayacağını ve ne kadar süreceğini yaz.'],
-   ['Orkestra kur','Düzenle → 3B Sahne yolunu izle. Bir çalgıya dokun. Çoğalt düğmesiyle yeni müzisyenler ekle. Aynı notalarla ya da boş başlayabilirsin. Programla ile her birine ayrı notalar yaz.'],
+   ['Orkestra kur','Sandbox → Gelişmiş → 3B Sahne yolunu izle. Bir çalgıya dokun. Ezgi’yi seçip sesleri sırayla ekle. İleri ile çalma şeklini ve zamanını ayarla. Son kontrolde Birlikte dinle’ye dokun.'],
    ['Yerini değiştir','Çalgıyı sahnede sağa sürükle. Çal’a bas. Kulaklıkla sesin de sağa kaydığını duyabilirsin. Notayı değiştirmek için Geri’ye dokun.'],
    ['Birlikte çal','Tek flütçü genellikle bir anda bir ses çalar. Bir akor yaz. Düzenle → 3B Sahne → Diğer → Akoru dağıt ile her sesi ayrı bir müzisyene ver.'],
    ['Sesi ölç','Diğer → Ses hesabı ile iki notayı karşılaştır. Saniyedeki titreşim sayısı iki katına çıkınca aynı adlı notanın bir oktav incesini duyarsın.'],
