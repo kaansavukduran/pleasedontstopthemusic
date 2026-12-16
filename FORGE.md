@@ -1,6 +1,18 @@
-# Please Don’t Stop the Music · v0.8.0
+# Please Don’t Stop the Music · v0.9.0
 
-[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.8.0` · Önceki sürüm [v0.7.1](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.7.1) · `c1eb651`
+[Depo](https://github.com/kaansavukduran/pleasedontstopthemusic) · `main` · `v0.9.0` · Önceki sürüm [v0.8.0](https://github.com/kaansavukduran/pleasedontstopthemusic/tree/v0.8.0) · `393317f`
+
+## v0.9.0
+
+- `web/studio/templates.js` (`SandboxTemplates`): Dört türde (*Pop ve akustik*, *Caz ve Lo-Fi*, *Anadolu ve modal*, *Sinema ve oyun*) 12 çok partili başlangıç şablonu (`build` ve 2 ölçülük `preview`), 8 akor yürüyüşü (`applyProgression` — `chord` veya `arp` biçiminde çalgı aralığına sığdırır, davulu ve 128 ölçü sınırını aşan girişleri reddeder) ve 7 dizi rehberi (`scales`, `inScale`) sağlar.
+- `web/studio/library.js` (`ProjectLibrary`): Aktif `pdm.project` taslağından bağımsız `pdm.projects` anahtarında en fazla 24 kayıtlı besteyi (`list`, `save`, `get`, `duplicate`, `rename`, `remove`, `count`) saklar; tarayıcı kayıt kotası dolduğunda veya bozuk JSON okunduğunda güvenli biçimde toparlanır.
+- `web/studio/midi-import.js` (`MidiImport.parse`): Format 0 ve Format 1 Standart MIDI dosyalarını dış bağımlılık olmadan VLQ zamanlama, running status, `NoteOn` v=0, SysEx atlama, tempo (`0x51`) ve ölçü (`0x58`) meta olaylarıyla okuyup 480 PPQ tikine ölçekleyerek doğrulanmış `Score` nesnesine çevirir; 10. kanalı davula, GM programlarını (GM 45 pizzicato yaylılar dahil) yerleşik çalgılara eşler, Format 2 ve SMPTE dosyalarını Türkçe hata iletileriyle reddeder.
+- `web/lab/ear-practice.js` (`EarPractice`): 18 rehberli kulak çalışmasını ve `pdm.earTraining` kaydını değiştirmeden **Kulak eğitimi** menüsünden **Serbest kulak çalışması** (`Aralık tanı`, `Akor rengi`, `Sonsuz ezgi`, `Sonsuz ritim`) açar; `pdm.earPractice` altında seri ve doğruluk istatistiklerini tutar, `Yavaş` (%72 tempo) dinleme ve ezgi/ritim sorularını `Stüdyo’da aç` aktarımı sunar.
+- `web/exports.js`, `web/notation.js`, `web/project.js`, `web/audio.js`: `Exports.splitBar` ve `Exports.fillVoice` 480-PPQ tamsayı tik ayrıştırmasıyla 1/32, 1/64, 1/3 üçleme (`80/160/320` tik), noktalı süre ve ölçü aşırı bağları hatasız böler; `Exports.print` parti boyunca tek anahtar korur; `Exports.mp3` `AbortSignal` ve `onProgress` destekler. `Notation.staff` tam sus (`𝄻`), noktalı bayraklar ve kromatik ünison çizer; `Score.identify` `artmış`, `sus2`, `sus4`, `eksilmiş yedili` akorlarıyla sırasız çevrimleri çözer; `Sound.musicxml` 64’lük süreyi üretir.
+- `web/lab/harmony.js` (`HarmonyStudy.progression`): Parça boyunca ilk altı farklı akor değişimini çıkararak **Ses uyumu** penceresinde doğrudan atlanabilir akor yürüyüşü düğmeleri (`hmFlow`) gösterir.
+- Sandbox ve Stüdyo arayüzü: Sandbox’ta **Fikirler** araçları, **Kayıtlı bestelerim** ve MIDI içe aktarma; Stüdyo’da **Adımlar** satır filtresi (`Dizi`/`Dolu`), kayıt öncesi bir ölçülük hazırlık sayımı ve hızlı süre seçimi (`1`, `½`, `¼`, `⅛`) eklenir.
+- `web/manifest.webmanifest` ve `web/sw.js`: `pdm-v0.9.0` önbellekli çevrimdışı servis çalışanı (HTML ağ-öncelikli; `?v=` sorgulu varlıklar için yeniden doğrulamasız önbellek; HTTP `206` kısmi yanıtları önbelleğe almadan geçme) ve yüklenebilir PWA manifesti sağlar. `scripts/standalone.py` tek dosyalı çevrimdışı HTML çıktısından `<link rel="manifest" ...>` etiketini çıkarır; `.github/workflows/pages.yml` tam Node test paketini, 3B model denetimini ve tek dosyalı derlemeyi çalıştırır.
+- Yeni birim testleri: `tests/templates.test.cjs`, `tests/midi-import.test.cjs`, `tests/ear-practice.test.cjs` ve `tests/print-notation.test.cjs`.
 
 ## Kulak eğitimi ve toplu kayıt
 
@@ -67,4 +79,4 @@
 3. Gerçek çalgıda duruş, nefes, parmak ve yay kullanımına yönelik kademeli çalışmalar. Çalgı uzmanıyla doğrulanmış parmak konumları, aktarımlı çalgı yazımı ve nefes araları.
 4. Kontrpuan, seslerin akorlar arasındaki hareketi, yaylı dörtlüsü ve orkestraya uyarlama projeleri. Başarıyı özgün bir beste ve dinleme sınamasıyla değerlendirme.
 
-Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.8.0) karşılaştır.
+Yayın denetimi için GitHub Actions’ta aynı kod kaydının **GitHub Pages** ve **Uygulama paketleri** sonuçları ile [sürüm dosyalarını](https://github.com/kaansavukduran/pleasedontstopthemusic/releases/tag/v0.9.0) karşılaştır.

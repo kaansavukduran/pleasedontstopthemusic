@@ -50,12 +50,25 @@
     'İki sesi önce birlikte, sonra kalından inceye dinle. Aralarındaki uzaklığa aralık denir.':
     'En kalın sesi mırıldan. Sesleri sırayla dinlerken daha önce mırıldandığın sesi bulabiliyor musun?'}
  }
+ function progression(data){
+  const list=[]
+  for(let i=0;i<data.times.length;i++){
+   const frame=moment(data,i)
+   if(!frame?.chord)continue
+   if(list.at(-1)?.name!==frame.chord.name){
+    list.push({index:i,name:frame.chord.name})
+    if(list.length===6)break
+   }
+  }
+  return list
+ }
  function open(project,at){
   const data=timeline(project)
   if(!data.times.length){
    pop('Ses uyumu','<p>Önce sesi açık bir çalgıya nota yaz. Davul vuruşlarını akor hesabına katmıyoruz.</p>')
    return
   }
+  const flow=progression(data)
   let index=Math.max(0,data.times.findLastIndex(t=>t<=tick(at)))
   const fmt=v=>v.toLocaleString('tr',{maximumFractionDigits:3})
   const label=(t,i)=>[i,(Math.floor(t/480/project.meter)+1)+'. ölçü · Vuruş '+fmt(1+(t/480)%project.meter)]
@@ -67,9 +80,15 @@
      (interval?interval+' · ':'')+distance+' yarım ses':'Birden çok ses'
    const detail=chord?chord.labels.join(' · '):pitches.slice(0,7).map(n=>Notation.name(n,true)).join(' · ')+(pitches.length>7?' …':'')
    const map=voices.map(({index,pitch},n)=>[n,labelTrack(project.tracks[index],index)+' · '+Notation.name(pitch,true)])
+   const hit=chord?flow.findLast(item=>item.index<=index):null
+   const activeFlow=hit&&hit.name===chord.name?hit.index:-1
+   const flowHtml=flow.length>=2?'<div class="hmFlow" role="group" aria-label="Akor yürüyüşü">'+
+    flow.map(item=>'<button class="hmChip" data-hmjump="'+item.index+'" aria-pressed="'+(item.index===activeFlow)+'">'+esc(item.name)+'</button>').join('')+
+    '</div>':''
    pop('Ses uyumu','<div class="hmView"><div class="row">'+
     square('hmPrev','Önceki giriş','prev','plain')+select('hmWhen','Nerede?',data.times.map(label),index)+square('hmNext','Sonraki giriş','next','plain')+'</div>'+
     '<div class="hmName"><div class="hmTitle"><b>'+esc(name)+'</b><span>'+fmt(frame.at*60/project.bpm)+' sn</span></div><span>'+esc(detail)+'</span></div>'+
+    flowHtml+
     '<p>'+esc(trial.hint)+'</p>'+
     '<div class="row"><button id="hmPlay" class="white">'+ico('play')+'Birlikte</button>'+
     '<button id="hmTry">'+esc(trial.label)+'</button></div>'+
@@ -80,6 +99,9 @@
    prev.disabled=!index;next.disabled=index===data.times.length-1
    prev.onclick=()=>{index--;render()};next.onclick=()=>{index++;render()}
    $('#hmWhen').onchange=e=>{index=+e.target.value;render()}
+   for(const btn of dialog.querySelectorAll('[data-hmjump]')){
+    btn.onclick=()=>{index=+btn.dataset.hmjump;render()}
+   }
    function play(notes,separate=false){
     const seq=separate?notes:[notes]
     Sound.play(Score.fromLesson({title:'Karşılaştır',bpm:90,notes:seq.map(n=>({n,d:separate?.75:2}))}))
@@ -93,5 +115,5 @@
   }
   render()
  }
- globalThis.HarmonyStudy={timeline,moment,experiment,open}
+ globalThis.HarmonyStudy={timeline,moment,experiment,progression,open}
 })()

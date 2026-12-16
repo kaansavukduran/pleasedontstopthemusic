@@ -1,0 +1,19 @@
+{
+  "name": "Please Don’t Stop the Music",
+  "short_name": "Müzik Okulu",
+  "description": "Notaları dinle, çalgıları tanı ve ilk ezgini kendi orkestran için düzenle. Türkçe, çevrimdışı müzik eğitimi.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#191b20",
+  "theme_color": "#191b20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

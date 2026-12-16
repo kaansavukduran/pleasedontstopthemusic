@@ -7,6 +7,7 @@
 <meta name="description" content="Notaları dinle, çalgıları tanı ve ilk ezgini kendi orkestran için düzenle. Türkçe, çevrimdışı müzik eğitimi.">
 <title>Please Don’t Stop the Music</title>
 <link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="model/model.css">
 <link rel="stylesheet" href="stage/program.css">
@@ -35,7 +36,7 @@
 <div id="announce" class="visuallyHidden" role="status" aria-atomic="true"></div>
 <dialog aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status" hidden></div>
-<input type="file" id="upload" accept="application/json,.json,.pdm" hidden>
+<input type="file" id="upload" accept="application/json,.json,.pdm,.mid,.midi" hidden>
 </div>
 <noscript>Bu uygulama ses üretmek ve nota yazmak için JavaScript gerektirir.</noscript>
 <script src="glyphs.js"></script>
@@ -61,6 +62,9 @@
 <script src="studio/edit.js"></script>
 <script src="studio/event.js"></script>
 <script src="studio/groove.js"></script>
+<script src="studio/templates.js"></script>
+<script src="studio/library.js"></script>
+<script src="studio/midi-import.js"></script>
 <script src="studio/mixer.js"></script>
 <script src="studio/desk.js"></script>
 <script src="studio/simple-score.js"></script>
@@ -72,6 +76,7 @@
 <script src="lab/mind.js"></script>
 <script src="lab/screen.js"></script>
 <script src="lab/ear-score.js"></script>
+<script src="lab/ear-practice.js"></script>
 <script src="lab/ear.js"></script>
 <script src="lab/lab.js"></script>
 <script src="app.js"></script>

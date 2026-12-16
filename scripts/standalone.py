@@ -80,6 +80,7 @@ g=g.replace('<script src="giris.js"></script>',script('giris/giris.js',js))
 workshop='<template id="pdm-workshop"><iframe title="Sesli atölye · Üç sesten orkestraya" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#191b20" srcdoc="'+html.escape(g,quote=True)+'"></iframe></template>'
 
 source=read('index.html').replace('icon.svg',data('icon.svg','image/svg+xml'))
+source=re.sub(r'<link\s+rel="manifest"\s+href="[^"]+"\s*/?>\s*','',source)
 source=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:inline_css(m.group(1)),source)
 def inline(m):
     name=m.group(1)

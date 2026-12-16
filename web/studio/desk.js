@@ -30,8 +30,8 @@
   const partColor=i=>tones[i%tones.length]
   const audio=()=>api.project.tracks.some(part=>part.notes.length)
   let mode='tracks',playing=false,click=false,loop=false,loopStart=0,loopEnd=0,recording=false
-  let take=[],frame=0,disposed=false,theme=Groove.styles[0].id,duo=false
-  let grid=.25,zoom=4,rows=6,page=0,pitchPage=0,pitchReset=true
+  let take=[],frame=0,disposed=false,theme=Groove.styles[0].id,duo=false,countIn=false,counting=false
+  let grid=.25,zoom=4,rows=6,page=0,pitchPage=0,pitchReset=true,rowFilter='all'
   let first=0,last=0,shownStart=0,shownEnd=0,previous=0,sub=0,stepLength=.5,strength=.8,edit=false
   let mixer=null,clipboard=null,trackKey='',drag=null,latest=-1
   main.classList.add('inWork')
@@ -65,16 +65,16 @@
   function controls(){
    const p=api.project
    q('.dkBpm').innerHTML='<b>'+p.bpm+'</b><small>BPM · '+p.meter+'/4</small>'
-   q('[data-action=undo]').disabled=!api.canUndo||recording
-   q('[data-action=redo]').disabled=!api.canRedo||recording
+   q('[data-action=undo]').disabled=!api.canUndo||recording||counting
+   q('[data-action=redo]').disabled=!api.canRedo||recording||counting
    q('[data-action=add]').disabled=p.tracks.length>=Score.MAX_TRACKS
    const name=playing?'Duraklat':'Çal'
    get('play').setAttribute('aria-label',name)
    get('play').title=name
    get('play').innerHTML=glyph(playing?'pause':'play')+'<span>'+name+'</span>'
    for(const tab of ['tracks','steps','mix'])press(tab,tab===mode)
-   press('loop',loop);press('click',click);press('rec',recording)
-   get('rec').title=recording?'Kaydı bitir':'Bir ölçü kaydet'
+   press('loop',loop);press('click',click);press('rec',recording||counting)
+   get('rec').title=recording||counting?'Kaydı bitir':'Bir ölçü kaydet'
    get('rec').setAttribute('aria-label',get('rec').title)
    main.classList.toggle('isRecording',recording)
    transport(playing?Sound.position():api.at)
@@ -143,6 +143,13 @@
    playing=false
    Sound.stop()
    cancelAnimationFrame(frame)
+   if(counting){
+    counting=false
+    take=[]
+    moveCursor(api.index,first)
+    refresh()
+    return
+   }
    const captured=recording
    recording=false
    if(captured){
@@ -263,7 +270,8 @@
    const pick=modal('Ritim ve eşlik','<div class="dkPair">'+Groove.styles.map(s=>
      button('style-'+s.id,s.name+' · '+s.bpm)).join('')+'</div><p>'+esc(selected.description)+'</p>'+
      '<div class="dkPair">'+button('duo','Davul ve kontrbas')+button('full','Altı çalgı')+'</div>'+
-     '<p class="small">Kalıbı '+esc(instrument().name)+' kanalına yaz veya tüm grubu yeni beste olarak aç.</p>',
+     '<p class="small">Kalıbı '+esc(instrument().name)+' kanalına yaz veya tüm grubu yeni beste olarak aç.</p>'+
+     btn('templates','12 hazır şablonu gör →','plain accent'),
     '<div class="dkPatternFoot">'+button('listen','Dinle','play')+button('applyPattern',barNo+1+'. ölçüye yaz')+
     button('band','Grubu aç','','primary')+'</div>')
    for(const id of ['duo','full']){
@@ -367,7 +375,7 @@
   function menu(){
    pause()
    const pick=modal('Stüdyo araçları','<div class="dkGroups">'+
-    group('Beste',btn('files','Proje dosyaları')+button('how','Nasıl kullanırım?')+(api.study?btn('review','Görevi aç')+btn('harmony','Ses uyumu'):''))+
+    group('Beste',btn('files','Proje dosyaları')+btn('templates','Şablonlar')+btn('harmony','Ses uyumu')+button('how','Nasıl kullanırım?')+(api.study?btn('review','Görevi aç'):''))+
     group('Notalar',btn('advancedNotes','Notalar ve akorlar')+button('events','Nota listesi')+
      button('program','Programla')+btn('analyze','Besteyi incele'))+
     group(instrument().name,btn('mix','Çalgı ayarları')+btn('changeSound','Çalgıyı değiştir')+
@@ -399,24 +407,43 @@
     select('dkGrid','Bir adım',[[1,'1 vuruş'],[.5,'½ vuruş'],[.25,'¼ vuruş'],[.125,'⅛ vuruş'],[1/3,'⅓ vuruş']],grid)+
     '</label><label>Nota süresi'+select('dkLength','Nota süresi',[[.125,'⅛ vuruş'],[.25,'¼ vuruş'],[.5,'½ vuruş'],[1,'1 vuruş'],[2,'2 vuruş'],[4,'4 vuruş']],stepLength)+
     '</label></div><label>Yeni sesin şiddeti<input type="range" min="1" max="100" value="'+Math.round(strength*100)+'" id="dkPower"></label>'+
+    '<label>Satırlar'+select('dkRowsFilter','Satırlar',[['all','Tüm sesler'],['scale','Dizi sesleri'],['used','Yalnız dolu sesler']],rowFilter)+'</label>'+
     '<p class="small">Bir vuruşu dört adıma bölmek için ¼ seç. Her adımda bir ses istiyorsan süreyi de ¼ yap.</p>',
     button('set','Uygula','','primary'))
    pick('set',()=>{
     grid=+$('#dkGrid').value;stepLength=+$('#dkLength').value;strength=+$('#dkPower').value/100
+    rowFilter=$('#dkRowsFilter').value;pitchReset=true
     dialog.close();refresh()
    })
   }
   function recordingMenu(){
-   if(recording){pause();return}
+   if(recording||counting){pause();return}
    pause()
    view('steps')
    const pick=modal('Bir ölçü kaydet','<p>Başlat’a dokununca metronom vuruşları sayar. Soldaki ses adlarına ritimle dokun. Her dokunuş en yakın adıma yazılır.</p>'+
+    '<label class="dkCheck"><input type="checkbox" id="dkCountIn" '+(countIn?'checked':'')+'>Başlamadan önce 1 ölçü sayım çal</label>'+
     '<p class="small">'+esc(title(api.index))+' · '+(bar()+1)+'. ölçü. Aynı anda aynı ses varsa son dokunuş geçerli olur. Ölçü bitince kayıt durur.</p>',
     button('begin','Başlat','rec','primary'))
    pick('begin',()=>{
+    countIn=$('#dkCountIn').checked
     dialog.close()
-    moveCursor(api.index,first);take=[];recording=true
-    start()
+    moveCursor(api.index,first);take=[]
+    if(!countIn){
+     recording=true
+     start()
+     return
+    }
+    counting=true;playing=true;controls()
+    tip.textContent='Sayım · Ölçü başında çalmaya başla…'
+    const silent={title:'Sayım',bpm:api.project.bpm,meter:api.project.meter,bars:1,tracks:[Score.track('piano')]}
+    try{
+     Sound.playRegion(silent,{from:0,to:api.project.meter,click:true,onEnd:()=>{
+      if(!counting||disposed)return
+      counting=false;playing=false;recording=true;start()
+     }})
+    }catch(err){
+     counting=false;playing=false;recording=false;api.toast(err.message);controls();hint()
+    }
    })
   }
   function audition(n){
@@ -432,6 +459,8 @@
     const row=q('[data-keypitch="'+pitch+'"]')
     row?.classList.add('hit')
     setTimeout(()=>row?.classList.remove('hit'),100)
+    const cell=q('[data-rowpitch="'+pitch+'"] .dkCell[data-slot="'+note.at+'"]')
+    cell?.classList.add('dkLive')
     tip.textContent='Kayıt · '+take.length+' ses · '+pitchName(pitch)
    }
    audition(note)
@@ -439,7 +468,18 @@
   function uses(){
    if(drum())return StudioEvent.kit
    const {low,high}=instrument()
-   return Array.from({length:high-low+1},(_,i)=>high-i)
+   const all=Array.from({length:high-low+1},(_,i)=>high-i)
+   if(rowFilter==='used'){
+    const used=new Set(t().notes.map(n=>n.pitch))
+    const list=all.filter(p=>used.has(p))
+    return list.length?list:all
+   }
+   if(rowFilter==='scale'&&typeof SandboxTemplates!=='undefined'){
+    const scaleId=api.scale&&api.scale!=='off'?api.scale:'major'
+    const list=all.filter(p=>SandboxTemplates.inScale(scaleId,p))
+    return list.length?list:all
+   }
+   return all
   }
   function switchRows(delta){
    if(mode==='tracks'){
@@ -474,7 +514,9 @@
    if(steps&&pitchReset){
     const sample=t().notes.find(n=>n.at>=first&&n.at<last)||t().notes[0]
     const ref=sample?.pitch||limit(60,instrument().low+2,instrument().high)
-    pitchPage=drum()?0:limit(pitches.indexOf(ref)-Math.floor(rows/2),0,Math.max(0,pitches.length-rows))
+    let idx=pitches.indexOf(ref)
+    if(idx<0)idx=pitches.reduce((best,p,k)=>Math.abs(p-ref)<Math.abs(pitches[best]-ref)?k:best,0)
+    pitchPage=drum()?0:limit(idx-Math.floor(rows/2),0,Math.max(0,pitches.length-rows))
     pitchReset=false
    }
    pitchPage=limit(pitchPage,0,Math.max(0,pitches.length-rows))
@@ -519,7 +561,9 @@
     const name=steps?'<button class="dkName" data-keypitch="'+item+'" title="'+esc(tag)+'">'+esc(tag)+'</button>':
      '<button class="dkName" data-channel="'+i+'" aria-pressed="'+selected+'" aria-label="'+esc(title(i))+'" title="'+esc(title(i))+'">'+
      '<b>'+esc(tag)+'</b><small>'+(i+1)+' · '+descriptor+'</small></button>'
-    return '<div class="dkLine '+(selected?'isCurrent ':'')+(silent?'isMuted':'')+'" data-line="'+i+'" style="--tint:'+partColor(i)+'">'+name+
+    const black=steps&&!drum()&&[1,3,6,8,10].includes(item%12)
+    const octave=steps&&!drum()&&item%12===0
+    return '<div class="dkLine '+(selected?'isCurrent ':'')+(silent?'isMuted ':'')+(black?'dkBlack ':'')+(octave?'dkOctave':'')+'" data-line="'+i+'" style="--tint:'+partColor(i)+'">'+name+
       '<div class="dkLane" '+(steps?'data-rowpitch="'+item+'"':'role="button" tabindex="0" aria-label="'+esc(title(i))+' kanalının adımlarını aç"')+
       '>'+slots+notes+(!steps&&!part.notes.length?'<span class="dkEmpty">Ses seçmek için dokun</span>':'')+'</div></div>'
    }).join('')
@@ -659,7 +703,7 @@
   listen('play',toggle);listen('home',()=>{pause();seek(loop?loopStart*api.project.meter:0)})
   listen('rec',recordingMenu);listen('loop',loopMenu)
   listen('click',()=>{
-   if(recording)return
+   if(recording||counting)return
    const live=playing
    pause();click=!click;press('click',click)
    api.toast('Metronom '+(click?'açık':'kapalı'))
@@ -674,10 +718,14 @@
   return {pause,refresh,get playing(){return playing},
    key(e){
     if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
-    if(mode==='steps'&&e.key.length===1){
-     const i='asdfghjkl'.indexOf(e.key.toLowerCase())
-     const row=gridBox.querySelectorAll('[data-keypitch]')[i]
-     if(row)strike(+row.dataset.keypitch)
+    if(mode==='steps'){
+     if(e.key==='ArrowUp'){e.preventDefault();switchRows(-1);return}
+     if(e.key==='ArrowDown'){e.preventDefault();switchRows(1);return}
+     if(e.key.length===1){
+      const i='asdfghjkl'.indexOf(e.key.toLowerCase())
+      const row=gridBox.querySelectorAll('[data-keypitch]')[i]
+      if(row)strike(+row.dataset.keypitch)
+     }
     }
    },
    dispose(){

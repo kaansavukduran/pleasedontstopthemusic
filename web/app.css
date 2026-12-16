@@ -173,7 +173,7 @@ dialog{padding:11px 15px;width:min(530px,96vw)}.dialogBody{gap:6px;margin:6px 0}
 :root{--pad:9px}.copy{font-size:.79rem;line-height:1.3}.actions button,.foot button,.topline button{font-size:.74rem}.topline button{gap:3px}.topline span{font-size:.7rem}h1{font-size:1.04rem}.panel{padding-bottom:0}.titleline,.actions{margin:0}.stage,#studio .stage{padding-inline:9px}.tools,#studio .tools{gap:3px}
 #studio .tools button,.tools button{padding-inline:6px;font-size:.74rem}.actions button svg,.foot button svg{display:none}.foot button{padding-inline:7px}.actions{gap:5px}.instrumentTabs button{min-height:30px;font-size:.72rem;padding:3px}.paper .spread{font-size:.74rem}
 }
-#cursor{font-size:.9rem;white-space:nowrap}
+#cursor{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-height:780px) and (min-width:920px){
 .reminder{font-size:.86rem}.copy{font-size:1rem;line-height:1.5}h1{font-size:1.65rem}.instrumentTabs button{padding-inline:6px}
 }
@@ -395,4 +395,97 @@ dialog{padding:11px 15px;width:min(530px,96vw)}.dialogBody{gap:6px;margin:6px 0}
   .large-type dialog .guideNav .small { font-size: 16px }
 }
 
-#stemProgress progress{width:100%;accent-color:var(--orange);margin-top:10px}
+#stemProgress progress,#exportProgress progress{width:100%;accent-color:var(--orange);margin-top:10px}
+.key.inScale::after{content:"";position:absolute;top:9px;left:50%;translate:-50% 0;width:6px;height:6px;border-radius:50%;background:#2da896;pointer-events:none}
+.key.black.inScale::after{background:#63d8c6;top:7px}
+
+.fileMenuGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.helpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.helpGrid>:last-child{grid-column:1/-1}
+.chFoot button{flex:1}
+
+dialog:has(.tplList){width:min(580px,95vw)}
+.tplTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tplTabs button{min-height:40px;padding:5px 8px;font-size:.86rem}
+.tplList{display:grid;gap:8px;max-height:min(58dvh,420px);overflow-y:auto;min-height:0}
+.tplCard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #3d414d;border-radius:10px;background:#1a1c22}
+.tplMeta{display:grid;gap:3px;min-width:0;flex:1}
+.tplHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tplHead b{font-size:.96rem;color:#fcfaf6}
+.tplBadge{font-size:.76rem;color:var(--orange);background:#2d2521;border:1px solid #6d4736;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tplMood{font-size:.82rem;color:#e4e5e9;font-weight:700}
+.tplSummary{line-height:1.35}
+.tplActions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tplActions button{min-height:38px;padding:4px 10px;font-size:.86rem;white-space:nowrap}
+
+dialog:has(.libList){width:min(540px,95vw)}
+.libList{display:grid;gap:7px;max-height:min(50dvh,360px);overflow-y:auto;min-height:0}
+.libRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #3d414d;border-radius:9px;background:#1a1c22}
+.libInfo{display:grid;gap:2px;min-width:0;flex:1}
+.libInfo b{font-size:.94rem;color:#fcfaf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libInfo small{font-size:.8rem;color:var(--muted)}
+.libBtns{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.libBtns button{min-height:36px;padding:4px 9px;font-size:.82rem;white-space:nowrap}
+
+@media(min-width:540px){
+ .tplTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:460px){
+ dialog:has(.tplList){padding:12px 14px}
+ dialog:has(.tplList) .dialogBody{margin:8px 0;gap:8px}
+ .tplTabs{gap:5px}
+ .tplTabs button{min-height:36px;padding:4px 6px;font-size:.82rem}
+ .tplList{gap:6px;max-height:min(66dvh,410px)}
+ .tplCard{flex-direction:column;align-items:stretch;gap:6px;padding:7px 9px}
+ .tplHead b{font-size:.9rem}
+ .tplMood{font-size:.78rem}
+ .tplSummary{font-size:.78rem;line-height:1.28}
+ .tplActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tplActions button{min-height:36px;padding:4px 8px;font-size:.82rem}
+}
+@media(max-width:390px){
+ .libRow{flex-direction:column;align-items:stretch;gap:6px;padding:7px 9px}
+ .libBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .libBtns button{min-height:34px;padding:3px 5px;font-size:.8rem}
+}
+@media(max-width:360px){
+ .chRow{flex-direction:column;align-items:stretch}
+ .helpGrid{grid-template-columns:minmax(0,1fr);gap:7px}
+ .helpGrid>:last-child{grid-column:auto}
+ dialog:has([data-action=duplicate]) .row button{font-size:.82rem;padding:4px 7px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .fileMenuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .fileMenuGrid button{min-height:36px;font-size:.82rem;padding:4px 8px}
+ dialog:has(.helpGrid){width:min(580px,96vw)}
+ dialog:has(.helpGrid) .spread button,dialog:has([data-action=duplicate]) .spread button{min-height:32px;width:32px}
+ dialog:has(.helpGrid) h2,dialog:has([data-action=duplicate]) h2{font-size:1.1rem}
+ dialog:has(.helpGrid) button,dialog:has(.helpGrid) a.button{min-height:32px;padding:3px 8px;font-size:.82rem}
+ .helpGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .helpGrid>:last-child{grid-column:1/-1}
+ dialog:has([data-action=duplicate]) button{min-height:33px;padding:3px 8px;font-size:.82rem}
+}
+@media(max-height:440px){
+ dialog:has(.tplList){width:min(630px,96vw);padding:7px 12px}
+ dialog:has(.tplList) .spread button,dialog:has(.libList) .spread button{min-height:32px;width:32px}
+ dialog:has(.tplList) h2,dialog:has(.libList) h2{font-size:1.1rem}
+ dialog:has(.tplList) .dialogBody,dialog:has(.libList) .dialogBody{margin:5px 0;gap:5px}
+ .tplTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .tplTabs button{min-height:31px;padding:3px 5px;font-size:.76rem}
+ .tplList{gap:5px;max-height:calc(92dvh - 102px)}
+ .tplCard{flex-direction:row;align-items:center;padding:5px 9px;gap:8px}
+ .tplSummary{display:none}
+ .tplMeta{gap:1px}
+ .tplHead b{font-size:.86rem}
+ .tplBadge{font-size:.72rem;padding:0 6px}
+ .tplMood{font-size:.76rem}
+ .tplActions{display:flex;gap:5px}
+ .tplActions button{min-height:32px;padding:3px 8px;font-size:.78rem}
+ dialog:has(.libList){width:min(600px,96vw);padding:7px 12px}
+ dialog:has(.libList) #libSave{min-height:34px;font-size:.84rem}
+ .libList{gap:5px;max-height:calc(92dvh - 125px)}
+ .libRow{flex-direction:row;align-items:center;padding:5px 8px}
+ .libBtns{display:flex;gap:4px}
+ .libBtns button{min-height:30px;padding:2px 7px;font-size:.78rem}
+}
+

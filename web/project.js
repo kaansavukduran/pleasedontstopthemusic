@@ -85,7 +85,9 @@
   const qualities = [
     ['majör', [0,4,7]], ['minör', [0,3,7]], ['eksilmiş', [0,3,6]],
     ['dominant yedili', [0,4,7,10]], ['majör yedili', [0,4,7,11]],
-    ['minör yedili', [0,3,7,10]], ['yarı eksilmiş yedili', [0,3,6,10]]
+    ['minör yedili', [0,3,7,10]], ['yarı eksilmiş yedili', [0,3,6,10]],
+    ['artmış', [0,4,8]], ['sus2', [0,2,7]], ['sus4', [0,5,7]],
+    ['eksilmiş yedili', [0,3,6,9]]
   ];
 
   // Spell stacked thirds by letter as well as pitch class. Re majör needs
@@ -93,20 +95,23 @@
   function chordSpelling(root, offsets) {
     const natural = [0,2,4,5,7,9,11];
     const first = natural.findIndex(n => names[root].startsWith(names[n]));
+    const steps = offsets[1] === 2 ? [0,1,4] : offsets[1] === 5 ? [0,3,4] : [0,2,4,6];
     return offsets.map((d, i) => {
-      const key = natural[(first + 2*i) % 7];
+      const key = natural[(first + steps[i]) % 7];
       const shift = ((root + d - key + 18) % 12) - 6;
       return names[key] + (shift < 0 ? '♭' : '♯').repeat(Math.abs(shift));
     });
   }
 
   function identify(sounding) {
-    const classes = new Set(sounding.map(p => p % 12));
+    if (!sounding.length) return;
+    const sorted = [...sounding].sort((a, b) => a - b);
+    const classes = new Set(sorted.map(p => p % 12));
     if (classes.size !== 3 && classes.size !== 4) return;
     for (const root of classes) {
       for (const [type, offsets] of qualities) {
         if (offsets.length !== classes.size || !offsets.every(d => classes.has((root + d) % 12))) continue;
-        const bass = offsets.indexOf((sounding[0] - root + 12) % 12);
+        const bass = offsets.indexOf((sorted[0] - root + 12) % 12);
         const labels = chordSpelling(root, offsets);
         return {name:names[root] + ' ' + type, type, bass, labels};
       }
@@ -200,11 +205,11 @@
           continue;
         }
         tones.push(note);
-        change(at, pitch, 1);
+        change(Math.round(at * 480) / 480, pitch, 1);
         change(Math.round((at + duration)*480)/480, pitch, -1);
       }
       if (info?.family?.includes('üflemeli') && divide({notes:tones}).length>1) {
-        hints.push((i+1)+'. parti · '+info.name+' genellikle bir anda tek ses çalar. Çakışan notaları ayrı kişilere vermek için 3B Sahne → Diğer → Akoru dağıt seç.');
+        hints.push((i+1)+'. parti · '+info.name+' genelde tek ses çalar. Dağıtmak için 3B Sahne → Akoru dağıt seç.');
       }
       if (!melodic && tones.length > 1) {
         tones.sort((a,b) => a.at - b.at || a.pitch - b.pitch);

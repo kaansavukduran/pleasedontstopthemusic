@@ -867,7 +867,7 @@
   const symbols = [
     [2880,'whole',true],[1920,'whole'],[1440,'half',true],[960,'half'],
     [720,'quarter',true],[480,'quarter'],[360,'eighth',true],[240,'eighth'],
-    [180,'16th',true],[120,'16th'],[60,'32nd']
+    [180,'16th',true],[120,'16th'],[60,'32nd'],[30,'64th']
   ];
   function xmlSpan(start,end,voice,group,drumId) {
     let out = '';

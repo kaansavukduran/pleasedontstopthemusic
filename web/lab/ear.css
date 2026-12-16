@@ -157,4 +157,57 @@
 @media(max-height:460px) {
  .earList {grid-template-columns:1fr 1fr;gap:4px}
  .earList button {font-size:13px;min-height:35px;padding:4px 6px}
+ [data-ear=practice] {min-height:35px;font-size:13px;padding:4px 10px}
+ dialog:has(.earList) .small {font-size:12px;line-height:1.25}
 }
+
+.epModal {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.epHead {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.epHead select {flex:1;min-width:130px;width:auto}
+.epStats {padding:5px 10px;border-radius:999px;background:#191b20;border:1px solid #3f434e;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.epControls {display:flex;align-items:center;gap:8px}
+.epControls [data-ep=listen] {flex:1;min-width:100px}
+.epControls [data-ep=slow] {margin-left:auto}
+.epMsg {font-size:.93rem;line-height:1.4;color:var(--muted);min-height:1.4em;text-wrap:pretty}
+.epMsg.epOk {color:#8dd9c0}
+.epMsg.epBad {color:#ffb79e}
+.epMsg b {color:inherit;margin-right:4px}
+.epChoices {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.epChoice {padding:8px 12px;font-weight:700}
+.epChoice span {min-width:18px;text-align:center;color:var(--orange)}
+.epChoice.epRight {background:#1d3b33;border-color:#5bb89a;color:#dcfbf0}
+.epChoice.epRight span {color:#8dd9c0}
+.epChoice.epWrong {background:#472521;border-color:#d86b58;color:#ffe2dc}
+.epChoice.epWrong span {color:#ffb79e}
+.epChoice:disabled {opacity:1}
+.epChoice:disabled:not(.epRight,.epWrong) {opacity:.55}
+.epFoot {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.epFoot button {flex:1}
+@media(max-width:370px) {
+ dialog:has(.epModal) {padding:12px}
+ .epModal {gap:7px}
+ .epHead {gap:5px}
+ .epHead select {min-width:110px;font-size:.86rem;padding-inline:6px;min-height:38px}
+ .epStats {font-size:.76rem;padding:4px 7px}
+ .epControls {gap:5px}
+ .epControls button {padding-inline:7px;font-size:.82rem;gap:4px;min-height:38px}
+ .epControls [data-ep=listen] {min-width:0}
+ .epMsg {font-size:.84rem;line-height:1.35}
+ .epChoices {gap:5px}
+ .epChoice {min-height:38px;padding:6px 10px;font-size:.85rem}
+ .epFoot {gap:6px}
+ .epFoot button {min-height:40px;padding-inline:8px;font-size:.84rem;gap:5px}
+}
+@media(max-height:440px) and (orientation:landscape) {
+ dialog:has(.epModal) {padding:7px 12px}
+ dialog:has(.epModal) .spread button {min-height:32px;width:32px}
+ dialog:has(.epModal) h2 {font-size:1.1rem}
+ .epModal {gap:5px}
+ .epHead {gap:6px}
+ .epHead select,.epControls button,.epFoot button {min-height:33px;font-size:.82rem;padding:3px 9px}
+ .epStats {font-size:.78rem;padding:3px 8px}
+ .epMsg {font-size:.82rem;line-height:1.25}
+ .epChoices {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .epChoice {min-height:34px;padding:4px 8px;font-size:.82rem;gap:7px}
+}
+

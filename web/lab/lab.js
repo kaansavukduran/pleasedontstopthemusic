@@ -209,9 +209,14 @@
    if(action==='loop'){loop=!loop;if(active)listen();else labels()}
    if(action==='task')task()
    if(action==='quiz')quiz()
-   if(action==='source')pop('Bu çalışmada','<p>'+esc(lesson.ref)+'</p>'+
-    '<p class="small">Çizgileri soldan sağa oku. Her kısa çubuk bir sestir. Çubuk uzadıkça ses daha uzun sürer. Vurmalılar dışında yukarıdaki sesler daha incedir.</p>'+
-    btn('dictionary','Müzik sözlüğü','','menu'))
+   if(action==='source'){
+    pop('Bu çalışmada','<p>'+esc(lesson.ref)+'</p>'+
+     '<p class="small">Çizgileri soldan sağa oku. Her kısa çubuk bir sestir. Çubuk uzadıkça ses daha uzun sürer. Vurmalılar dışında yukarıdaki sesler daha incedir.</p>'+
+     button('harmony','Ses uyumunu incele','','note')+
+     btn('dictionary','Müzik sözlüğü','','menu'))
+    dialog.querySelector('[data-lab=harmony]').onclick=()=>HarmonyStudy.open(piece,0)
+   }
+   if(action==='harmony'){HarmonyStudy.open(piece,0);return}
   }
   main.addEventListener('click',click)
   const wanted=lessons.find(l=>l.id===route)

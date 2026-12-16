@@ -37,25 +37,32 @@ globalThis.Notation = (() => {
       const label=ps.length?ps.map(p=>name(p)).join('·'):'Sus'
       labels.push(label)
       if(i===active)content+='<rect x="'+(x-23)+'" y="'+(top+3)+'" width="46" height="'+(bottom-top-8)+'" rx="7" fill="#ff884a" opacity=".19"/>'
-      if(!ps.length)content+=mark(x-13,134,d===2?'𝄼':d===.5?'𝄾':'𝄽',.08,tone)
-      else {
+      if(!ps.length){
+        const rest=d>=3.99&&MusicGlyphs['𝄻']?'𝄻':d>=1.99?'𝄼':d<=.51?'𝄾':'𝄽'
+        content+=mark(x-13,134,rest,.08,tone)
+      } else {
         for(let j=152;j<=low;j+=20)content+='<path stroke="'+tone+'" stroke-width="2" d="M'+(x-21)+' '+j+'h42"/>'
         for(let j=32;j>=high;j-=20)content+='<path stroke="'+tone+'" stroke-width="2" d="M'+(x-21)+' '+j+'h42"/>'
+        const dotted=Math.abs(d-3)<1e-4||Math.abs(d-1.5)<1e-4||Math.abs(d-.75)<1e-4||Math.abs(d-.375)<1e-4
+        const base=dotted?d/1.5:d
+        const flags=base<=.1251?3:base<=.251?2:base<=.51?1:0
         const pole=x+(down?-11.5:11.5)
-        const end=down?low+53:high-53
+        const end=down?low+(flags===3?60:53):high-(flags===3?60:53)
         if(d<4)content+='<path fill="none" stroke="'+tone+'" stroke-width="3" d="M'+pole+' '+(down?high+1:low-1)+' V'+end+'"/>'
-        for(let j=0;j<(d<=.25?2:d<=.5?1:0);j++){
+        const step=flags===3?11:13
+        for(let j=0;j<flags;j++){
           const sign=down?-1:1
-          content+='<path fill="'+tone+'" d="M'+pole+' '+(end+sign*j*13)+'q24 '+(sign*12)+' 11 '+(sign*37)+'q6 '+(-sign*24)+' -11 '+(-sign*26)+'Z"/>'
+          content+='<path fill="'+tone+'" d="M'+pole+' '+(end+sign*j*step)+'q24 '+(sign*12)+' 11 '+(sign*37)+'q6 '+(-sign*24)+' -11 '+(-sign*26)+'Z"/>'
         }
+        let shift=0
         ps.forEach((p,index)=>{
           const v=y(p), accident=name(p).slice(-1)
           const sym='♯♭'.includes(accident)?accident:''
           if((positions.get(v)||'')!==sym)content+=mark(x-38,v+5,sym||'♮',.046,tone)
           positions.set(v,sym)
-          const shift=index&&y(ps[index-1])-v===10?(down?-19:19):0
+          shift=!shift&&index&&y(ps[index-1])-v<=10?(down?-19:19):0
           content+='<ellipse transform="translate('+(x+shift)+' '+v+') rotate(-22)" rx="13" ry="9" fill="'+tone+'"/>'
-          if(d===3)content+='<circle cx="'+(x+shift+23)+'" cy="'+(v-(v%20===12?10:0))+'" r="3.8" fill="'+tone+'"/>'
+          if(dotted)content+='<circle cx="'+(x+shift+23)+'" cy="'+(v-(v%20===12?10:0))+'" r="3.8" fill="'+tone+'"/>'
           if(d>=2)content+='<ellipse transform="translate('+(x+shift)+' '+v+') rotate(-29)" rx="9.5" ry="4.7" fill="#fff9eb"/>'
         })
       }

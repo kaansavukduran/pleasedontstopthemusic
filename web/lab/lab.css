@@ -149,17 +149,22 @@
 .hmTitle span {font-variant-numeric:tabular-nums;font-size:.9em}
 #hmWhen {font-size:14px;padding-inline:7px}
 .hmName b {font-size:1.08rem}
+.hmFlow {display:flex;flex-wrap:wrap;gap:5px}
+.hmView .hmChip {min-height:28px;padding:2px 8px;font-size:12px;line-height:1.2;border-radius:999px}
 .hmView .row button:not(.square) {white-space:nowrap;flex:1}
 .hmView small {color:var(--muted)}
 .hmView select {flex:1}
 #hmOne {max-width:90px}
 @media(max-height:540px) and (orientation:landscape) {
- .hmView {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
- .hmView>*:nth-child(1),.hmView small {grid-column:1/-1}
+ .hmView {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+ .hmView>*:nth-child(1),.hmFlow,.hmView small {grid-column:1/-1}
+ .hmFlow {flex-wrap:nowrap;overflow-x:auto}
+ .hmView .hmChip {min-height:25px;padding:2px 7px;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
  .hmView .row {gap:4px}
  .hmView button {padding-inline:5px;font-size:12px}
- .hmName {align-content:center;padding:7px}
- .hmView small {font-size:12px}
+ .hmName {align-content:center;padding:6px 8px}
+ .hmView p {font-size:12.5px;line-height:1.3}
+ .hmView small {font-size:11.5px}
  .hmView button svg {width:15px}
  dialog:has(.ezChoices) .ezChoice small {display:none}
  .lbRead span {font-size:11px}
@@ -168,10 +173,13 @@
  .lbPaper p {font-size:11.5px;line-height:1.2}
  .lbPaper {padding-block:5px;gap:3px}
  .lbRead {font-size:10px}
+ dialog:has(.hmView) .spread .square {min-height:30px;width:30px}
+ dialog:has(.hmView) h2 {font-size:1.1rem}
 }
 @media(max-height:640px) and (orientation:portrait){
  .hmView {gap:9px}
  .hmView button {padding-inline:6px}
+ .hmView .hmChip {min-height:26px;padding:2px 7px;font-size:11.5px}
  .hmView .row {gap:4px}
  .hmView select,#hmWhen {font-size:13px}
  .hmView p {font-size:14px}

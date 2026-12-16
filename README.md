@@ -22,6 +22,8 @@ Bir şarkıyı sözleri olmadan mırıldan. Mırıldandığın seslerin oluştur
 | Ritim | [Alkışa ara ver](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-alkis) | Her vuruşta tek davul sesi, iki kısa ses ya da sessizlik duyabilirsin. Sessizlik için **Sus** seç. Boş yer henüz cevaplanmamıştır. |
 | Ezgi ve sus | [Ezgiye nefes ver](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-nefes) | Ezgideki boşlukları bul. [Son çalışmada](https://kaansavukduran.github.io/pleasedontstopthemusic/?kulak=ear-isaret) bir oyun kapısının açıldığını anlatan kısa bir müzik yaz. |
 
+**Serbest kulak çalışması** için **Kulak eğitimi** menüsünden **Serbest çalışma · Sonsuz alıştırma** seçeneğini aç. **Aralık tanı**, **Akor rengi**, **Sonsuz ezgi** ve **Sonsuz ritim** modlarında seri ve doğru sayacını takip ederek sınırsız soru çözebilir, **Yavaş** ile tempoyu düşürebilir ve ezgi ya da ritim sorularını **Stüdyo’da aç** ile düzenlemeye taşıyabilirsin. Bu alıştırmalar 18 rehberli çalışmanın ilerleme kaydını değiştirmez.
+
 [Telefonda geri bildirim](docs/ornekler/kulak-telefon.png) · [Bilgisayarda ritim](docs/ornekler/kulak-ritim.png)
 
 ## Çalgıları ayrı ses dosyalarına kaydet
@@ -44,6 +46,14 @@ ZIP’i aç. Beş WAV dosyasını kurgu programında ayrı kanallara koy. Hepsin
 5. **Piyano → Çalgı ekle** ile aynı bölüme ikinci bir çalgı yaz. **İndir → MP3 → Hazırla** ile birlikte nasıl duyulduklarını kaydet. Tekrar düzenlemek için beste adına dokun ve **Projelerim → Projeyi indir** yolunu izle.
 
 **Gelişmiş** menüsünde **Notalar ve akorlar**, **Stüdyo** ve **3B Sahne** aynı besteyi açar. Akorlar ve bir vuruştan uzun veya kısa notalar içeren ölçüleri kolay görünümde dinleyebilirsin. Bu ölçülerin notalarını değiştirmek için **Stüdyo’da aç** düğmesini kullan. **Kolay** ile geri dön.
+
+**Fikirler** araçlarıyla yeni bir besteyi hızlıca başlatabilir veya sürdürebilirsin:
+
+- **Hazır şablonlar** ile dört türde (*Pop ve akustik*, *Caz ve Lo-Fi*, *Anadolu ve modal*, *Sinema ve oyun*) 12 çok partili besteyi önce iki ölçülük önizlemeyle dinleyip açabilirsin.
+- **Akor kalıbı ekle** seçtiğin perdeli çalgının ölçüsüne sekiz akor yürüyüşünden birini akor veya arpej biçiminde yazar.
+- **Dizi rehberi** klavye tuşlarında seçtiğin dizinin (*Do Majör*, *La Minör*, *Pentatonik*, *Doryen*, *Hicaz* veya *Blues*) seslerini öne çıkarır.
+
+**Projelerim → Kayıtlı bestelerim** bu tarayıcıda aktif taslaktan ayrı olarak 24 adede kadar besteyi adıyla saklamana, yeniden açmana, kopyalamana, adlandırmana ve silmene olanak verir. **Proje dosyası aç** hem JSON (`.json`/`.pdm`) hem de Standart **MIDI (`.mid`/`.midi`)** dosyalarını doğrudan projeye çevirir.
 
 ## Bir viyolaya ne çalacağını söyle
 
@@ -104,10 +114,10 @@ ZIP’i aç. Beş WAV dosyasını kurgu programında ayrı kanallara koy. Hepsin
 1. **Sandbox → Gelişmiş → Stüdyo → Kalıplar** yolunu izle. Disko, House, Drum & Bass, Funk, Breakbeat veya Latin seç. **Davul ve kontrbas → Dinle** ile iki ölçüyü duy. **Grubu aç → Çal** ile 16 ölçülük örneği aç. Kendi bestene tek bir çalgının kalıbını almak için o kanaldayken **ölçüye yaz** düğmesine dokun.
 2. **Kanallar** ekranında her satır bir çalgıdır. Her nota kendi zamanında başlar. Uzun çubuklar daha uzun sürer. Bir notayı sürükle veya üzerine dokun. **Araçlar → Nota listesi** ile üst üste gelen seslerden birini seçebilirsin.
 3. Üstteki saati aç. **10,5** yazıp **Git** düğmesine dokun. Süre yetmezse sonuna boş ölçüler eklenir. **Nota ekle → Saniye** ile başlangıç ve süre belirle, sesini seç, dinle ve kaydet. Zaman en yakın 1/480 vuruşa oturur. 120 BPM’de bir vuruş yarım saniyedir. Tempoyu değiştirince aynı vuruşlar yeni hızda çalınır.
-4. **Davul seti → Adımlar** görünümünde her satır ayrı bir vuruş sesi verir. Soldaki adlara dokunup dinle. Karelere dokunarak ses ekle veya kaldır. Başlangıçta her dört kare bir vuruştur. Dört vuruşluk bir ölçüde bas davulunu her vuruşa, trampeti iki ve dörde yaz. **¼** düğmesiyle adım büyüklüğünü ve yeni seslerin şiddetini değiştir.
-5. **Kırmızı kayıt düğmesi → Başlat** ile metronom eşliğinde soldaki adlara dokun. Bilgisayarda A, S, D, F, G, H, J, K ve L ilk dokuz satırı çalar. Dokunuşlar bir ölçü boyunca en yakın adıma yazılır. Mikrofon kaydı yapılmaz. **Geri al** tek seferde bu kaydı kaldırır.
+4. **Davul seti → Adımlar** görünümünde her satır ayrı bir vuruş sesi verir. Soldaki adlara dokunup dinle. Karelere dokunarak ses ekle veya kaldır. Başlangıçta her dört kare bir vuruştur. Dört vuruşluk bir ölçüde bas davulunu her vuruşa, trampeti iki ve dörde yaz. **¼** düğmesiyle adım büyüklüğünü ve yeni seslerin şiddetini değiştir. **Dizi/Dolu** satır filtresiyle yalnızca seçili dizi seslerini veya nota içeren satırları süzebilir, hızlı süre seçimi (**1**, **½**, **¼**, **⅛**) ile nota süresini tek dokunuşta ayarlayabilirsin.
+5. **Kırmızı kayıt düğmesi → Başlat** ile bir ölçülük **hazırlık sayımı** ardından metronom eşliğinde soldaki adlara dokun. Bilgisayarda A, S, D, F, G, H, J, K ve L ilk dokuz satırı çalar. Dokunuşlar bir ölçü boyunca en yakın adıma yazılır. Mikrofon kaydı yapılmaz. **Geri al** tek seferde bu kaydı kaldırır.
 6. **Ölçü araçları** ile seçili çalgının ölçüsünü tekrarla, kopyala, hizala veya notalarını yarım ses kaydır. **Döngü** düğmesindeki iki okla bir bölümü tekrar tekrar dinle. **Mikser** ile çalgıların ses düzeyini ve sağa sola dağılımını değiştir. **Solo** yalnız seçtiğin kanalları çalar.
-7. **İndir** ile parçanın tamamını al. Döngü seçimi ve metronom çıktıya girmez. Proje dosyası tüm notaları ve mikser ayarlarını saklar. Tek bir karışım olarak indirilen MP3 veya WAV dosyasına yalnızca duyulan kanallar girer.
+7. **İndir** ile parçanın tamamını al. Döngü seçimi ve metronom çıktıya girmez. Proje dosyası tüm notaları ve mikser ayarlarını saklar. Tek bir karışım olarak indirilen MP3 veya WAV dosyasına yalnızca duyulan kanallar girer. **Yazdır / PDF** üçleme, noktalı süre, 1/480 vuruşlu zamanlama ve ölçü aşırı bağlarda parti boyunca aynı anahtarı koruyarak kesintisiz nota sayfası üretir.
 
 İkili kalıplar [akustik davul](web/studio/SAMPLES.md) ve [parmakla çalınmış kontrbas](web/studio/BASS.md) kayıtlarını kullanır. Diğer çalgılar ve kayıt bankasında olmayan vurmalılar cihazda sentezlenir. Kontrbas kanalının sağ üst menüsünde **Yayla çal** ile tekniği değiştirebilirsin. Nota düzenleyicisi çalgının ses sınırlarını kontrol eder, nefesli çalgılarda üst üste gelen notalar ve zor davul vuruşları için uyarır. Serbest düzenlemelerde icra edilebilirliği müzisyenle de kontrol et.
 
@@ -123,7 +133,7 @@ ZIP’i aç. Beş WAV dosyasını kurgu programında ayrı kanallara koy. Hepsin
 
 Sesler cihazda üretilir. 3B için WebGL 2 gerekir. Desteklenmeyen cihazda partileri adlarından yönetebilirsin. 20 partinin üzerindeki orkestralarda seçilen mekanizma hareket eder, diğer partilerin girişleri ışıkla gösterilir. Çalgılar okunaklılık için ayrı ölçeklendirilir. Tuş ve yay hareketleri eğitim amaçlıdır. Parça grupları ve montaj sırası imalat veya onarım kılavuzu olarak kullanılmamalıdır.
 
-**Çevrimdışı kullanım** için sürüm sayfasından yalnızca `index.html` dosyasını indir ve tarayıcıda aç. Alternatif olarak web ZIP dosyasını bir klasöre çıkar ve içindeki `index.html` dosyasını aç. Kaynak depoda aynı dosya `web/index.html` altında. Bir tarayıcı yerel depolamayı sınırlandırabilir. Kalıcı bir kopya için Sandbox → beste adı → Projelerim → Projeyi indir ile JSON dosyanı sakla. Proje dosyası aç ile geri yükle. İndir menüsünde MP3, WAV, MIDI ve MusicXML ile yazdırma ve PDF seçenekleri var. PDF için sistem yazıcısında PDF kaydını seç.
+**Çevrimdışı kullanım** için sürüm sayfasından yalnızca `index.html` dosyasını indir ve tarayıcıda aç. Alternatif olarak web ZIP dosyasını bir klasöre çıkar ve içindeki `index.html` dosyasını aç. Kaynak depoda aynı dosya `web/index.html` altında. Çevrimiçi sürümü HTTPS üzerinden açtığında tarayıcının **Uygulamayı yükle** veya **Ana ekrana ekle** seçeneğiyle çevrimdışı PWA kurulumu yapabilirsin; servis çalışanı (`sw.js`) ve `manifest.webmanifest` dosyaları uygulamayı yerel önbelleğe alır. Bir tarayıcı yerel depolamayı sınırlandırabilir. Kalıcı bir kopya için Sandbox → beste adı → Projelerim → Projeyi indir ile JSON dosyanı sakla. Proje dosyası aç ile JSON veya MIDI dosyasını geri yükle. İndir menüsünde MP3, WAV, MIDI ve MusicXML ile yazdırma ve PDF seçenekleri var. PDF için sistem yazıcısında PDF kaydını seç.
 
 ## İndirilebilir uygulamalar
 
@@ -151,6 +161,7 @@ Her platformun paketinde dersler, sesler, sözlük, 3B model ve dışa aktarma a
 - **v0.7.0** ile Beste atölyesi, sahnede çalgıcıya nota ve akor verme, Ses uyumu, altı yeni çalgı ve her çalgıyı ayrı WAV dosyası olarak kaydetme eklendi.
 - **v0.7.1** ile telefonda sahneye bir kez dokunulduğunda yalnızca çalgı ekranı açılır. Dinle ve İleri için ayrı bir dokunuş gerekir.
 - **v0.8.0** ile 18 kulak çalışması, vuruş başına geri bildirim ve tüm çalgıları ayrı WAV dosyaları olarak tek ZIP içinde indirme eklendi.
+- **v0.9.0** ile 12 hazır şablon, 8 akor kalıbı ve dizi rehberini içeren Fikirler araçları, 24 bestelik Kayıtlı bestelerim kitaplığı, MIDI (.mid) içe aktarma, dört modlu Serbest kulak çalışması, Stüdyo’da dizi/dolu satır filtresi, hazırlık sayımı ve hızlı süre seçimi, kesintisiz Yazdır/PDF ve çevrimdışı PWA kurulumu eklendi.
 
 ## Kapsam
 
@@ -162,7 +173,7 @@ Porte, örneği izleme ve nota girme amacıyla sadeleştirildi. Adlandırmada e�
 
 **Tek dosyalı sürüm** için Python 3 ile `python3 scripts/standalone.py` çalıştır. Uygulama, çevrimdışı sesler, yazı tipleri, atölye, lisanslar ve MP3 kodlayıcısı `dist/index.html` içinde bir araya gelir.
 
-**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/ear-browser.cjs`, `node tests/stems-browser.cjs`, `node tests/lab-browser.cjs`, `node tests/player-browser.cjs`, `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
+**Doğrulama** için Node.js 22 veya üstüyle depo kökünde `node --test tests/*.test.cjs desktop/policy.test.cjs android/tests/downloads.cjs` ve `node web/model/check.cjs` çalıştır. Tarayıcı testi için Playwright ve Chromium gerekir. Bir terminalde `python3 -m http.server 3391 --bind 127.0.0.1 --directory web`, diğerinde `node tests/ear-browser.cjs`, `node tests/stems-browser.cjs`, `node tests/lab-browser.cjs`, `node tests/player-browser.cjs`, `node tests/easy-browser.cjs`, `node tests/studio-browser.cjs`, `node tests/browser.cjs` ve `node tests/room-browser.cjs` çalıştır. Farklı bir sunucu için `PDM_URL` kullanılabilir.
 
 **GitHub Pages** için Settings → Pages → Source altında GitHub Actions seçilir. main dalına gelen değişikliklerde testlerden sonra web dizini yayımlanır. Tüm bağlantılar göreli olduğu için proje alt dizininden çalışır.
 

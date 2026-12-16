@@ -24,9 +24,19 @@
     return loading;
   }
 
-  async function mp3(project) {
+  async function mp3(project, {signal, onProgress} = {}) {
+    const abort = () => {
+      if (signal?.aborted) {
+        throw typeof DOMException !== 'undefined'
+          ? new DOMException('İndirme iptal edildi.', 'AbortError')
+          : Object.assign(new Error('İndirme iptal edildi.'), {name: 'AbortError'});
+      }
+    };
+    abort();
     const Encoder = await loadEncoder();
-    const wav = await Sound.wav(project);
+    abort();
+    const wav = await Sound.wav(project, {signal});
+    abort();
     // Sound.wav always returns a 44-byte header followed by stereo PCM16.
     const header = new DataView(await wav.slice(0, 44).arrayBuffer());
     if (header.byteLength !== 44 || header.getUint16(20,true) !== 1 ||
@@ -41,6 +51,9 @@
     const blocks = [];
     let lastYield = Date.now();
     for (let start=44; start<wav.size; start+=frames*4) {
+      abort();
+      onProgress?.(Math.min(start, wav.size), wav.size);
+      abort();
       const pcm = new DataView(await wav.slice(start,start+frames*4).arrayBuffer());
       const count = pcm.byteLength/4;
       for (let i=0; i<count; i++) {
@@ -54,9 +67,15 @@
         lastYield=Date.now();
       }
     }
+    abort();
+    onProgress?.(wav.size, wav.size);
+    abort();
     blocks.push(encoder.flush());
     return new Blob(blocks,{type:'audio/mpeg'});
   }
+
+  const PPQ = 480;
+  const ticks = b => Math.round(b * PPQ);
 
   const printStyle = `
     #pdm-paper { display:none }
@@ -88,49 +107,63 @@
   // Group simultaneous notes of equal length. Independent note durations
   // occupy separate voices so sustained tones do not hide the next attack.
   function splitBar(notes, bar, meter) {
-    const start = bar * meter;
-    const stop = start + meter;
+    const start = Math.round(bar * meter * PPQ);
+    const stop = Math.round((bar + 1) * meter * PPQ);
     const chords = new Map();
-    for (const {at,duration,pitch} of notes) {
-      const end = at + duration;
-      if (at >= stop || end <= start) continue;
-      const key = at + '/' + duration;
+    for (const {at, duration, pitch} of notes) {
+      const nAt = ticks(at);
+      const nEnd = ticks(at + duration);
+      if (nAt >= stop || nEnd <= start) continue;
+      const atTick = Math.max(start, nAt) - start;
+      const endTick = Math.min(nEnd, stop) - start;
+      if (endTick <= atTick) continue;
+      const from = nAt < start;
+      const to = nEnd > stop;
+      const key = atTick + '/' + endTick + '/' + Number(from) + '/' + Number(to);
       if (!chords.has(key)) chords.set(key, {
-        at:Math.max(start,at)-start, end:Math.min(end,stop)-start,
-        from:at<start, to:end>stop, ps:[]
+        atTick, endTick, from, to, ps: []
       });
       chords.get(key).ps.push(pitch);
     }
     const lanes = [];
-    const ordered = [...chords.values()].sort((a,b)=>a.at-b.at || b.end-a.end);
+    const ordered = [...chords.values()].sort((a, b) => a.atTick - b.atTick || b.endTick - a.endTick);
     for (const event of ordered) {
-      event.ps.sort((a,b)=>a-b);
-      let lane = lanes.find(list => list.at(-1).end<=event.at);
-      if (!lane) lanes.push(lane=[]);
+      event.ps.sort((a, b) => a - b);
+      let lane = lanes.find(list => list.at(-1).endTick <= event.atTick);
+      if (!lane) lanes.push(lane = []);
       lane.push(event);
     }
-    return lanes;
+    return lanes.map(lane => lane.map(({atTick, endTick, from, to, ps}) => ({
+      at: atTick / PPQ, end: endTick / PPQ, from, to, ps
+    })));
   }
 
   function fillVoice(lane, meter) {
-    const events=[];
-    function append(at, end, ps=[], from=false, to=false) {
+    const stop = Math.round(meter * PPQ);
+    const events = [];
+    const standard = [1920, 1440, 960, 720, 480, 360, 240, 180, 120, 60];
+    const triplet = [1440, 960, 720, 480, 320, 160, 80];
+    function append(at, end, ps = [], from = false, to = false) {
       // Split nonstandard lengths. Arrows identify each continuation.
-      while (end>at) {
-        const d = [4,2,1,0.5,0.25].find(n=>n<=end-at && (ps.length || n!==4));
-        if (!d) throw new Error('Notaları çeyrek vuruş aralıklarıyla düzenle.');
-        events.push({at,ps,d,from,to:to || (ps.length>0 && at+d<end)});
-        at+=d;
-        from=ps.length>0;
+      while (end > at) {
+        const rem = end - at;
+        const allowWhole = ps.length > 0 || (at === 0 && end === stop && stop === 1920);
+        const list = (rem % 80 === 0 && rem % 60 !== 0) ? triplet : standard;
+        const step = list.find(n => n <= rem && (n !== 1920 || allowWhole)) ?? rem;
+        events.push({at: at / PPQ, ps, d: step / PPQ, from, to: to || (ps.length > 0 && at + step < end)});
+        at += step;
+        from = ps.length > 0;
       }
     }
-    let at=0;
+    let at = 0;
     for (const note of lane) {
-      append(at,note.at);
-      append(note.at,note.end,note.ps,note.from,note.to);
-      at=note.end;
+      const nAt = Math.max(at, ticks(note.at));
+      const nEnd = Math.min(stop, ticks(note.end));
+      if (nAt > at) append(at, nAt);
+      if (nEnd > nAt) append(nAt, nEnd, note.ps, note.from, note.to);
+      at = Math.max(at, nEnd);
     }
-    append(at,meter);
+    append(at, stop);
     return events;
   }
 
@@ -145,6 +178,20 @@
     const solo = score.tracks.some(t=>t.solo);
     const parts = score.tracks.filter(t=>!t.mute && (!solo||t.solo) && t.volume>0);
     if (!parts.length) throw new Error('Yazdırmak için en az bir partinin sesini aç.');
+    const barData = parts.map(part => {
+      const sounding = part.notes.filter(n => n.velocity > 0);
+      const allPartEvents = [];
+      const bars = [];
+      for (let bar = 0; bar < score.bars; bar++) {
+        const lanes = splitBar(sounding, bar, score.meter).map(lane => {
+          const events = fillVoice(lane, score.meter);
+          allPartEvents.push(...events);
+          return events;
+        });
+        bars.push(lanes);
+      }
+      return {bars, allPartEvents};
+    });
     document.getElementById('pdm-paper')?.remove();
     const paper=document.createElement('article');
     paper.id='pdm-paper';
@@ -158,13 +205,13 @@
         const instrument=Sound.instruments.find(i=>i.id===part.instrument);
         const drums=instrument.id==='drums';
         const name = (bar+1)+'. ölçü · '+(partIndex+1)+'. parti · '+instrument.name;
-        const lanes=splitBar(part.notes.filter(n=>n.velocity>0),bar,score.meter);
+        const {bars, allPartEvents} = barData[partIndex];
+        const lanes=bars[bar];
         if (!lanes.length) {
           put(paper,'p',name+' · Tam ölçü sus');
           continue;
         }
-        lanes.forEach((lane,index)=>{
-          const events=fillVoice(lane,score.meter);
+        lanes.forEach((events,index)=>{
           const voice=lanes.length>1?' · '+(index+1)+'. ses':'';
           for (let i=0;i<events.length;i+=8) {
             const group=events.slice(i,i+8);
@@ -173,7 +220,7 @@
             if (!drums) {
               // Notation.staff sees only validated numeric pitches and durations.
               const staff=put(block,'div');
-              staff.innerHTML=Notation.staff(group);
+              staff.innerHTML=Notation.staff(group,-1,644,false,allPartEvents);
             }
             put(block,'figcaption',group.map(item=>describe(item,drums)).join('   /   '));
           }
@@ -187,5 +234,5 @@
     catch (e) { clean(); throw e; }
   }
 
-  globalThis.Exports={mp3,print};
+  globalThis.Exports={mp3,print,splitBar,fillVoice};
 })();

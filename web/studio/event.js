@@ -118,10 +118,15 @@
     const field = (id,label) => '<label>'+label+
       '<input id="ev-'+id+'" inputmode="decimal" autocomplete="off" maxlength="14" aria-describedby="ev-'+id+'-eq ev-tip">'+
       '<span class="ev-eq" id="ev-'+id+'-eq"></span></label>';
+    const presets = ['0.25:¼','0.5:½','1:1','2:2'].map(item => {
+      const [val,label] = item.split(':');
+      return '<button type="button" data-evdur="'+val+'" aria-label="'+label+' vuruş" title="'+label+' vuruş">'+label+'</button>';
+    }).join('');
     const body = '<div id="ev-page"><div class="ev-time">'+
       '<div class="ev-pair" role="group" aria-label="Zaman birimi">'+
       btn('ev-seconds','Saniye')+btn('ev-beats','Vuruş')+'</div>'+
       '<div class="ev-pair">'+field('at','Başlangıç')+field('duration','Süre')+'</div>'+
+      '<div class="ev-presets" role="group" aria-label="Hızlı süre">'+presets+'</div>'+
       '<p id="ev-location"></p></div><div class="ev-sound">'+
       '<label>'+esc(inst.name)+' · '+(drums?'Vurulacak parça':'Nota')+
       '<select id="ev-pitch">'+options+'</select></label>'+
@@ -153,6 +158,9 @@
       tip.textContent = error || warning || (draft.seconds ?
         'Başlangıç 0 ise ses hemen gelir. Bu hızda bir vuruş yaklaşık '+number(60/draft.bpm)+' saniye sürer.' :
         'Bir vuruş 480 eşit parçaya ayrılır. Zamanı en yakın parçaya yuvarlarız.');
+      for (const b of dialog.querySelectorAll('[data-evdur]')) {
+        b.setAttribute('aria-pressed',String(draft.duration === Math.round(+b.dataset.evdur * PPQ)));
+      }
     }
     function unit(seconds) {
       draft.seconds = seconds;
@@ -165,6 +173,13 @@
       update();
     }
     for (const key of keys) get(key).oninput = e=>{draft.setTime(key,e.target.value);update();};
+    for (const b of dialog.querySelectorAll('[data-evdur]')) {
+      b.onclick = () => {
+        draft.duration = Math.round(+b.dataset.evdur * PPQ);
+        get('duration').value = draft.display('duration');
+        update();
+      };
+    }
     get('pitch').onchange = e=>{draft.pitch=+e.target.value;update();};
     get('velocity').oninput = e=>{draft.velocity=+e.target.value/100;update();};
     button('seconds').onclick = ()=>unit(true);

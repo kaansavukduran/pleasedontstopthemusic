@@ -8,6 +8,7 @@
  const words=['','bir','iki','üç','dört','beş','altı','yedi']
  const icons={
   piano:'M3 4h18v16H3zM9 4v16m6-16v16M8 5h2v8H8zm6 0h2v8h-2z',
+  note:'M9 18V5l12-2v13M9 9l12-2M6 18a3 2 0 1 0 0-4 3 2 0 0 0 0 4m12-2a3 2 0 1 0 0-4 3 2 0 0 0 0 4',
   rhythm:'M3 10c0-4 18-4 18 0v7c0 4-18 4-18 0ZM3 10c0 4 18 4 18 0M5 4l6 5m2 0 7-6M4 13l4 6 4-6 4 6 4-6',
   timeline:'M3 5h9v3H3zM10 11h11v3H10zM5 17h10v3H5z',
   remove:'M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7'
@@ -63,6 +64,7 @@
     button('prev','','prev','plain','Önceki ölçü')+'<span></span>'+button('next','','next','plain','Sonraki ölçü')+'</div></div>'+
     '<div class="ezNotes"></div></section>'+
    '<div class="ezSounds"><button data-easy="instrument" aria-haspopup="dialog">'+symbol('piano')+'<span></span>'+ico('down')+'</button>'+
+    button('ideas','Fikirler','note','plain accent')+
     button('rhythm','Ritim ekle','rhythm','plain')+'</div>'+
    '<div class="ezKeys"></div>'+
    '<div class="ezFoot">'+btn('undo','Geri al','plain','undo')+button('play','Dinle','play','primary')+'<div class="ezTail"></div></div></div>'
@@ -138,7 +140,9 @@
      const level=Math.max(0,...events.filter(n=>Math.floor((n.at-start())*4)===i).map(n=>n.velocity))
      return '<i style="height:'+Math.round(12+85*level)+'%"></i>'
     }).join('')+'</div>':Notation.staff(items,-1,590)
-    notes.innerHTML='<div class="ezComplex">'+preview+btn('desk','Stüdyo’da aç','','right')+'</div>'
+    notes.innerHTML=drums&&beatTrack?
+     '<div class="ezComplex">'+preview+'<div class="row">'+button('rhythm','Ritmi değiştir','rhythm')+btn('desk','Stüdyo’da aç','','right')+'</div></div>':
+     '<div class="ezComplex">'+preview+btn('desk','Stüdyo’da aç','','right')+'</div>'
    }
    const action=q('.ezTail')
    action.innerHTML=playing?'':slot>=0&&info.slots[slot]!==null?button('remove','Sil','remove','plain'):
@@ -150,6 +154,12 @@
    play.innerHTML=symbol(playing?'stop':'play')+'<span>'+label+'</span>'
    play.setAttribute('aria-label',label);play.title=label
    keysMark(!playing&&slot>=0?[info.slots[slot]]:[])
+   if(!drums&&typeof SandboxTemplates!=='undefined'){
+    const scaleId=api.scale&&api.scale!=='off'?api.scale:null
+    for(const el of main.querySelectorAll('.ezKeys .key[data-note]')){
+     el.classList.toggle('inScale',!!(scaleId&&SandboxTemplates.inScale(scaleId,+el.dataset.note)))
+    }
+   }
   }
   function pause(){
    if(!playing)return
@@ -245,10 +255,19 @@
     choice('desk','Stüdyo','Saniye saniye düzenle, kaydet ve sesleri dengele.','timeline')+
     choice('stage','3B Sahne','Çalgıları yerleştir ve orkestranı dinle.','box')+'</div>')
   }
+  function ideas(){
+   const activeScale=api.scale&&api.scale!=='off'?globalThis.SandboxTemplates?.scales.find(s=>s.id===api.scale):null
+   const scaleDesc=activeScale?'Etkin: '+esc(activeScale.name):'Uyumlu tuşları klavyede vurgula.'
+   api.pop('Fikirler',
+    '<div class="ezChoices">'+choice('templates','Hazır şablonlar','Pop, caz, Anadolu ve film müzikleriyle hemen başla.','note')+
+    choice('chords','Akor kalıbı ekle','Seçili çalgıya 4 ölçülük uyumlu akor dizisi yaz.','piano')+
+    choice('scaleGuide','Dizi rehberi',scaleDesc,'settings')+'</div>')
+  }
   function files(){
    api.pop('Bestem','<div class="ezChoices">'+
     (api.project.tracks.some(t=>t.notes.length)?choice('harmony','Ses uyumu','Akoru ve her çalgının sesini ayrı dinle.','note'):'')+
     choice('settings','Ad ve hız',esc(api.project.title)+' · Dakikada '+api.project.bpm+' vuruş','settings')+
+    choice('library','Kayıtlı bestelerim','Taslaklarını bu cihazda sakla ve yönet.','box')+
     choice('files','Projelerim','Yeni beste, dosya açma ve yedekleme.','menu')+
     choice('guide','Nasıl beste yaparım?','Tuşlar, ritim ve çalgılar.','help')+'</div>')
   }
@@ -318,7 +337,7 @@
    tryStyle(chosen)
   }
 
-  const actions={project:files,instrument:instruments,rhythm,play:listen,
+  const actions={project:files,instrument:instruments,ideas,rhythm,play:listen,
    slot:el=>choose(+el.dataset.beat),prev:()=>go(bar-1),next:()=>go(bar+1),
    more:()=>go(bar+1),remove:()=>press(null)}
   function click(e){
@@ -331,6 +350,14 @@
    refresh,press,tools,guide,pause,get playing(){return playing},
    key(e){
     if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();listen();return}
+    if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&info.safe){
+     e.preventDefault()
+     choose((slot<0?0:slot+(e.key==='ArrowRight'?1:measure()-1))%measure())
+     return
+    }
+    if((e.key==='Backspace'||e.key==='Delete')&&info.safe&&slot>=0&&info.slots[slot]!==null){
+     e.preventDefault();press(null);return
+    }
     if(e.key.length!==1)return
     const i=(drums?'asdfgh':keymap).indexOf(e.key.toLowerCase())
     if(i>=0)press(drums?drumKeys[i]:(octave+1)*12+i)

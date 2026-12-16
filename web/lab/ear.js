@@ -225,11 +225,13 @@
    pop('Kulak eğitimi',select('earKind','Çalışma türü',Object.entries(kinds),kind)+
     '<div class="earList">'+entries.map((l,i)=>commands('open:'+l.id,
      '<span>'+(solved.has(l.id)?'✓':i+1)+'</span>'+esc(l.title),'item','',
-     l===lesson?'aria-current="step"':'')).join('')+'</div><p class="small">'+count()+' tamamlandı. Her çalışma bir kez sayılır.</p>')
+     l===lesson?'aria-current="step"':'')).join('')+'</div><p class="small">'+count()+' tamamlandı. Her çalışma bir kez sayılır.</p>'+
+    commands('practice','Serbest çalışma · Sonsuz alıştırma','primary','phones'))
    $('#earKind').onchange=e=>menu(e.target.value)
    for(const b of dialog.querySelectorAll('[data-ear]')){
     b.onclick=()=>{
-     const id=b.dataset.ear.split(':')[1]
+     const [cmd,id]=b.dataset.ear.split(':')
+     if(cmd==='practice'){dialog.close();EarPractice.open(score=>send(score));return}
      dialog.close()
      open(lessons.find(l=>l.id===id))
     }
